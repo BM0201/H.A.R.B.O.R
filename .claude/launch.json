@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "cargo-api", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "cargo-api", "run", "dev"], "port": 4000 },
+    { "name": "cargo-frontend", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "cargo-frontend", "run", "dev"], "port": 3000 }
+  ]
+}

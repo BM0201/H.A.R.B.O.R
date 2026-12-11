@@ -36,8 +36,8 @@ Spanish-first, non-technical, often on a phone.
 
 HARBOR is the operational system BM CARGO runs its courier business on. The model
 is *casillero* (package forwarding): a customer in Nicaragua buys from US online
-stores, has the package sent to BM CARGO's shared US warehouse address tagged
-with their casillero number, and HARBOR tracks that package the whole way —
+stores, has the package sent to BM CARGO's shared US warehouse address in Doral
+with their name on the label, and HARBOR tracks that package the whole way —
 origin receipt → consolidation → air/sea shipment → customs → arrival in
 Nicaragua → branch distribution → delivery — while computing the charge
 (chargeable weight, volumetric weight, storage, customs, tier benefits) and
@@ -61,21 +61,24 @@ the money is reconciled at the end of every operational day.
 - **Built on a production-proven money core, not a greenfield MVP.** Treasury
   with cash-count, the operational day, the audit model, Nicaraguan payroll, and
   the customer credit / loyalty engine are inherited from a POS/ERP that ran a
-  real business (H.A.M.M.E.R.); they are battle-tested, not rebuilt.
+  real business; they are battle-tested, not rebuilt.
 - **Nicaragua is the ground truth.** Natural-language address references ("de la
   rotonda El Periodista 2c al sur, portón negro"), córdoba/USD, DGI, Spanish, and
   tier-based benefits are core domain, not a localization layer.
 
 ## Operating Context
 
-- **Two-country flow.** US origin warehouse (Miami hub) + Nicaragua destination
-  (a central agency plus branches).
-- **Casillero identification.** There is one shared physical US warehouse
-  address. Each customer has a generated casillero number (their customer code,
-  e.g. `NIC-00001`) that goes on the shipping label. Customers create pre-alerts
-  by entering the origin store's tracking number against their casillero number;
-  receiving staff match an arriving package to a casillero number, or resolve it
-  as an orphan.
+- **Two locations.** The Doral warehouse (Miami, origin) and one Nicaragua
+  branch (destination). No other branches.
+- **Casillero identification.** Every customer uses the SAME US address. The
+  label's recipient line identifies company, mode and customer:
+  `AereoBMcargo BayardoMendoza` (air) or `MaritimoBMcargo BayardoMendoza` (sea).
+  Doral knows it is BM Cargo's; Nicaragua knows whose it is. The casillero
+  (`NIC-00001`, generated) plus name and phone (WhatsApp) is the customer's
+  record. Pre-alerts carry the store's tracking number (the match key); the name
+  only pre-fills the orphan tray, it never assigns.
+- **Delivery preference.** Each casillero either picks up at the branch counter
+  or gets home delivery by a COURIER user, who works a stop-per-customer queue.
 - **Package lifecycle.** `PRE_ALERTED → RECEIVED_ORIGIN → CONSOLIDATED →
   IN_TRANSIT → IN_CUSTOMS → AVAILABLE → DELIVERED`, plus `RETURNED / LOST /
   DAMAGED`. Every transition writes an event.
@@ -114,7 +117,7 @@ the money is reconciled at the end of every operational day.
 consolidado, Shipment (formerly Trip), Lane (formerly Route), *peso facturable* /
 chargeable weight, *peso volumétrico*, AWB / BL, última milla, día operativo.
 
-**Codebase:** a fork of H.A.M.M.E.R. Monorepo — `cargo-api` (Next.js 15 route
+**Codebase:** monorepo (inherited from a retail POS/ERP) — `cargo-api` (Next.js 15 route
 handlers + Prisma), `cargo-frontend` (Next.js 15 UI), `cargo-agent` (branch
 camera agent). Workspace directory names keep the `cargo-` prefix for now.
 PostgreSQL (Neon) in production; the real database will be a fresh Neon instance.
@@ -129,8 +132,6 @@ contexts) alongside a frozen `src/modules/**` (legacy, flat, direct Prisma).
   precondition of the core flow, or not).
 - Customs scope: direct clearance vs external broker vs consolidated shipment
   with no per-package declaration.
-- Whether HARBOR shares its user directory / auth with the H.A.M.M.E.R. POS or
-  only shares conventions.
 - Internal rack/bin warehouse locations; corporate (non-end-customer) cargo;
   abandoned-package / storage-charge policy.
 - **D-1 — volumetric weight.** Is the customer billed on actual weight or on
@@ -157,11 +158,9 @@ contexts) alongside a frozen `src/modules/**` (legacy, flat, direct Prisma).
 - Voice: Spanish-first (`Customer.preferredLanguage` defaults to `"es"`);
   Nicaraguan operational vocabulary; plain language for non-technical counter and
   warehouse staff.
-- Visible "HAMMER" / "H.A.M.M.E.R." strings are being replaced with "HARBOR".
-  Heritage internal modules (`cash-session`, `finance`, `payroll`, `reports`,
-  `brain`) keep their internal `hammer-*` identifiers (storage keys, class names,
-  cache names) until a dedicated rename window; the cookie and workspace renames
-  are also deferred to that window.
+- The product is HARBOR everywhere; no "HAMMER" strings remain in the app
+  (storage keys renamed to `harbor.*` in 2026-10). Two locations only: the
+  Doral hub (origin) and one Nicaragua counter (destination).
 
 ## Evidence on Hand
 
@@ -172,8 +171,8 @@ contexts) alongside a frozen `src/modules/**` (legacy, flat, direct Prisma).
   map, hard blockers, delivery sequence); `docs/EJECUCION-FASE-0-0A.md`
   (execution record).
 - **Working software:** login and the authenticated `/app` shell run locally
-  against a seeded throwaway Postgres — agencia MIA "Miami Hub (origen)" + MGA
-  "Managua Central (destino)", one demo staff user per role, demo customer
+  against a seeded throwaway Postgres — MIA "Bodega Doral (Miami)" + MGA
+  "Sucursal Managua", one demo staff user per role, demo customer
   `NIC-00001`.
 - **Incumbent design system:** `cargo-frontend/src/app/globals.css`
   ("Design System v4"), hex color tokens, warm-stone neutrals, brand anchor

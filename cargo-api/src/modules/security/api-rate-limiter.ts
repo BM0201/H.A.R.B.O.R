@@ -123,7 +123,7 @@ function getLimiter(limit: number, windowSeconds: number): Ratelimit | null {
   const limiter = new Ratelimit({
     redis,
     limiter: Ratelimit.slidingWindow(limit, `${windowSeconds} s`),
-    prefix: "hammer:api-rl",
+    prefix: "harbor:api-rl",
   });
   _limiters.set(cacheKey, limiter);
   return limiter;

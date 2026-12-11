@@ -65,3 +65,58 @@ export function resolveRoleHome(roleCode: AppRoleCode, globalRoles: readonly str
   }
   return "/app/branch";
 }
+
+/**
+ * Roles de una sola tarea: ven SOLO sus pantallas, aunque escriban otra URL.
+ * El repartidor: su reparto. El mostrador: entregar, casilleros, rastreo y su caja.
+ * null = el rol no está acotado (decide el menú por capacidades).
+ */
+const FOCUSED_ROUTES: Record<string, readonly string[]> = {
+  COURIER: ["/app/delivery"],
+  COUNTER: ["/app/branch/dispatch", "/app/customers", "/app/tracking", "/app/branch/cash", "/app/barbershop"],
+};
+const ALWAYS_ALLOWED = ["/app/change-password", "/app/account"];
+
+export function focusedRoutesFor(roleCode: AppRoleCode, globalRoles: readonly string[] = []): readonly string[] | null {
+  // Un rol global (master, dueño, admin, contador) nunca queda acotado por tener además un rol de sucursal.
+  if (isMasterOrAbove(roleCode, globalRoles) || isAccountantRole(roleCode, globalRoles)) return null;
+  return FOCUSED_ROUTES[roleCode] ?? null;
+}
+
+export function isRouteAllowedForRole(roleCode: AppRoleCode, globalRoles: readonly string[], pathname: string): boolean {
+  const routes = focusedRoutesFor(roleCode, globalRoles);
+  if (!routes) return true;
+  return [...routes, ...ALWAYS_ALLOWED].some((r) => pathname === r || pathname.startsWith(`${r}/`));
+}
+
+/* ── Sucursales de otra categoría (barbería) ── */
+
+/** Pantallas que solo tienen sentido en una sucursal de paquetería. */
+const CARGO_ONLY_ROUTES = [
+  "/app/customers",
+  "/app/warehouse",
+  "/app/branch/dispatch",
+  "/app/branch/arrivals",
+  "/app/delivery",
+  "/app/tracking",
+  "/app/shipments",
+  "/app/customs",
+];
+
+export const BARBERSHOP_HOME: Route = "/app/barbershop";
+
+type BranchLike = { category?: string };
+
+export function hasBarbershop(branches?: readonly BranchLike[]): boolean {
+  return Boolean(branches?.some((b) => b.category === "BARBERSHOP"));
+}
+
+/** Usuario de sucursal cuyas sucursales son TODAS barberías: no ve nada de paquetería. */
+export function isBarbershopOnly(roleCode: AppRoleCode, globalRoles: readonly string[], branches?: readonly BranchLike[]): boolean {
+  if (isMasterOrAbove(roleCode, globalRoles) || isAccountantRole(roleCode, globalRoles)) return false;
+  return Boolean(branches?.length) && (branches as readonly BranchLike[]).every((b) => b.category === "BARBERSHOP");
+}
+
+export function isCargoOnlyRoute(pathname: string): boolean {
+  return CARGO_ONLY_ROUTES.some((r) => pathname === r || pathname.startsWith(`${r}/`));
+}

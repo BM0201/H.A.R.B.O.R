@@ -11,18 +11,18 @@ const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
 /* ── Light palette ──────────────────────────────────────────────────── */
 const C = {
-  base:      "#EDECEA",
-  surface:   "#E4E2DE",
-  surfaceHi: "#F5F4F2",
-  border:    "#CCCAC5",
-  borderMid: "#B5B3AD",
-  ink:       "#2E2D2A",
-  ink2:      "#6B6965",
-  ink3:      "#9B9892",
-  accent:    "#D4380D",
-  accentHi:  "#E04010",
-  accentLo:  "#A82B08",
-  accentDim: "rgba(212,56,13,0.10)",
+  base:      "#EBEEF0",
+  surface:   "#E1E6EA",
+  surfaceHi: "#F5F7F8",
+  border:    "#CBD3D9",
+  borderMid: "#AEB8C0",
+  ink:       "#141A1F",
+  ink2:      "#4B5761",
+  ink3:      "#5F6B75",
+  accent:    "#0E7490",
+  accentHi:  "#0E8FAD",
+  accentLo:  "#155E75",
+  accentDim: "rgba(14,116,144,0.10)",
   success:          "#2D7D46",   successText:    "#1A4D2C",
   info:             "#2C5F8A",   infoText:       "#1A3A55",
   warning:          "#A36A0E",   warningText:    "#5C3B08",
@@ -30,37 +30,39 @@ const C = {
   brandAccent:      "#B5651D",   brandText:      "#6B3C11",
   catInventario:    "#5C8A6E",   catText:        "#355241",
   roleAdmin:        "#5B4A8A",   roleAdminText:  "#352B52",
-  ink2OnBase:       "#4A4843",   ink3OnBase:       "#6B6862",
-  ink2OnSurface:    "#514F49",   ink3OnSurface:    "#6B6862",
-  ink2OnSurfaceHi:  "#5C5A54",   ink3OnSurfaceHi:  "#847F77",
+  ink2OnBase:       "#36414A",   ink3OnBase:       "#5F6B75",
+  ink2OnSurface:    "#36414A",   ink3OnSurface:    "#5F6B75",
+  ink2OnSurfaceHi:  "#4B5761",   ink3OnSurfaceHi:  "#5F6B75",
   green:     "#2D7D46",
+  danger:    "#B91C1C",   dangerDim: "rgba(185,28,28,0.07)",   dangerLine: "rgba(185,28,28,0.22)",
 } as const;
 
 /* ── Dark palette ───────────────────────────────────────────────────── */
 const CD = {
-  base:      "#1A1917",
-  surface:   "#232120",
-  surfaceHi: "#2C2A28",
-  border:    "#38352F",
-  borderMid: "#4A463F",
-  ink:       "#F5F3EF",
-  ink2:      "#D6D2CA",
-  ink3:      "#A8A39A",
-  accent:    "#D4380D",
-  accentHi:  "#E04010",
-  accentLo:  "#A82B08",
-  accentDim: "rgba(212,56,13,0.18)",
+  base:      "#12171B",
+  surface:   "#192026",
+  surfaceHi: "#212A31",
+  border:    "#2B353D",
+  borderMid: "#3A4650",
+  ink:       "#EEF2F5",
+  ink2:      "#CBD4DB",
+  ink3:      "#A3AEB8",
+  accent:    "#0E7490",
+  accentHi:  "#0E8FAD",
+  accentLo:  "#155E75",
+  accentDim: "rgba(60,195,220,0.18)",
   success:          "#34D399",   successText:    "#34D399",
   info:             "#22D3EE",   infoText:       "#22D3EE",
   warning:          "#FBBF24",   warningText:    "#FBBF24",
-  inactive:         "#847F76",   inactiveText:   "#847F76",
+  inactive:         "#8794A0",   inactiveText:   "#8794A0",
   brandAccent:      "#FB923C",   brandText:      "#FB923C",
   catInventario:    "#4ADE80",   catText:        "#4ADE80",
   roleAdmin:        "#A78BFA",   roleAdminText:  "#A78BFA",
-  ink2OnBase:       "#D6D2CA",   ink3OnBase:       "#A8A39A",
-  ink2OnSurface:    "#D6D2CA",   ink3OnSurface:    "#A8A39A",
-  ink2OnSurfaceHi:  "#D6D2CA",   ink3OnSurfaceHi:  "#A8A39A",
+  ink2OnBase:       "#CBD4DB",   ink3OnBase:       "#A3AEB8",
+  ink2OnSurface:    "#CBD4DB",   ink3OnSurface:    "#A3AEB8",
+  ink2OnSurfaceHi:  "#CBD4DB",   ink3OnSurfaceHi:  "#A3AEB8",
   green:     "#34D399",
+  danger:    "#F87171",   dangerDim: "rgba(248,113,113,0.10)", dangerLine: "rgba(248,113,113,0.28)",
 } as const;
 
 /* ── Triangle nodes (overlay animation) ──────────────────────────── */
@@ -136,13 +138,6 @@ export default function LoginPage() {
 
   /* Corner info */
   const [lastAcceso, setLastAcceso] = useState("—");
-  const [branches,   setBranches]   = useState<string[]>([
-    "Central — Managua",
-    "Masaya",
-    "Rivas",
-  ]);
-  const [sucText,    setSucText]    = useState("Central — Managua");
-  const [sucOpacity, setSucOpacity] = useState(1);
 
   /* Form state */
   const [step,       setStep]       = useState<LoginStep>("credentials");
@@ -192,53 +187,6 @@ export default function LoginPage() {
   useEffect(() => {
     setLastAcceso(fmtAcceso(localStorage.getItem("harbor_ultimo_acceso")));
   }, []);
-
-  /* ── Fetch branches from API ────────────────────────────────────── */
-  useEffect(() => {
-    let cancelled = false;
-    apiFetch("/api/branches", { suppressAuthRedirect: true })
-      .then(async (r) => (r.ok ? r.json() : null))
-      .then((raw) => {
-        if (cancelled || !raw) return;
-        const data = unwrapApiData(raw);
-        const list: unknown = Array.isArray(data) ? data : data?.data;
-        if (Array.isArray(list) && list.length > 0) {
-          const nextBranches = (list as { name?: unknown; city?: unknown }[])
-            .map((b) => {
-              const name = typeof b.name === "string" ? b.name.trim() : "";
-              const city = typeof b.city === "string" ? b.city.trim() : "";
-              return name && city ? `${name} — ${city}` : name || city;
-            })
-            .filter((label): label is string => label.length > 0);
-          if (nextBranches.length > 0) setBranches(nextBranches);
-        }
-      })
-      .catch(() => {});
-    return () => { cancelled = true; };
-  }, []);
-
-  /* ── Sucursal rotante ───────────────────────────────────────────── */
-  useEffect(() => {
-    if (branches.length === 0) return;
-    setSucText(branches[0]);
-    setSucOpacity(1);
-    if (branches.length < 2) return;
-    let idx = 0;
-    let tid: ReturnType<typeof setTimeout> | null = null;
-    const id = setInterval(() => {
-      setSucOpacity(0);
-      tid = setTimeout(() => {
-        tid = null;
-        idx = (idx + 1) % branches.length;
-        setSucText(branches[idx]);
-        setSucOpacity(1);
-      }, 400);
-    }, 3500);
-    return () => {
-      clearInterval(id);
-      if (tid !== null) clearTimeout(tid);
-    };
-  }, [branches]);
 
   /* ── Transition animation ───────────────────────────────────────── */
   function playTransition(userName: string, onDone: () => void) {
@@ -293,7 +241,7 @@ export default function LoginPage() {
       suc.style.opacity    = "0";
 
       /* Use current theme bg color to avoid flash between login and splash */
-      const loginBg = document.documentElement.dataset.theme === "dark" ? "#1A1917" : "#EDECEA";
+      const loginBg = document.documentElement.dataset.theme === "dark" ? "#12171B" : "#EBEEF0";
       document.documentElement.style.backgroundColor = loginBg;
       document.body.style.backgroundColor = loginBg;
 
@@ -481,7 +429,7 @@ export default function LoginPage() {
         marginTop: "1.25rem",
         padding: "11px 20px",
         background: submitting ? p.accentLo : btnHov ? p.accentHi : p.accent,
-        boxShadow: btnHov && !submitting ? "0 2px 10px rgba(212,56,13,0.22)" : "none",
+        boxShadow: btnHov && !submitting ? "0 2px 10px rgba(14,116,144,0.22)" : "none",
         color: "#fff",
         fontFamily: "'Inter', system-ui, sans-serif",
         fontSize: "14px",
@@ -523,9 +471,9 @@ export default function LoginPage() {
     <div style={{
       display: "flex", alignItems: "flex-start", gap: "8px",
       padding: "10px 12px", marginBottom: "1rem",
-      background: "rgba(212,56,13,0.08)",
-      border: "1px solid rgba(212,56,13,0.20)",
-      borderRadius: "5px", fontSize: "12px", color: p.accentLo,
+      background: p.dangerDim,
+      border: `1px solid ${p.dangerLine}`,
+      borderRadius: "5px", fontSize: "12px", color: p.danger,
     }}>
       <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5"
         style={{ flexShrink: 0, marginTop: "1px" }} aria-hidden>
@@ -539,7 +487,7 @@ export default function LoginPage() {
   /* ── Texture values (dark-adaptive) ─────────────────────────────── */
   const dotTex = isDark
     ? "radial-gradient(circle, rgba(168,163,154,0.14) 1px, transparent 1px)"
-    : "radial-gradient(circle, #C5C3BE 1px, transparent 1px)";
+    : "radial-gradient(circle, #C3CCD3 1px, transparent 1px)";
   const dotOp  = isDark ? 1 : 0.5;
   const gridOp = isDark ? 0.10 : 0.18;
 
@@ -675,7 +623,7 @@ export default function LoginPage() {
                           type="text"
                           value={username}
                           onChange={(e) => { setUsername(e.target.value); if (e.target.value.trim()) setErrUser(false); }}
-                          placeholder="nombre.sucursal"
+                          placeholder="tu.usuario"
                           autoComplete="username"
                           autoCapitalize="none"
                           spellCheck={false}
@@ -820,21 +768,9 @@ export default function LoginPage() {
           </div>
         </main>
 
-        {/* ── Corner BL: sucursal rotante + último acceso ──────────── */}
+        {/* ── Corner BL: último acceso ──────────── */}
         <div className="hm-cr" style={{ position: "fixed", bottom: "1.5rem", left: "1.75rem", zIndex: 1, display: "flex", flexDirection: "column", gap: "4px" }}>
           <span style={{ fontFamily: "'DM Mono', monospace", fontSize: "10px", color: p.ink3OnBase, letterSpacing: "0.05em", textTransform: "uppercase" }}>
-            Sucursal
-          </span>
-          <div style={{ height: "16px", overflow: "hidden" }}>
-            <span style={{
-              fontFamily: "'DM Mono', monospace", fontSize: "11px", color: p.ink2OnBase,
-              letterSpacing: "0.03em", display: "block",
-              opacity: sucOpacity, transition: "opacity 400ms ease",
-            }}>
-              {sucText}
-            </span>
-          </div>
-          <span style={{ fontFamily: "'DM Mono', monospace", fontSize: "10px", color: p.ink3OnBase, letterSpacing: "0.05em", textTransform: "uppercase", marginTop: "6px" }}>
             Último acceso
           </span>
           <span style={{ fontFamily: "'DM Mono', monospace", fontSize: "11px", color: p.ink2OnBase }}>

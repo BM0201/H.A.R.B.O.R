@@ -872,7 +872,7 @@ export function ExpenseManager({
         <div className="space-y-6">
           <Card className="p-4">
             <p className="text-sm text-[var(--color-text-secondary)]">
-              El flete interno Managua - sucursal se suma al costo del producto en la sucursal destino. El transporte al cliente se cobra aparte en la venta.
+              Cada gasto se registra en la sucursal que lo pagó: la bodega de Doral o la sucursal de Managua.
             </p>
           </Card>
 

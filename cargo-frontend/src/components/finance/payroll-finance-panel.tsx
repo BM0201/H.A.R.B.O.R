@@ -82,7 +82,7 @@ type EmployeeRow = {
 type PanelTab = "employees" | "payroll" | "cuts" | "loans" | "history";
 type SortKey = "name" | "salary" | "start";
 
-const BANNER_DISMISS_KEY = "hammer.finance.payrollBanner.dismissed";
+const BANNER_DISMISS_KEY = "harbor.finance.payrollBanner.dismissed";
 const POSITIONS = ["Supervisor", "Vendedor", "Cajero", "Bodeguero", "Administrador", "Auxiliar", "Otro"];
 
 /** Ciclo de acentos por sucursal (dot) y avatar (fondo/texto) — solo tokens. */

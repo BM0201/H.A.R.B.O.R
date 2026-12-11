@@ -21,7 +21,7 @@ HARBOR (renombrarlos no aporta valor inmediato).
 
 ```
 cargo-api/        Backend API-only (Next.js 15 route handlers + Prisma).
-                  src/modules/    — módulos heredados de HAMMER (planos)
+                  src/modules/    — módulos heredados (planos)
                   src/contexts/   — bounded contexts hexagonales nuevos (ADR-0003)
 cargo-frontend/   Frontend UI-only (Next.js 15). Habla con la API vía rewrites.
 cargo-agent/      Agente de sucursal para el módulo Cámaras (ONVIF). Intacto.
@@ -35,7 +35,6 @@ docs/             Registro de arquitectura, ejecución y prompts de origen.
 | `docs/ARQUITECTURA-HARBOR.md` | Registro de ADRs (0001–0006), actores, bounded contexts, bloqueantes de dominio, secuencia §12 |
 | `docs/EJECUCION-FASE-0-0A.md` | Qué se hizo hasta ahora: Fase 0 (identidad + amputación), Fase 0.A (remodelado + roles), HARBOR paso 7 |
 | `docs/prompts/` | Los prompts de especificación que guiaron el trabajo (archivo) |
-| `AUDITORIA-HAMMER.md` | Auditoría del POS de ferretería original (contexto histórico) |
 | `cargo-api/src/contexts/README.md` | La convención hexagonal por contexto y su enforcement |
 
 ## Estado actual

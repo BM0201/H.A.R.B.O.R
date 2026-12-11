@@ -2,8 +2,8 @@
  * Servidor MOCK del backend para previsualizar el frontend SIN base de datos.
  *
  * Uso (dos terminales):
- *   1. hammer-api:      npm run dev:mock          (este servidor, puerto 4000)
- *   2. hammer-frontend: npm run dev               (Next.js, puerto 3000)
+ *   1. cargo-api:      npm run dev:mock          (este servidor, puerto 4000)
+ *   2. cargo-frontend: npm run dev               (Next.js, puerto 3000)
  *   3. Navegador:       http://localhost:3000/api/dev/login
  *      → setea la cookie de sesión (Master) y redirige a Finanzas › Planilla.
  *
@@ -1021,8 +1021,8 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, () => {
   console.log("");
-  console.log("  Mock API de Hammer (sin base de datos) escuchando en :" + PORT);
-  console.log("  1) En hammer-frontend corré: npm run dev");
+  console.log("  Mock API de Harbor (sin base de datos) escuchando en :" + PORT);
+  console.log("  1) En cargo-frontend corré: npm run dev");
   console.log("  2) Abrí en el navegador:  http://localhost:3000/api/dev/login");
   console.log("     (setea la sesión Master de preview y redirige a Finanzas › Planilla)");
   console.log("");

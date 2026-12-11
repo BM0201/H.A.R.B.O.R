@@ -35,7 +35,7 @@
    ═══════════════════════════════════════════════════════════════ */
 
 /* ═══════════════════════════════════════════════════════════════
-   HARBOR — Design System (heredado de H.A.M.M.E.R. v4, en reanclaje)
+   HARBOR — Design System
    WCAG AA compliant color system with role differentiation.
    Contrast ratios verified: ≥ 4.5:1 for normal text, ≥ 3:1 for large/UI.
    PASO 8: marca reanclada a HARBOR, tema claro por defecto.
@@ -50,31 +50,33 @@
      ══════════════════════════════════════════════════════════════ */
 
   /* ── MARCA (fija, no es un rol) — escala orange/red ── */
-  --color-brand-50:  #FFF7ED;
-  --color-brand-100: #FFEDD5;
-  --color-brand-200: #FED7AA;
-  --color-brand-400: #FB923C;
-  --color-brand-500: #D4380D;
-  --color-brand-600: #C2330A;
-  --color-brand-700: #B22D08;
-  --color-brand-800: #9A3412;
-  --color-brand-900: #7C2D12;
+  /* ── MARCA: grafito frío + un solo acento petróleo (hue ~205) ──
+     El petróleo es la acción: botón primario, enlace, foco, selección. Nada más. */
+  --color-brand-50:  #ECF8FB;
+  --color-brand-100: #CFEFF6;
+  --color-brand-200: #A5E0EE;
+  --color-brand-400: #22A9C6;
+  --color-brand-500: #0E7490;  /* 5.36:1 con blanco */
+  --color-brand-600: #0E6A84;
+  --color-brand-700: #155E75;
+  --color-brand-800: #164E63;
+  --color-brand-900: #10394A;
 
-  /* ── NEUTRALES (stone cálida) ── */
-  --color-page-bg:       #ECEBE7;
+  /* ── NEUTRALES (grafito frío, teñidos hacia el petróleo) ── */
+  --color-page-bg:       #EBEEF0;
   --color-surface:       #FFFFFF;
-  --color-surface-muted: #FAFAF9;
-  --color-surface-alt:   #F5F5F4;
-  --color-surface-raised:#F7F6F5;
-  --color-border:        #E7E5E4;
-  --color-border-strong: #D6D3D1;
-  --color-border-mid:    #D6D3D1;
+  --color-surface-muted: #F8FAFB;
+  --color-surface-alt:   #F1F4F6;
+  --color-surface-raised:#F5F7F8;
+  --color-border:        #E1E6EA;
+  --color-border-strong: #CBD3D9;
+  --color-border-mid:    #CBD3D9;
 
-  /* ── Text (stone — todos ≥ 4.5:1 on white) ── */
-  --color-text:           #1C1917;  /* 16.8:1 */
-  --color-text-secondary: #44403C;  /* 8.59:1 */
-  --color-text-muted:     #57534E;  /* 6.05:1 */
-  --color-text-soft:      #78716C;  /* 4.53:1 */
+  /* ── Text (grafito — ≥ 4.5:1 sobre blanco y sobre page-bg) ── */
+  --color-text:           #141A1F;  /* 17.5:1 */
+  --color-text-secondary: #36414A;  /* 10.4:1 */
+  --color-text-muted:     #4B5761;  /* 7.4:1 */
+  --color-text-soft:      #5F6B75;  /* 5.5:1 · 4.7:1 sobre page-bg */
 
   /* ── ROLES ── */
 
@@ -210,14 +212,18 @@
   --color-info-800: #155E75;
   --color-info-900: #164E63;
 
-  /* ── Legacy primary → master (azul) para backward compat ── */
-  --color-primary-50:  var(--color-master-50);
-  --color-primary-100: var(--color-master-100);
-  --color-primary-200: var(--color-master-200);
-  --color-primary-300: #93C5FD;
-  --color-primary-500: var(--color-master-500);
-  --color-primary-600: var(--color-master-600);
-  --color-primary-700: var(--color-master-700);
+  /* ── Acción primaria = petróleo (antes apuntaba al azul de MASTER) ── */
+  --color-primary-50:  var(--color-brand-50);
+  --color-primary-100: var(--color-brand-100);
+  --color-primary-200: var(--color-brand-200);
+  --color-primary-300: #67C7DD;
+  --color-primary-400: var(--color-brand-400);
+  --color-primary-500: var(--color-brand-500);
+  --color-primary-600: var(--color-brand-500);
+  --color-primary-700: var(--color-brand-700);
+  --color-primary-800: var(--color-brand-800);
+  /* Contacto por WhatsApp (verde propio del canal, 6.4:1) */
+  --color-whatsapp-bg: #E7F6EC; --color-whatsapp-fg: #14653A; --color-whatsapp-hover: #D2EEDC;
   --color-surface-hover: var(--color-surface-alt);
 
   /* ── Sidebar (dark slate) ── */
@@ -295,9 +301,9 @@
    ══════════════════════════════════════════════════════════════ */
 [data-theme="dark"] {
   color-scheme: dark;
-  --color-page-bg:#1A1917; --color-surface:#232120; --color-surface-muted:#1F1D1B; --color-surface-alt:#2C2A28;
-  --color-surface-raised:#2C2A28; --color-surface-hover:#2C2A28;
-  --color-border:#38352F; --color-border-strong:#4A463F; --color-border-mid:#4A463F;
+  --color-page-bg:#12171B; --color-surface:#192026; --color-surface-muted:#161C21; --color-surface-alt:#212A31;
+  --color-surface-raised:#212A31; --color-surface-hover:#212A31;
+  --color-border:#2B353D; --color-border-strong:#3A4650; --color-border-mid:#3A4650;
   --color-text:#F5F3EF; --color-text-secondary:#D6D2CA; --color-text-muted:#A8A39A; --color-text-soft:#847F76;
   --shadow-card:0 1px 3px rgba(0,0,0,.45);
   --shadow-card-hover:0 6px 18px -2px rgba(0,0,0,.55),0 2px 6px -2px rgba(0,0,0,.35);
@@ -345,9 +351,11 @@
   /* info text anchor #22D3EE */
   --color-info-50:color-mix(in srgb,#22D3EE 14%,#232120); --color-info-100:color-mix(in srgb,#22D3EE 22%,#232120);
   --color-info-200:color-mix(in srgb,#22D3EE 35%,#232120); --color-info-400:#22D3EE; --color-info-700:#22D3EE;
-  /* legacy primary → master dark */
-  --color-primary-50:color-mix(in srgb,#60A5FA 14%,#232120); --color-primary-100:color-mix(in srgb,#60A5FA 22%,#232120);
-  --color-primary-200:color-mix(in srgb,#60A5FA 35%,#232120); --color-primary-300:#93C5FD; --color-primary-700:#60A5FA;
+  /* acción primaria = petróleo claro sobre grafito (#3CC3DC: 7.9:1 sobre surface) */
+  --color-primary-50:color-mix(in srgb,#3CC3DC 14%,#192026); --color-primary-100:color-mix(in srgb,#3CC3DC 22%,#192026);
+  --color-primary-200:color-mix(in srgb,#3CC3DC 35%,#192026); --color-primary-300:#7FD6E6; --color-primary-700:#3CC3DC;
+  --color-primary-600:#3CC3DC;
+  --color-whatsapp-bg:#123222; --color-whatsapp-fg:#6EE7A0; --color-whatsapp-hover:#18412C;
   /* v7 bridge dark overrides */
   --v7-success:var(--color-success-700); --v7-warning:var(--color-warning-700);
   --v7-accent:var(--color-brand-500); --v7-inactive:var(--color-text-soft);
@@ -371,10 +379,6 @@
   background: linear-gradient(180deg,
     color-mix(in srgb, var(--color-surface) 95%, transparent) 0%,
     var(--color-surface-muted) 100%);
-}
-[data-theme="dark"] .hm-glass {
-  background: rgba(35, 33, 32, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 [data-theme="dark"] .hm-surface-tinted {
   background: linear-gradient(135deg,
@@ -428,8 +432,8 @@ textarea {
 
 select:focus,
 textarea:focus {
-  border-color: var(--color-master-500);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-master-500) 12%, transparent);
+  border-color: var(--color-primary-500);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary-500) 16%, transparent);
   outline: none;
 }
 
@@ -451,7 +455,7 @@ a { color: inherit; text-decoration: none; }
 
 /* Focus — master indigo ring */
 *:focus-visible {
-  outline: 2px solid var(--color-master-400);
+  outline: 2px solid var(--color-primary-500);
   outline-offset: 2px;
   border-radius: var(--radius-sm);
 }
@@ -671,8 +675,8 @@ select.hm-input {
   padding-right: 2.5rem !important;
 }
 .hm-input:focus {
-  border-color: var(--color-master-500);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-master-500) 12%, transparent), var(--shadow-xs);
+  border-color: var(--color-primary-500);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary-500) 16%, transparent), var(--shadow-xs);
   outline: none;
   background: var(--color-surface);
 }
@@ -1253,8 +1257,8 @@ input[type="password"]::-webkit-strong-password-auto-fill-button {
 
 /* ── Improved selection highlight ── */
 ::selection {
-  background: color-mix(in srgb, var(--color-master-200) 70%, transparent);
-  color: var(--color-master-900);
+  background: color-mix(in srgb, var(--color-primary-200) 70%, transparent);
+  color: var(--color-text);
 }
 
 /* ── Better scrollbar track on hover ── */
@@ -1459,22 +1463,6 @@ a:focus-visible {
 /* ══════════════════════════════════════════════════════════════
    FACELIFT V2 — Enhanced visual components & utilities
    ══════════════════════════════════════════════════════════════ */
-
-/* ── Gradient text ── */
-.hm-gradient-text {
-  background: linear-gradient(135deg, var(--color-master-700), var(--color-master-400));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-/* ── Glassmorphism surface ── */
-.hm-glass {
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.6);
-}
 
 /* ── KPI Tile (replaces old hm-stat) ── */
 .hm-kpi-tile {

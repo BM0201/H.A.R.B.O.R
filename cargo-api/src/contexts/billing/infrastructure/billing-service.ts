@@ -155,6 +155,8 @@ export async function collectFreightPayment(input: {
   actorUserId: string;
   branchId: string;
   method: "CASH" | "CARD" | "TRANSFER";
+  /** El flete se cobra en USD; otros giros (barbería) pasan su moneda. */
+  currencyCode?: "USD" | "NIO";
 }): Promise<{ paymentId: string; orderStatus: string }> {
   const result = await prisma.$transaction(async (tx) => {
     const order = await tx.saleOrder.findUniqueOrThrow({
@@ -175,7 +177,7 @@ export async function collectFreightPayment(input: {
         receivedByUserId: input.actorUserId,
         method: input.method,
         amount: order.grandTotal,
-        currencyCode: "USD",
+        currencyCode: input.currencyCode ?? "USD",
         paidAt: new Date(),
         postedAt: new Date(),
       },

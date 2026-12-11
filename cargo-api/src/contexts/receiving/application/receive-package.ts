@@ -14,7 +14,13 @@ import { generateTrackingCode } from "@/contexts/cargo";
 import type { ReceivingRepository, RateQuoter, PersistedPackage, MeasurementInput } from "@/contexts/receiving/application/ports";
 
 export type ReceivePackageCommand = {
+  /** vacío sólo en entrada manual: el paquete queda sin tracking de carrier */
   rawBarcode: string;
+  /**
+   * Entrada MANUAL (sin conexión con la bodega de Miami): el operador elige el
+   * casillero, no hay match por pre-alerta. Exige `declaredMode`.
+   */
+  manualCustomerId?: string | null;
   labelRecipientRaw?: string | null;
   /** modalidad forzada por el operador (si la etiqueta no se leyó) */
   declaredMode?: MatchMode | null;
@@ -65,19 +71,23 @@ export function createReceivePackage(deps: { repo: ReceivingRepository; quoter: 
   const now = deps.now ?? (() => new Date());
 
   return async function receivePackage(cmd: ReceivePackageCommand): Promise<ReceivePackageResult> {
+    const manualCustomerId = cmd.manualCustomerId ?? null;
     const { raw, normalized, carrier } = normalizeCarrierTracking(cmd.rawBarcode);
-    if (!normalized) throw new Error("EMPTY_BARCODE: el escaneo no produjo ningun codigo");
+    if (!normalized && !manualCustomerId) throw new Error("EMPTY_BARCODE: el escaneo no produjo ningun codigo");
+    if (manualCustomerId && !cmd.declaredMode) throw new Error("MODE_REQUIRED: la entrada manual exige aereo o maritimo");
 
-    const existing = await deps.repo.findExistingPackageByNormalizedTracking(normalized);
-    if (existing) throw new DuplicateTrackingError(existing.trackingCode);
+    if (normalized) {
+      const existing = await deps.repo.findExistingPackageByNormalizedTracking(normalized);
+      if (existing) throw new DuplicateTrackingError(existing.trackingCode);
+    }
 
     const label = parseLabelRecipient(cmd.labelRecipientRaw);
     const labelMode: MatchMode | null = label.suggestedMode ?? cmd.declaredMode ?? null;
 
-    const preAlerts = await deps.repo.findOpenPreAlertsByNormalizedTracking(normalized);
+    const preAlerts = normalized ? await deps.repo.findOpenPreAlertsByNormalizedTracking(normalized) : [];
     const decision = decideMatch(normalized, preAlerts, labelMode);
 
-    if (decision.kind === "AMBIGUOUS") throw new AmbiguousMatchError(decision.preAlertIds);
+    if (decision.kind === "AMBIGUOUS" && !manualCustomerId) throw new AmbiguousMatchError(decision.preAlertIds);
 
     // ── resolver modalidad, cliente y estado ──
     let status: "RECEIVED_ORIGIN" | "ORPHAN";
@@ -87,7 +97,15 @@ export function createReceivePackage(deps: { repo: ReceivingRepository; quoter: 
     let modeMismatch: { preAlertMode: MatchMode; labelMode: MatchMode } | null = null;
     let outcome: ReceivePackageResult["outcome"];
 
-    if (decision.kind === "ASSIGN") {
+    if (manualCustomerId) {
+      // El operador eligió el casillero. Sólo se cierra la pre-alerta de ESE
+      // cliente; la de otro cliente con el mismo tracking no se toca.
+      status = "RECEIVED_ORIGIN";
+      customerId = manualCustomerId;
+      preAlertId = preAlerts.find((p) => p.customerId === manualCustomerId)?.id ?? null;
+      mode = cmd.declaredMode as MatchMode;
+      outcome = "ASSIGNED";
+    } else if (decision.kind === "ASSIGN") {
       status = "RECEIVED_ORIGIN";
       customerId = decision.customerId;
       preAlertId = decision.preAlertId;
@@ -163,8 +181,8 @@ export function createReceivePackage(deps: { repo: ReceivingRepository; quoter: 
       preAlertId,
       originBranchId: cmd.originBranchId ?? null,
       originCarrier: carrier === "UNKNOWN" ? null : carrier,
-      originTrackingNumberRaw: raw,
-      originTrackingNumberNormalized: normalized,
+      originTrackingNumberRaw: raw || null,
+      originTrackingNumberNormalized: normalized || null,
       labelRecipientRaw: cmd.labelRecipientRaw ?? null,
       declaredValue: cmd.declaredValue ?? null,
       receivedByUserId: cmd.receivedByUserId,

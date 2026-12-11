@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { normalizeCarrierTracking, canonicalTracking } from "@/contexts/receiving/domain/tracking-normalization";
+import { normalizeCarrierTracking, canonicalTracking, carrierTrackingUrl } from "@/contexts/receiving/domain/tracking-normalization";
 
 // HARBOR PASO S.2 — normalización del tracking del carrier. Función pura.
 
@@ -57,4 +57,10 @@ test("desconocido: no lanza, normaliza a alfanumérico en mayúsculas (match exa
 
 test("canonicalTracking: misma cadena cruda → misma forma canónica (idempotente para el match)", () => {
   assert.equal(canonicalTracking("1Z999AA10123456784"), canonicalTracking("1z 999 aa1 0123456784"));
+});
+
+test("carrierTrackingUrl: página oficial por carrier, 17TRACK para lo desconocido", () => {
+  assert.equal(carrierTrackingUrl("UPS", "1Z999AA10123456784"), "https://www.ups.com/track?tracknum=1Z999AA10123456784");
+  assert.equal(carrierTrackingUrl("usps", "9405503699300012345671"), "https://tools.usps.com/go/TrackConfirmAction?tLabels=9405503699300012345671");
+  assert.equal(carrierTrackingUrl(null, "LX123 456"), "https://t.17track.net/es#nums=LX123%20456");
 });

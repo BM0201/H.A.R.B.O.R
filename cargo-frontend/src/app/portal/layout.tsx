@@ -17,7 +17,7 @@ export default function PortalLayout({ children }: { children: ReactNode }) {
     <div
       style={{
         minHeight: "100dvh",
-        background: "var(--color-page-bg, #ECEBE7)",
+        background: "var(--color-page-bg, #EBEEF0)",
         color: "var(--color-text, #1C1917)",
         display: "flex",
         flexDirection: "column",

@@ -18,8 +18,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#EDECEA" },
-    { media: "(prefers-color-scheme: dark)", color: "#1A1917" },
+    { media: "(prefers-color-scheme: light)", color: "#EBEEF0" },
+    { media: "(prefers-color-scheme: dark)", color: "#12171B" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -57,7 +57,12 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <script
           nonce={nonce}
           dangerouslySetInnerHTML={{
-            __html: `if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(function(reg){reg.update();}).catch(function(){});}`,
+            // En `next dev` los chunks no llevan hash (page.js): el cache-first del SW
+            // serviría código viejo para siempre. Solo producción lo registra; en dev se quita.
+            __html:
+              process.env.NODE_ENV === "production"
+                ? `if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(function(reg){reg.update();}).catch(function(){});}`
+                : `if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});});if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}`,
           }}
         />
         {children}

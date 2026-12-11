@@ -2,7 +2,7 @@
 
 /**
  * Página de auditoría de impresión de documentos.
- * FASE 3 — H.A.M.M.E.R. POS/ERP
+ * HARBOR
  *
  * Muestra historial de impresiones con filtros por sucursal, tipo y fechas.
  * Permite reimpresión con motivo.

@@ -37,12 +37,16 @@ export function EstadoPaquete({
   status,
   mode,
   size = "md",
+  homeDelivery = false,
 }: {
   status: string;
   mode?: string;
   size?: "sm" | "md";
+  /** El cliente recibe a domicilio: "disponible" significa que sale con el repartidor, no que lo retire. */
+  homeDelivery?: boolean;
 }) {
-  const s = STAGES[status] ?? { label: status, icon: PackageCheck, fg: "#57534E", bg: "#F5F5F4" };
+  const base = STAGES[status] ?? { label: status, icon: PackageCheck, fg: "#57534E", bg: "#F5F5F4" };
+  const s = homeDelivery && status === "AVAILABLE" ? { ...base, label: "Listo para reparto" } : base;
   const Icon = status === "IN_TRANSIT" && mode === "SEA" ? Ship : s.icon;
   return (
     <span

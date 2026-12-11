@@ -5,6 +5,9 @@
  */
 import { prisma } from "@/lib/prisma";
 import { HAPPY_PATH, type PackageStatus } from "@/contexts/cargo";
+import type { Prisma } from "@prisma/client";
+import { shippingAddressFor, readOriginAddress, whatsappUrl } from "@/contexts/customers";
+import { canonicalTracking, carrierTrackingUrl } from "@/contexts/receiving";
 
 const READY_STATUSES: PackageStatus[] = ["AVAILABLE"];
 const IN_TRANSIT_STATUSES: PackageStatus[] = [
@@ -68,10 +71,10 @@ function toCard(p: {
 }
 
 export async function getCasilleroView(customerId: string) {
-  const customer = await prisma.customer.findUniqueOrThrow({
-    where: { id: customerId },
-    select: { code: true, displayName: true },
-  });
+  const [customer, origin] = await Promise.all([
+    prisma.customer.findUniqueOrThrow({ where: { id: customerId }, select: { code: true, displayName: true } }),
+    readOriginAddress(),
+  ]);
 
   const packages = await prisma.package.findMany({
     where: { customerId },
@@ -94,6 +97,8 @@ export async function getCasilleroView(customerId: string) {
   return {
     casillero: customer.code,
     name: customer.displayName,
+    // La bodega de Doral (igual para todos) + su línea de destinatario: lo que escribe al comprar.
+    shippingAddress: origin ? shippingAddressFor(origin, customer.displayName) : null,
     ready,
     inTransit,
     delivered,
@@ -105,9 +110,33 @@ export async function getCasilleroView(customerId: string) {
 }
 
 export async function getPackageRoute(customerId: string, trackingCode: string) {
+  // scoped: el paquete DEBE ser de este cliente. Un código ajeno → null.
+  const route = await findPackageRoute({ trackingCode: trackingCode.trim().toUpperCase(), customerId });
+  if (!route) return null;
+  const { customer: _customer, ...publicRoute } = route;
+  return publicRoute;
+}
+
+/**
+ * Rastreo del PERSONAL: por código Harbor o por tracking del carrier (USPS/UPS/…).
+ * Sin scope de cliente — el route handler exige `tracking.view`.
+ */
+export async function findPackageRouteForStaff(q: string) {
+  const query = q.trim();
+  if (query.length < 4) return null;
+  return findPackageRoute({
+    // Normalizado (lo que guarda la recepción) o tal cual (datos cargados a mano).
+    OR: [
+      { trackingCode: query.toUpperCase() },
+      { originTrackingNumber: canonicalTracking(query) },
+      { originTrackingNumber: query },
+    ],
+  });
+}
+
+async function findPackageRoute(where: Prisma.PackageWhereInput) {
   const pkg = await prisma.package.findFirst({
-    // scoped: el paquete DEBE ser de este cliente. Un código ajeno → null.
-    where: { trackingCode: trackingCode.trim().toUpperCase(), customerId },
+    where,
     select: {
       trackingCode: true,
       status: true,
@@ -117,7 +146,10 @@ export async function getPackageRoute(customerId: string, trackingCode: string) 
       quoteCurrency: true,
       availableAt: true,
       deliveredAt: true,
+      originCarrier: true,
+      originTrackingNumber: true,
       currentBranch: { select: { name: true } },
+      customer: { select: { id: true, code: true, displayName: true, phone: true, deliveryMode: true } },
       timeline: {
         orderBy: { seq: "asc" },
         select: { eventType: true, occurredAt: true, payloadJson: true },
@@ -161,6 +193,12 @@ export async function getPackageRoute(customerId: string, trackingCode: string) 
     weightLb: pkg.weightOriginLb == null ? null : Number(pkg.weightOriginLb),
     amount: money(pkg.quoteSubtotal, pkg.quoteCurrency),
     branchName: pkg.currentBranch?.name ?? null,
+    originCarrier: pkg.originCarrier,
+    originTrackingNumber: pkg.originTrackingNumber,
+    carrierUrl: pkg.originTrackingNumber ? carrierTrackingUrl(pkg.originCarrier, pkg.originTrackingNumber) : null,
+    customer: pkg.customer
+      ? { ...pkg.customer, whatsappUrl: whatsappUrl(pkg.customer.phone) }
+      : null,
     steps,
   };
 }

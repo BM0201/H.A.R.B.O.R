@@ -36,7 +36,7 @@ const TYPE_COLOR: Record<string, string> = {
 };
 
 /** Evento para que "Gastos del Local" (panel hermano) se refresque al registrar un gasto aquí. */
-export const GASTOS_LOCAL_REFRESH_EVENT = "hammer:gastos-local-refresh";
+export const GASTOS_LOCAL_REFRESH_EVENT = "harbor:gastos-local-refresh";
 
 /**
  * ÚNICO lugar donde el cajero registra salidas/entradas de caja — a prueba de

@@ -132,7 +132,7 @@ type EmployeeLoan = {
 type ActiveTab = "employees" | "attendance" | "calendar" | "payroll" | "loans" | "history";
 
 /** Clave de persistencia del tab activo de planilla (sobrevive recargas). */
-const PAYROLL_TAB_STORAGE_KEY = "hammer.payroll.activeTab";
+const PAYROLL_TAB_STORAGE_KEY = "harbor.payroll.activeTab";
 
 const POSITIONS = ["Supervisor", "Vendedor", "Cajero", "Bodeguero", "Administrador", "Auxiliar", "Otro"];
 const LOAN_STATUS_LABELS: Record<string, string> = {

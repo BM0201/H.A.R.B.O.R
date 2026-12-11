@@ -292,17 +292,22 @@ enum DocumentType {
 }
 
 model Branch {
-  id                String   @id @default(cuid())
-  code              String   @unique
+  id                String         @id @default(cuid())
+  code              String         @unique
   name              String
-  isActive          Boolean  @default(true)
-  isDefaultSupplier Boolean  @default(false)
+  isActive          Boolean        @default(true)
+  isDefaultSupplier Boolean        @default(false)
+  /// Giro de la sucursal. CARGO = paquetería (todo lo existente). BARBERSHOP =
+  /// barbería: sin logística; usa servicios, citas y la misma caja.
+  category          BranchCategory @default(CARGO)
+  serviceItems      ServiceItem[]
+  appointments      Appointment[]
   /// Fondo de caja: lo que la sesión de caja de esta sucursal debería poder
   /// abrir al día siguiente. Sin configurar, todo lo retenido cuenta como
   /// esperando depósito — conservador y correcto (correccion-destino-y-pantalla-cobro.md §1.1).
-  cashFundAmount    Decimal? @db.Decimal(14, 2)
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
+  cashFundAmount    Decimal?       @db.Decimal(14, 2)
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
 
   userBranchRoles             UserBranchRole[]
   physicalCashBoxes           PhysicalCashBox[]
@@ -345,26 +350,27 @@ model Branch {
 }
 
 model User {
-  id                 String    @id @default(cuid())
-  email              String    @unique
-  username           String    @unique
-  passwordHash       String
-  fullName           String
-  globalRole         RoleCode?
-  isActive           Boolean   @default(true)
-  mustChangePassword Boolean   @default(true)
-  sessionVersion     Int       @default(0) /// Incremented on password/role changes to invalidate existing tokens
+  appointmentsAsBarber Appointment[] @relation("AppointmentBarber")
+  id                   String        @id @default(cuid())
+  email                String        @unique
+  username             String        @unique
+  passwordHash         String
+  fullName             String
+  globalRole           RoleCode?
+  isActive             Boolean       @default(true)
+  mustChangePassword   Boolean       @default(true)
+  sessionVersion       Int           @default(0) /// Incremented on password/role changes to invalidate existing tokens
   /// MFA/TOTP — secreto cifrado en producción (AES-256-GCM con MFA_ENCRYPTION_KEY)
-  mfaEnabled         Boolean   @default(false)
-  mfaSecret          String? /// Base32 TOTP secret (nullable = MFA not configured)
-  mfaRecoveryCodes   Json? /// Array of SHA-256 hashed backup codes
-  mfaEnabledAt       DateTime?
+  mfaEnabled           Boolean       @default(false)
+  mfaSecret            String? /// Base32 TOTP secret (nullable = MFA not configured)
+  mfaRecoveryCodes     Json? /// Array of SHA-256 hashed backup codes
+  mfaEnabledAt         DateTime?
   /// "light" | "dark" | null = seguir al sistema. Fallback para un dispositivo
   /// nuevo o una caché limpiada — el navegador prioriza localStorage por
   /// usuario en ESTE dispositivo por encima de esto (theme-toggle.tsx).
-  themePreference    String?
-  createdAt          DateTime  @default(now())
-  updatedAt          DateTime  @updatedAt
+  themePreference      String?
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
 
   userBranchRoles            UserBranchRole[]
   openedSessions             CashSession[]                @relation("CashSessionOpenedBy")
@@ -620,18 +626,31 @@ model OperationalDay {
 }
 
 model Customer {
-  id          String   @id @default(cuid())
-  code        String   @unique /// número de casillero
-  legalName   String
-  displayName String
-  taxId       String?
-  phone       String?
-  email       String?
-  isActive    Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id                   String       @id @default(cuid())
+  code                 String       @unique /// número de casillero
+  legalName            String
+  displayName          String
+  taxId                String?
+  phone                String?
+  email                String?
+  isActive             Boolean      @default(true)
+  deliveryMode         DeliveryMode @default(PICKUP)
+  deliveryAddress      String? /// obligatoria con HOME_DELIVERY (lo valida la API)
+  /// Pin del mapa (la ubicación que el cliente comparte por WhatsApp). Ordena la
+  /// ruta del repartidor; sin pin la parada va al final de la ruta sugerida.
+  deliveryLat          Decimal?     @db.Decimal(9, 6)
+  deliveryLng          Decimal?     @db.Decimal(9, 6)
+  /// Código personal del portal (casillero + código). Solo el HASH: nadie puede
+  /// "verlo" después; si el cliente lo olvida, el admin de sucursal genera otro.
+  portalCodeHash       String?
+  portalCodeSetAt      DateTime?
+  portalFailedAttempts Int          @default(0)
+  portalLockedUntil    DateTime?
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
 
   branchScopes      CustomerBranchScope[]
+  appointments      Appointment[]
   creditProfiles    CustomerCreditProfile[]
   creditScore       CustomerCreditScore?
   saleOrders        SaleOrder[]
@@ -645,6 +664,26 @@ model Customer {
   notifications     CustomerNotification[]
   authChallenges    CustomerAuthChallenge[]
   counterVisits     CounterVisit[]
+}
+
+/// Cómo recibe el cliente sus paquetes en Nicaragua.
+/// Categoría del contenido según aduana (la elige bodega al recibir).
+enum PackageCategory {
+  CLOTHING /// Ropa
+  SHOES /// Calzado
+  ELECTRONICS /// Electrónicos
+  TOYS /// Juguetes
+  PARTS /// Piezas y repuestos
+  COSMETICS /// Cosméticos y cuidado personal
+  SUPPLEMENTS /// Suplementos y vitaminas
+  HOME /// Hogar y cocina
+  BOOKS /// Libros y documentos
+  OTHER /// Otros
+}
+
+enum DeliveryMode {
+  PICKUP /// retira en la bodega/mostrador
+  HOME_DELIVERY /// se lo lleva el repartidor (rol COURIER) a `deliveryAddress`
 }
 
 model CustomerBranchScope {
@@ -1679,6 +1718,8 @@ model Package {
   quoteCurrency   CurrencyCode?
 
   declaredValue    Decimal?
+  /// Categoría de aduana que pone la bodega al recibir; el cliente la ve en el portal.
+  category         PackageCategory?
   receivedAt       DateTime?
   receivedByUserId String?
   /// FK suelta a `Location` (aún no existe — bloqueante #7/#8). Sin relación.
@@ -2882,4 +2923,65 @@ model BranchDepositPolicy {
   updatedAt            DateTime @updatedAt
 
   branch Branch @relation(fields: [branchId], references: [id])
+}
+
+// ───────────────────────── Barbería (sucursal de otra categoría) ─────────────────────────
+
+enum BranchCategory {
+  CARGO
+  BARBERSHOP
+}
+
+enum AppointmentStatus {
+  BOOKED
+  DONE /// atendida y cobrada
+  CANCELLED
+  NO_SHOW
+}
+
+/// Servicio del catálogo de UNA barbería (corte, barba…). El precio vigente; lo
+/// cobrado queda congelado en la `SaleOrderLine` de la cita.
+model ServiceItem {
+  id          String       @id @default(cuid())
+  branchId    String
+  name        String
+  price       Decimal      @db.Decimal(14, 2)
+  currency    CurrencyCode @default(NIO)
+  durationMin Int          @default(30)
+  isActive    Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  branch       Branch        @relation(fields: [branchId], references: [id])
+  appointments Appointment[]
+
+  @@unique([branchId, name])
+}
+
+/// Cita de barbería. Un cliente sin cita es una cita que empieza "ahora".
+/// El cliente es el mismo `Customer` (nombre + teléfono) que usa paquetería.
+model Appointment {
+  id              String            @id @default(cuid())
+  branchId        String
+  customerId      String
+  serviceItemId   String
+  /// Quién atiende (miembro de la sucursal). Opcional; sin barbero no se valida choque de horario.
+  barberUserId    String?
+  startsAt        DateTime
+  endsAt          DateTime
+  status          AppointmentStatus @default(BOOKED)
+  /// FK suelta a `SaleOrder` — se llena al cobrar.
+  saleOrderId     String?           @unique
+  notes           String?
+  createdByUserId String
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  branch      Branch      @relation(fields: [branchId], references: [id])
+  customer    Customer    @relation(fields: [customerId], references: [id])
+  serviceItem ServiceItem @relation(fields: [serviceItemId], references: [id])
+  barber      User?       @relation("AppointmentBarber", fields: [barberUserId], references: [id])
+
+  @@index([branchId, startsAt])
+  @@index([barberUserId, startsAt])
 }

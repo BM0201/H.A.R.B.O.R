@@ -5,6 +5,8 @@ const branchRoleSchema = z.enum(["BRANCH_ADMIN", "COUNTER", "CASHIER", "WAREHOUS
 export const createBranchSchema = z.object({
   code: z.string().min(2).max(24),
   name: z.string().min(2).max(120),
+  /// Giro de la sucursal: paquetería (default) o barbería.
+  category: z.enum(["CARGO", "BARBERSHOP"]).optional(),
   isActive: z.boolean().optional(),
   createDefaultCashBox: z.boolean().optional(),
   enableCashier: z.boolean().optional(),

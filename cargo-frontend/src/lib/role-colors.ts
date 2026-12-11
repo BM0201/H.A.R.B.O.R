@@ -1,5 +1,5 @@
 /**
- * H.A.M.M.E.R. — Role Color System (Fase 3)
+ * HARBOR — Role Color System
  *
  * Maps each RoleCode to its unique CSS color variables.
  * All colors meet WCAG AA 4.5:1 minimum contrast ratio.

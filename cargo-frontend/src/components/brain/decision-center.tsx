@@ -105,7 +105,7 @@ const SEV_CHIP: Record<string, string> = {
   INFO:     "bg-[var(--color-info-50)] text-[var(--color-info-700)]",
 };
 
-const FILTER_STORAGE_KEY = "hammer.brain.filters.v2";
+const FILTER_STORAGE_KEY = "harbor.brain.filters.v2";
 
 function decisionTime(decision: BrainDecision) {
   return decision.lastDetectedAt ?? decision.firstDetectedAt ?? decision.createdAt;
@@ -555,7 +555,7 @@ export function DecisionCenter() {
                 </span>
               </div>
               <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-[var(--color-text)] lg:text-3xl">
-                H.A.M.M.E.R. Brain
+                Centro de Decisiones
               </h1>
               <p className="mt-1.5 max-w-2xl text-sm leading-6 text-[var(--color-text-muted)]">
                 Centro de decisiones, riesgos y acciones operativas.

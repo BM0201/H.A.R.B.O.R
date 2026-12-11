@@ -91,13 +91,13 @@ export function middleware(request: NextRequest) {
   // ── Portal del cliente externo (PASO U) ─────────────────────────────
   // Auth totalmente separada de la del staff: cookie distinta, gate distinto.
   // Una sesión de staff NUNCA autoriza `/portal/**` y viceversa.
-  // Públicas: ingreso por casillero, verificación de código, canje de enlace.
-  const PORTAL_PUBLIC = new Set(["/portal", "/portal/verificar", "/portal/entrar"]);
+  // Públicas: ingreso (casillero + código personal) y canje de enlace.
+  const PORTAL_PUBLIC = new Set(["/portal", "/portal/entrar"]);
   if (pathname === "/portal" || pathname.startsWith("/portal/")) {
     if (!hasCustomerSession && !PORTAL_PUBLIC.has(pathname)) {
       return NextResponse.redirect(new URL("/portal", request.url));
     }
-    if (hasCustomerSession && (pathname === "/portal" || pathname === "/portal/verificar")) {
+    if (hasCustomerSession && pathname === "/portal") {
       return NextResponse.redirect(new URL("/portal/casillero", request.url));
     }
   }

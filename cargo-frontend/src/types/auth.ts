@@ -31,6 +31,8 @@ export type SessionBranch = {
   id: string;
   name: string;
   code?: string | null;
+  /** Giro de la sucursal. Ausente = CARGO. */
+  category?: "CARGO" | "BARBERSHOP";
   roles: RoleCode[];
   capabilities: string[];
   modules: ModuleFlags;

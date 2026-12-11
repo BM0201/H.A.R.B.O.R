@@ -5,7 +5,7 @@ import Link from "next/link";
 import type { Route } from "next";
 import { usePathname } from "next/navigation";
 import { canInAnyAssignedBranch, canInBranch, CAPABILITIES, type Capability } from "@/modules/rbac/policies";
-import { isMasterRole, isMasterOrAbove, isOwnerRole, isSystemAdminRole, isAccountantRole, resolveRoleHome } from "@/modules/rbac/role-routing";
+import { isMasterRole, isMasterOrAbove, isOwnerRole, isSystemAdminRole, isAccountantRole, resolveRoleHome, hasBarbershop, isBarbershopOnly, BARBERSHOP_HOME } from "@/modules/rbac/role-routing";
 import { getRoleColor } from "@/lib/role-colors";
 import { getEffectiveCapabilitySet, hasEffectiveCapability } from "@/lib/navigation/visible-modules";
 import type { SessionPayload } from "@/types/auth";
@@ -31,24 +31,18 @@ import {
   Landmark,
   Shield,
   Settings,
-  Brain,
   Printer,
   History,
   LogOut,
   ScrollText,
   ReceiptText,
-  Camera,
   PiggyBank,
   Package,
   PackageSearch,
-  Boxes,
-  Layers,
-  Ship,
-  Stamp,
-  PackageOpen,
   PackageCheck,
   Truck,
   Radar,
+  Scissors,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -67,18 +61,16 @@ type NavItem = { href: Route; label: string; icon: LucideIcon; capabilities?: re
  */
 type LogisticsRoute = { href: Route; label: string; icon: LucideIcon; capability: Capability };
 
+// Solo pantallas que ya funcionan, en el orden del recorrido del paquete. Las
+// etapas sin lógica (consolidado, embarque, aduana, llegada) no aparecen en el
+// menú hasta que existan: un ítem vacío confunde más de lo que orienta.
 const LOGISTICS_ROUTES: readonly LogisticsRoute[] = [
-  { href: "/app/warehouse/receiving", label: "Recepción en origen", icon: Package, capability: CAPABILITIES.PACKAGE_RECEIVE },
-  { href: "/app/warehouse/orphans", label: "Bandeja de huérfanos", icon: PackageSearch, capability: CAPABILITIES.PACKAGE_RECEIVE },
-  { href: "/app/warehouse/stock", label: "Paquetes en bodega", icon: Boxes, capability: CAPABILITIES.WAREHOUSE_VIEW },
-  { href: "/app/warehouse/consolidation", label: "Consolidados", icon: Layers, capability: CAPABILITIES.PACKAGE_CONSOLIDATE },
-  { href: "/app/shipments", label: "Embarques", icon: Ship, capability: CAPABILITIES.SHIPMENT_VIEW },
-  { href: "/app/customs", label: "Aduana", icon: Stamp, capability: CAPABILITIES.CUSTOMS_VIEW },
-  { href: "/app/branch/arrivals", label: "Llegada y distribución", icon: PackageOpen, capability: CAPABILITIES.ARRIVAL_RECEIVE },
-  { href: "/app/branch/dispatch", label: "Entrega en mostrador", icon: PackageCheck, capability: CAPABILITIES.DELIVERY_HANDOVER },
-  { href: "/app/delivery", label: "Última milla", icon: Truck, capability: CAPABILITIES.DELIVERY_LASTMILE },
   { href: "/app/customers", label: "Casilleros", icon: Users, capability: CAPABILITIES.CUSTOMER_VIEW },
-  { href: "/app/tracking", label: "Seguimiento", icon: Radar, capability: CAPABILITIES.TRACKING_VIEW },
+  { href: "/app/warehouse/receiving", label: "Recibir en Doral", icon: Package, capability: CAPABILITIES.PACKAGE_RECEIVE },
+  { href: "/app/warehouse/orphans", label: "Paquetes sin dueño", icon: PackageSearch, capability: CAPABILITIES.PACKAGE_RECEIVE },
+  { href: "/app/branch/dispatch", label: "Mostrador", icon: PackageCheck, capability: CAPABILITIES.DELIVERY_HANDOVER },
+  { href: "/app/delivery", label: "Reparto a domicilio", icon: Truck, capability: CAPABILITIES.DELIVERY_LASTMILE },
+  { href: "/app/tracking", label: "Rastrear paquete", icon: Radar, capability: CAPABILITIES.TRACKING_VIEW },
 ];
 type SidebarRoleStyle = CSSProperties & {
   "--sidebar-role-active-bg": string;
@@ -92,17 +84,27 @@ type SidebarRoleStyle = CSSProperties & {
  * cada rol lo decide el filtrado por capabilities existente (canSee/hasEffectiveCapability),
  * no una lista aparte por rol.
  */
+const BARBERSHOP_ITEM: NavItem = { href: BARBERSHOP_HOME, label: "Agenda y servicios", icon: Scissors, capabilities: [CAPABILITIES.CUSTOMER_VIEW] };
+
 const MASTER_NAV: NavSection[] = [
   {
     title: "GENERAL",
     items: [
-      { href: "/app/master", label: "Centro de Comando", icon: Globe },
+      { href: "/app/master", label: "Inicio", icon: Globe },
     ],
+  },
+  {
+    title: "PAQUETERÍA",
+    items: LOGISTICS_ROUTES.map((r) => ({ href: r.href, label: r.label, icon: r.icon, capabilities: [r.capability] })),
+  },
+  {
+    title: "BARBERÍA",
+    items: [BARBERSHOP_ITEM],
   },
   {
     title: "OPERACIÓN",
     items: [
-      { href: "/app/master/operations", label: "Día Operativo 360", icon: ClipboardList, capabilities: [CAPABILITIES.MASTER_DASHBOARD_VIEW, CAPABILITIES.OPERATIONS_VIEW] },
+      { href: "/app/master/operations", label: "Día operativo", icon: ClipboardList, capabilities: [CAPABILITIES.MASTER_DASHBOARD_VIEW, CAPABILITIES.OPERATIONS_VIEW] },
       { href: "/app/master/cash-boxes", label: "Cajas", icon: Wallet, capabilities: [CAPABILITIES.MASTER_ACCESS] },
       { href: "/app/master/cash-closure-reports", label: "Cierres de Caja", icon: ReceiptText, capabilities: [CAPABILITIES.FINANCE_VIEW] },
     ],
@@ -110,23 +112,21 @@ const MASTER_NAV: NavSection[] = [
   {
     title: "ADMINISTRACIÓN",
     items: [
-      { href: "/app/master/users", label: "RRHH", icon: Users, capabilities: [CAPABILITIES.MASTER_USERS_VIEW, CAPABILITIES.MASTER_USERS_MANAGE] },
+      { href: "/app/master/users", label: "Usuarios y roles", icon: Users, capabilities: [CAPABILITIES.MASTER_USERS_VIEW, CAPABILITIES.MASTER_USERS_MANAGE] },
       { href: "/app/master/finance", label: "Finanzas & Contabilidad", icon: Landmark, capabilities: [CAPABILITIES.FINANCE_VIEW] },
       { href: "/app/master/treasury", label: "Tesorería", icon: PiggyBank, capabilities: [CAPABILITIES.TREASURY_MANAGE] },
       { href: "/app/master/branches", label: "Sucursales", icon: Building2, capabilities: [CAPABILITIES.MASTER_ACCESS] },
       { href: "/app/master/approvals", label: "Aprobaciones", icon: ShieldCheck, capabilities: [CAPABILITIES.APPROVAL_REQUEST_REVIEW] },
-      { href: "/app/master/security", label: "Security Center", icon: Shield, capabilities: [CAPABILITIES.MASTER_ACCESS] },
-      { href: "/app/master/cameras", label: "Cámaras", icon: Camera, capabilities: [CAPABILITIES.MASTER_CAMERAS_VIEW] },
+      { href: "/app/master/security", label: "Seguridad", icon: Shield, capabilities: [CAPABILITIES.MASTER_ACCESS] },
       { href: "/app/master/audit", label: "Auditoría", icon: ScrollText, capabilities: [CAPABILITIES.AUDIT_VIEW] },
       { href: "/app/master/settings/print", label: "Impresión", icon: Printer },
     ],
   },
   {
-    title: "INTELIGENCIA",
+    title: "REPORTES",
     items: [
-      { href: "/app/master/brain", label: "Centro de Decisiones", icon: Brain, capabilities: [CAPABILITIES.BRAIN_VIEW] },
-      { href: "/app/master/reports", label: "Reportes & KPIs", icon: BarChart3, capabilities: [CAPABILITIES.REPORTS_EXPORT] },
-      { href: "/app/master/history", label: "Historial Completo", icon: History },
+      { href: "/app/master/reports", label: "Reportes", icon: BarChart3, capabilities: [CAPABILITIES.REPORTS_EXPORT] },
+      { href: "/app/master/history", label: "Historial", icon: History },
     ],
   },
 ];
@@ -178,7 +178,7 @@ function mergeSections(...sectionGroups: NavSection[][]): NavSection[] {
 }
 
 function buildNavSections(
-  session: Pick<SessionPayload, "roleCode" | "globalRoles" | "branchMemberships" | "effectiveCapabilities">,
+  session: Pick<SessionPayload, "roleCode" | "globalRoles" | "branchMemberships" | "effectiveCapabilities" | "branches">,
 ): NavSection[] {
   const { roleCode, globalRoles } = session;
   const effectiveCapabilities = getEffectiveCapabilitySet(session);
@@ -230,7 +230,7 @@ function buildNavSections(
   const governanceItems: NavItem[] = [];
 
   if (hasAny(CAPABILITIES.BRANCH_DASHBOARD_VIEW) && canInAnyAssignedBranch(session, CAPABILITIES.BRANCH_DASHBOARD_VIEW)) {
-    overviewItems.push({ href: "/app/branch", label: "Mi Sucursal", icon: Store });
+    overviewItems.push({ href: "/app/branch", label: "Inicio", icon: Store });
   }
 
   if (hasAny(CAPABILITIES.OPERATIONS_VIEW) && canInAnyAssignedBranch(session, CAPABILITIES.OPERATIONS_VIEW)) {
@@ -258,7 +258,10 @@ function buildNavSections(
   ).map((route) => ({ href: route.href, label: route.label, icon: route.icon, capabilities: [route.capability] }));
 
   if (overviewItems.length) sections.push({ title: "GENERAL", items: overviewItems });
-  if (logisticsItems.length) sections.push({ title: "LOGISTICA", items: logisticsItems });
+  // Sucursal de otra categoría: una barbería no ve paquetería, ve su agenda.
+  const barbershopOnly = isBarbershopOnly(roleCode as string, globalRoles as unknown as string[], session.branches);
+  if (logisticsItems.length && !barbershopOnly) sections.push({ title: "PAQUETERÍA", items: logisticsItems });
+  if (hasBarbershop(session.branches)) sections.push({ title: "BARBERÍA", items: [BARBERSHOP_ITEM] });
   if (operationItems.length) sections.push({ title: "OPERACION", items: operationItems });
   if (governanceItems.length) sections.push({ title: "CONTROL", items: governanceItems });
 
@@ -305,11 +308,12 @@ export function AppSidebar({
   effectiveCapabilities,
   branchIds,
   primaryBranchId,
+  branches,
   username,
   userId,
-}: Pick<SessionPayload, "roleCode" | "globalRoles" | "branchMemberships" | "effectiveCapabilities" | "branchIds" | "primaryBranchId"> & { username: string; userId: string }) {
+}: Pick<SessionPayload, "roleCode" | "globalRoles" | "branchMemberships" | "effectiveCapabilities" | "branchIds" | "primaryBranchId" | "branches"> & { username: string; userId: string }) {
   const pathname = usePathname();
-  const sections = buildNavSections({ roleCode, globalRoles, branchMemberships, effectiveCapabilities });
+  const sections = buildNavSections({ roleCode, globalRoles, branchMemberships, effectiveCapabilities, branches });
 
   // Ítem activo = el href más largo que sea prefijo de la ruta actual (gana solo
   // uno). Con startsWith por ítem, "/app/master" quedaba resaltado en TODAS las

@@ -32,9 +32,9 @@ const MASTER_EMAIL = "master@cargo.local";
 const MASTER_FULLNAME = "System Master";
 
 const ORIGIN_CODE = "MIA";
-const ORIGIN_NAME = "Miami Hub (origen)";
+const ORIGIN_NAME = "Bodega Doral (Miami)";
 const DEST_CODE = "MGA";
-const DEST_NAME = "Managua Central (destino)";
+const DEST_NAME = "Sucursal Managua";
 
 const BRANCH_ROLES: RoleCode[] = [
   RoleCode.BRANCH_ADMIN,
@@ -139,6 +139,32 @@ async function main(): Promise<void> {
   await seedBranchRoleConfig(dest.id, masterUser.id);
   console.log("  ✔ BranchRoleConfig sembrado en ambas agencias");
 
+  // ── 3b. Barbería demo (sucursal de otra categoría) ─────────────────────────
+  const barber = await prisma.branch.upsert({
+    where: { code: "BARB" },
+    update: { name: "Barbería Demo", isActive: true, category: "BARBERSHOP" },
+    create: { code: "BARB", name: "Barbería Demo", isActive: true, category: "BARBERSHOP" },
+  });
+  await prisma.branchModuleConfig.upsert({
+    where: { branchId: barber.id },
+    update: { enableCashier: true, enableDispatch: false, enableHomeDelivery: false, enableStorageFees: false, updatedByUserId: masterUser.id },
+    create: { branchId: barber.id, enableCashier: true, enableDispatch: false, enableHomeDelivery: false, enableStorageFees: false, updatedByUserId: masterUser.id },
+  });
+  await prisma.physicalCashBox.upsert({
+    where: { branchId_code: { branchId: barber.id, code: "CASH-BARB-01" } },
+    update: { isActive: true, description: "Caja barbería" },
+    create: { branchId: barber.id, code: "CASH-BARB-01", description: "Caja barbería", isActive: true },
+  });
+  await seedBranchRoleConfig(barber.id, masterUser.id);
+  for (const [name, price, durationMin] of [["Corte", 150, 30], ["Barba", 100, 20], ["Corte + barba", 220, 45]] as const) {
+    await prisma.serviceItem.upsert({
+      where: { branchId_name: { branchId: barber.id, name } },
+      update: {},
+      create: { branchId: barber.id, name, price, durationMin },
+    });
+  }
+  console.log(`  ✔ Barbería "${barber.name}" (${barber.code}) — 3 servicios`);
+
   // ── 4. Un usuario demo por rol de sucursal ─────────────────────────────────
   const demoHash = hashPassword(DEMO_PASSWORD);
   const demoUsers: Array<{ username: string; fullName: string; email: string; branchId: string; roles: RoleCode[] }> = [
@@ -148,6 +174,8 @@ async function main(): Promise<void> {
     { username: "bodega-destino", fullName: "Bodega Destino Demo", email: "bodega.destino@cargo.local", branchId: dest.id, roles: [RoleCode.WAREHOUSE_DESTINATION] },
     { username: "repartidor", fullName: "Repartidor Demo", email: "repartidor@cargo.local", branchId: dest.id, roles: [RoleCode.COURIER] },
     { username: "admin-agencia", fullName: "Admin de Agencia Demo", email: "admin.agencia@cargo.local", branchId: dest.id, roles: [RoleCode.BRANCH_ADMIN] },
+    { username: "barbero", fullName: "Barbero Demo", email: "barbero@cargo.local", branchId: barber.id, roles: [RoleCode.COUNTER] },
+    { username: "admin-barberia", fullName: "Admin de Barbería Demo", email: "admin.barberia@cargo.local", branchId: barber.id, roles: [RoleCode.BRANCH_ADMIN] },
   ];
   for (const du of demoUsers) {
     const user = await prisma.user.upsert({
@@ -207,7 +235,7 @@ async function main(): Promise<void> {
   // ── 5. Cliente demo + su auth de portal (separada del staff) ───────────────
   const customer = await prisma.customer.upsert({
     where: { code: "NIC-00001" },
-    update: { displayName: "Cliente Demo", legalName: "Cliente Demo", isActive: true },
+    update: { displayName: "Cliente Demo", legalName: "Cliente Demo", isActive: true, phone: "+505 8777 0001" },
     create: {
       code: "NIC-00001",
       legalName: "Cliente Demo",
@@ -299,6 +327,22 @@ async function main(): Promise<void> {
     update: { isAllowed: true },
     create: { customerId: customer2.id, branchId: dest.id, isAllowed: true },
   });
+
+  // ── 8b. NIC-00002 recibe a domicilio (cola del repartidor) + dirección de Doral ──
+  await prisma.customer.update({
+    where: { id: customer2.id },
+    data: { deliveryMode: "HOME_DELIVERY", deliveryAddress: "Bello Horizonte, de la rotonda 2c al lago, casa B-12, Managua" },
+  });
+  // DEMO: dirección ficticia. La real se carga en Ajustes del sistema (clave harbor.origin_address).
+  await prisma.systemSetting.upsert({
+    where: { key: "harbor.origin_address" },
+    update: {},
+    create: {
+      key: "harbor.origin_address",
+      value: JSON.stringify({ line1: "0000 NW DEMO St", city: "Doral", state: "FL", zip: "33122", phone: "+1 305 000 0000" }),
+    },
+  });
+  console.log("  ✔ NIC-00002 con entrega a domicilio + dirección Doral DEMO");
 
   let trackSeq = 0;
   const trackCode = () => `WU${(1000 + trackSeq++).toString(36).toUpperCase().padStart(4, "0")}`;

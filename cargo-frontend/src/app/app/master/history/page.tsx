@@ -2,7 +2,7 @@
 
 /**
  * Historial Completo — Página master de historial unificado.
- * FASE 3 — H.A.M.M.E.R. POS/ERP
+ * HARBOR
  *
  * Vista consolidada de ventas, pagos y producción con filtros y búsqueda.
  */

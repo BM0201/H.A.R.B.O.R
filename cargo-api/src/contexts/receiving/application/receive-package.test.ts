@@ -150,3 +150,35 @@ test("dos pre-alertas del mismo tracking → AmbiguousMatchError", async () => {
   const receive = createReceivePackage({ repo, quoter });
   await assert.rejects(receive({ rawBarcode: "TBA123456789012", receivedByUserId: "u1" }), AmbiguousMatchError);
 });
+
+// Entrada manual (sin API de Miami): el operador elige el casillero.
+test("entrada manual: asigna al casillero elegido sin tracking ni pre-alerta, y cotiza", async () => {
+  const { repo, persisted } = makeRepo([]);
+  const receive = createReceivePackage({ repo, quoter });
+  const result = await receive({ rawBarcode: "", manualCustomerId: "c1", declaredMode: "SEA", receivedByUserId: "u1", weightOriginLb: 4 });
+  assert.equal(result.outcome, "ASSIGNED");
+  assert.equal(persisted[0].customerId, "c1");
+  assert.equal(persisted[0].status, "RECEIVED_ORIGIN");
+  assert.equal(persisted[0].mode, "SEA");
+  assert.equal(persisted[0].originTrackingNumberNormalized, null);
+  assert.equal(persisted[0].quote?.subtotal, 24);
+});
+
+test("entrada manual: exige modalidad, respeta tracking duplicado y no roba la pre-alerta de otro cliente", async () => {
+  const pre: OpenPreAlert = { id: "pa1", customerId: "otro", mode: "AIR", originTrackingNumber: "ABC12345" };
+  const { repo, persisted } = makeRepo([pre], new Set(["DUPLICADO1"]));
+  const receive = createReceivePackage({ repo, quoter });
+  await assert.rejects(receive({ rawBarcode: "", manualCustomerId: "c1", receivedByUserId: "u1" }), /MODE_REQUIRED/);
+  await assert.rejects(
+    receive({ rawBarcode: "DUPLICADO1", manualCustomerId: "c1", declaredMode: "AIR", receivedByUserId: "u1" }),
+    DuplicateTrackingError,
+  );
+  await receive({ rawBarcode: "ABC12345", manualCustomerId: "c1", declaredMode: "AIR", receivedByUserId: "u1" });
+  assert.equal(persisted[0].customerId, "c1");
+  assert.equal(persisted[0].preAlertId, null);
+});
+
+test("sin entrada manual, un escaneo vacío sigue fallando", async () => {
+  const { repo } = makeRepo([]);
+  await assert.rejects(createReceivePackage({ repo, quoter })({ rawBarcode: "  ", receivedByUserId: "u1" }), /EMPTY_BARCODE/);
+});

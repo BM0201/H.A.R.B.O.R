@@ -32,14 +32,16 @@ test("branch user cannot view another branch dashboard", () => {
   );
 });
 
-test("counter user cannot force cashier view via client role", () => {
-  const access = resolveBranchDashboardAccess({
-    session: session({ roleCode: "COUNTER" }),
-    requestedBranchId: "branch-a",
-    moduleConfig: enabledModules,
-  });
-
-  assert.equal(access.kind, "SALES");
+test("counter user has no branch dashboard at all (works only counter, casilleros and tracking)", () => {
+  assert.throws(
+    () =>
+      resolveBranchDashboardAccess({
+        session: session({ roleCode: "COUNTER" }),
+        requestedBranchId: "branch-a",
+        moduleConfig: enabledModules,
+      }),
+    /FORBIDDEN_CAPABILITY/,
+  );
 });
 
 test("user without a valid branch receives forbidden", () => {

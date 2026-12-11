@@ -19,6 +19,8 @@ import {
   MAX_ATTEMPTS,
 } from "@/modules/portal/challenge";
 import { establishPortalSession } from "@/modules/portal/session";
+import { hashPassword, verifyPassword } from "@/modules/auth/password";
+import { afterFailedAttempt, normalizeAccessCode } from "@/contexts/customers";
 
 const REQUESTS_PER_CASILLERO_PER_HOUR = 5;
 const REQUESTS_PER_IP_PER_HOUR = 15;
@@ -179,3 +181,70 @@ export async function verifyPortalCode(input: {
 }
 
 export { MAX_ATTEMPTS };
+
+/** Hash fijo para gastar el mismo tiempo cuando el casillero no existe o no tiene código. */
+let DUMMY_HASH: string | null = null;
+const dummyHash = () => (DUMMY_HASH ??= hashPassword("000000-dummy"));
+
+export type AccessCodeLoginResult =
+  | { ok: true; customerCode: string }
+  | { ok: false; reason: "BAD_CREDENTIALS" | "LOCKED" };
+
+/**
+ * Entrada al portal con casillero + código personal (lo da el admin de sucursal).
+ * Misma respuesta y latencia exista o no el casillero; 5 fallos → 15 min de bloqueo.
+ */
+export async function loginWithAccessCode(input: {
+  casilleroCode: string;
+  accessCode: string;
+  ip: string | null;
+  userAgent?: string;
+}): Promise<AccessCodeLoginResult> {
+  return withConstantTime(async (): Promise<AccessCodeLoginResult> => {
+    const code = (input.casilleroCode ?? "").trim().toUpperCase();
+    const pin = normalizeAccessCode(input.accessCode);
+    const customer = await prisma.customer.findUnique({
+      where: { code },
+      select: { id: true, code: true, isActive: true, portalCodeHash: true, portalFailedAttempts: true, portalLockedUntil: true },
+    });
+    const now = new Date();
+
+    if (!customer || !customer.isActive || !customer.portalCodeHash) {
+      verifyPassword(pin, dummyHash());
+      return { ok: false, reason: "BAD_CREDENTIALS" };
+    }
+    if (customer.portalLockedUntil && customer.portalLockedUntil > now) {
+      return { ok: false, reason: "LOCKED" };
+    }
+
+    if (!verifyPassword(pin, customer.portalCodeHash)) {
+      const next = afterFailedAttempt(customer.portalFailedAttempts, now);
+      await prisma.customer.update({
+        where: { id: customer.id },
+        data: { portalFailedAttempts: next.failedAttempts, portalLockedUntil: next.lockedUntil },
+      });
+      if (next.lockedUntil) {
+        await logAuditEvent({
+          module: "portal",
+          action: "PORTAL_CODE_LOCKED",
+          entityType: "Customer",
+          entityId: customer.id,
+          metadataJson: { ipHash: ipHash(input.ip) },
+        });
+        return { ok: false, reason: "LOCKED" };
+      }
+      return { ok: false, reason: "BAD_CREDENTIALS" };
+    }
+
+    await prisma.customer.update({ where: { id: customer.id }, data: { portalFailedAttempts: 0, portalLockedUntil: null } });
+    await establishPortalSession(customer.id, { ip: input.ip ?? undefined, userAgent: input.userAgent });
+    await logAuditEvent({
+      module: "portal",
+      action: "PORTAL_SESSION_ESTABLISHED",
+      entityType: "Customer",
+      entityId: customer.id,
+      metadataJson: { via: "ACCESS_CODE" },
+    });
+    return { ok: true, customerCode: customer.code };
+  });
+}

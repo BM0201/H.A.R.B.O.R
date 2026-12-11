@@ -6,7 +6,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { resolveRoleHome } from "@/modules/rbac/role-routing";
+import { resolveRoleHome, isRouteAllowedForRole } from "@/modules/rbac/role-routing";
 import { resolveRoleHome as resolveRoleHomeBackend } from "../../../cargo-api/src/modules/rbac/role-routing";
 
 const EXPECTED: Record<string, string> = {
@@ -61,5 +61,33 @@ test("role-routing: frontend y backend resuelven igual (copias a mano)", () => {
     } finally {
       console.warn = original;
     }
+  }
+});
+
+test("repartidor: solo su reparto (ni inicio, ni sucursal, ni admin)", () => {
+  assert.equal(isRouteAllowedForRole("COURIER", [], "/app/delivery"), true);
+  for (const p of ["/app/branch", "/app/master", "/app/customers", "/app/tracking", "/app/deliveryX"]) {
+    assert.equal(isRouteAllowedForRole("COURIER", [], p), false, p);
+  }
+  assert.equal(isRouteAllowedForRole("COURIER", [], "/app/change-password"), true);
+});
+
+test("mostrador: entregar, casilleros, rastreo y su caja — nada más", () => {
+  for (const p of ["/app/branch/dispatch", "/app/customers", "/app/tracking", "/app/branch/cash"]) {
+    assert.equal(isRouteAllowedForRole("COUNTER", [], p), true, p);
+  }
+  for (const p of ["/app/branch", "/app/branch/operations", "/app/master/users"]) {
+    assert.equal(isRouteAllowedForRole("COUNTER", [], p), false, p);
+  }
+});
+
+test("roles globales y no acotados no se restringen por URL", () => {
+  assert.equal(isRouteAllowedForRole("COUNTER", ["MASTER"], "/app/master"), true);
+  assert.equal(isRouteAllowedForRole("BRANCH_ADMIN", [], "/app/branch/cash"), true);
+});
+
+test("cada home de rol acotado está dentro de lo que ese rol puede ver", () => {
+  for (const role of ["COURIER", "COUNTER"]) {
+    assert.equal(isRouteAllowedForRole(role, [], resolveRoleHome(role)), true, role);
   }
 });

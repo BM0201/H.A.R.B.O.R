@@ -15,7 +15,7 @@ export default function MasterAuditPage() {
           />
           <div>
             <h1 className="text-xl font-bold tracking-tight text-[var(--color-text)]">Bitácora Global</h1>
-            <p className="text-sm text-[var(--color-text-muted)]">Trazabilidad operativa multi-sucursal para control master</p>
+            <p className="text-sm text-[var(--color-text-muted)]">Trazabilidad de todo lo que pasa en el sistema</p>
           </div>
         </div>
       </div>

@@ -15,6 +15,7 @@ import {
   ClipboardList,
   BarChart3,
   PackageCheck,
+  Users,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -81,26 +82,17 @@ type BranchDashboardResponse =
 function buildBranchAdminQuickLinks(session: BranchSession): QuickLink[] {
   const links: QuickLink[] = [];
 
-  if (canInAnyAssignedBranch(session, CAPABILITIES.SALES_VIEW)) {
-    links.push({
-      href: "/app/branch/sales/orders",
-      label: "Punto de venta",
-      icon: <ShoppingCart className="h-5 w-5" />,
-    });
+  if (canInAnyAssignedBranch(session, CAPABILITIES.DELIVERY_HANDOVER)) {
+    links.push({ href: "/app/branch/dispatch", label: "Mostrador", icon: <PackageCheck className="h-5 w-5" /> });
   }
-  if (canInAnyAssignedBranch(session, CAPABILITIES.CASH_PAYMENTS_VIEW)) {
-    links.push({
-      href: "/app/branch/cashier/payments",
-      label: "Caja y cobros",
-      icon: <CreditCard className="h-5 w-5" />,
-    });
+  if (canInAnyAssignedBranch(session, CAPABILITIES.CUSTOMER_VIEW)) {
+    links.push({ href: "/app/customers", label: "Casilleros", icon: <Users className="h-5 w-5" /> });
   }
-  if (canInAnyAssignedBranch(session, CAPABILITIES.DISPATCH_VIEW)) {
-    links.push({
-      href: "/app/branch/warehouse/dispatch",
-      label: "Despacho",
-      icon: <Truck className="h-5 w-5" />,
-    });
+  if (canInAnyAssignedBranch(session, CAPABILITIES.CASH_VIEW)) {
+    links.push({ href: "/app/branch/cash", label: "Caja", icon: <CreditCard className="h-5 w-5" /> });
+  }
+  if (canInAnyAssignedBranch(session, CAPABILITIES.DELIVERY_LASTMILE)) {
+    links.push({ href: "/app/delivery", label: "Reparto a domicilio", icon: <Truck className="h-5 w-5" /> });
   }
   if (canInAnyAssignedBranch(session, CAPABILITIES.APPROVAL_REQUEST_REVIEW)) {
     links.push({
@@ -344,18 +336,17 @@ export default function BranchPage() {
     <>
       {updatedAt ? <p className="mb-3 text-xs text-[var(--color-text-muted)]">Actualizado {new Date(updatedAt).toLocaleTimeString("es-NI", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</p> : null}
       <RoleSummary
-        title="Supervisión de Sucursal"
-        subtitle="Resumen operativo para administración local."
+        title="Sucursal Managua"
+        subtitle="Cobros, entregas y aprobaciones del día."
         roleAccent="BRANCH_ADMIN"
         showHeaderAccent={false}
         alerts={summary.alerts}
         kpis={(
           <>
-            <KpiCard label="Ventas del día" value={money(summary.salesToday)} tone="ok" roleAccent="BRANCH_ADMIN" />
+            <KpiCard label="Cobrado hoy" value={money(summary.salesToday)} tone="ok" roleAccent="BRANCH_ADMIN" />
             <KpiCard label="Cobros pendientes" value={summary.pendingPayments} tone={summary.pendingPayments > 0 ? "alert" : "ok"} roleAccent="BRANCH_ADMIN" />
-            <KpiCard label="Despachos pendientes" value={summary.pendingDispatches} tone={summary.pendingDispatches > 0 ? "alert" : "ok"} roleAccent="BRANCH_ADMIN" />
+            <KpiCard label="Entregas pendientes" value={summary.pendingDispatches} tone={summary.pendingDispatches > 0 ? "alert" : "ok"} roleAccent="BRANCH_ADMIN" />
             <KpiCard label="Aprobaciones pendientes" value={summary.pendingApprovals} tone={summary.pendingApprovals > 0 ? "alert" : "ok"} roleAccent="BRANCH_ADMIN" />
-            <KpiCard label="Inventario crítico" value={summary.criticalInventory} tone={summary.criticalInventory > 0 ? "alert" : "ok"} roleAccent="BRANCH_ADMIN" />
             <KpiCard label="Transportes en tránsito" value={summary.pendingTransports} tone={summary.pendingTransports > 0 ? "alert" : "ok"} roleAccent="BRANCH_ADMIN" />
           </>
         )}

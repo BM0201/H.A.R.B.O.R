@@ -15,6 +15,7 @@ type BranchRow = {
   code: string;
   name: string;
   isActive: boolean;
+  category?: "CARGO" | "BARBERSHOP";
   moduleConfig: { enableCashier: boolean; enableDispatch: boolean } | null;
   printSettings: { id: string; printerMode: string; paperWidth: string; autoPrint: boolean } | null;
   physicalCashBoxes: Array<{
@@ -64,6 +65,7 @@ export function BranchesAdmin() {
   const [form, setForm] = useState({
     code: "",
     name: "",
+    category: "CARGO" as "CARGO" | "BARBERSHOP",
     enableCashier: true,
     enableDispatch: true,
     createDefaultCashBox: true,
@@ -107,7 +109,7 @@ export function BranchesAdmin() {
       const raw = await response.json();
       if (!response.ok) throw new Error(getMessage(raw, "No se pudo crear la sucursal."));
 
-      setForm({ code: "", name: "", enableCashier: true, enableDispatch: true, createDefaultCashBox: true });
+      setForm({ code: "", name: "", category: "CARGO", enableCashier: true, enableDispatch: true, createDefaultCashBox: true });
       await load();
       setFeedback({ tone: "success", text: "Sucursal creada correctamente." });
     } catch (error) {
@@ -187,6 +189,15 @@ export function BranchesAdmin() {
             required
             minLength={2}
           />
+          <select
+            aria-label="Tipo de sucursal"
+            className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-sm text-[var(--color-text)]"
+            value={form.category}
+            onChange={(event) => setForm((prev) => ({ ...prev, category: event.target.value as "CARGO" | "BARBERSHOP" }))}
+          >
+            <option value="CARGO">Paquetería</option>
+            <option value="BARBERSHOP">Barbería</option>
+          </select>
           <Button type="submit" loading={saving} disabled={loading}>
             Crear sucursal
           </Button>
@@ -248,7 +259,7 @@ export function BranchesAdmin() {
                     <h2 className="text-base font-bold text-[var(--color-text)]">{branch.code}</h2>
                     <Badge variant={branch.isActive ? "success" : "warning"}>{branch.isActive ? "Activa" : "Inactiva"}</Badge>
                   </div>
-                  <p className="text-sm text-[var(--color-text-muted)]">{branch.name}</p>
+                  <p className="text-sm text-[var(--color-text-muted)]">{branch.name}{branch.category === "BARBERSHOP" ? " · Barbería" : ""}</p>
                 </div>
                 <Button
                   variant={branch.isActive ? "secondary" : "success"}

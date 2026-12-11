@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Search, PackageCheck, Wallet, Clock, ChevronRight, Link2, Printer, X } from "lucide-react";
+import { Search, PackageCheck, Wallet, Clock, ChevronRight, Link2, Printer, X, Truck } from "lucide-react";
+import { WhatsAppButton, CallButton, whatsappHref } from "@/components/courier/contact";
 import { apiFetch, unwrapApiData } from "@/lib/client/api";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -16,7 +17,7 @@ import toast from "react-hot-toast";
 type SearchResult =
   | { kind: "casillero"; customerId: string }
   | { kind: "package"; customerId: string | null; trackingCode: string }
-  | { kind: "customers"; matches: { id: string; code: string; displayName: string; phone: string | null }[] }
+  | { kind: "customers"; matches: { id: string; code: string; displayName: string; phone: string | null; whatsappUrl: string | null }[] }
   | { kind: "empty" };
 
 type Available = {
@@ -35,13 +36,15 @@ type CasilleroView = {
   casillero: string;
   name: string;
   phone: string | null;
+  whatsappUrl: string | null;
+  deliveryMode: "PICKUP" | "HOME_DELIVERY";
   hasCredit: boolean;
   creditAvailable: number;
   available: Available[];
   onTheWay: { id: string; trackingCode: string; mode: string; status: string }[];
   deliveredCount: number;
 };
-type Recent = { id: string; code: string; displayName: string; at: string };
+type Recent = { id: string; code: string; displayName: string; whatsappUrl: string | null; at: string };
 
 export default function CounterPage() {
   const [q, setQ] = useState("");
@@ -147,31 +150,36 @@ export default function CounterPage() {
     }
   };
 
+  // Enlace del portal directo al chat del cliente, en una pestaña nueva (Harbor no se cierra).
+  // La pestaña se abre en el clic mismo: abrirla después del await la bloquea el navegador.
   const magicLink = async () => {
     if (!view) return;
+    const tab = view.whatsappUrl ? window.open("about:blank", "_blank") : null;
     const res = await apiFetch("/api/counter/magic-link", {
       method: "POST",
       body: JSON.stringify({ customerId: view.customerId }),
     });
     const json = await res.json();
-    if (!res.ok) return void toast.error("No se pudo generar el enlace");
+    if (!res.ok) {
+      tab?.close();
+      return void toast.error("No se pudo generar el enlace");
+    }
     const { url } = unwrapApiData(json) as { url: string };
     await navigator.clipboard.writeText(url).catch(() => {});
-    toast.success("Enlace copiado — mandáselo por WhatsApp");
+    if (tab && view.whatsappUrl) {
+      tab.opener = null;
+      tab.location.href = whatsappHref(
+        view.whatsappUrl,
+        `Hola ${view.name.split(" ")[0]}, este es tu enlace para ver tus paquetes en BM Cargo: ${url}`,
+      );
+      toast.success("Enlace copiado y abierto en WhatsApp");
+    } else {
+      toast.success("Enlace copiado — este cliente no tiene WhatsApp registrado");
+    }
   };
 
   return (
     <section className="mx-auto max-w-3xl space-y-5 p-1">
-      <header className="flex items-center gap-3">
-        <div className="rounded-lg bg-[var(--color-counter-50,#fff7ed)] p-2">
-          <PackageCheck className="h-5 w-5 text-[var(--color-counter-600,#ea580c)]" />
-        </div>
-        <div>
-          <h1 className="text-xl font-bold tracking-tight text-[var(--color-text)]">Mostrador</h1>
-          <p className="text-sm text-[var(--color-text-muted)]">Buscá a la persona · ver casillero · cobrar · entregar.</p>
-        </div>
-      </header>
-
       {!view && (
         <>
           <Card>
@@ -181,7 +189,7 @@ export default function CounterPage() {
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && void doSearch()}
-                placeholder="Nombre, tracking del carrier o número de casillero"
+                placeholder="Nombre, teléfono, NIC o tracking"
               />
               <Button onClick={() => void doSearch()} loading={busy} icon={<Search className="h-4 w-4" />}>
                 Buscar
@@ -196,16 +204,18 @@ export default function CounterPage() {
               </p>
               <div className="space-y-1">
                 {results.matches.map((c) => (
-                  <button
-                    key={c.id}
-                    onClick={() => void openCasillero(c.id)}
-                    className="flex w-full items-center gap-3 rounded-md border border-[var(--color-border)] p-2 text-left text-sm hover:bg-[var(--color-surface-2,#f1f5f9)]"
-                  >
-                    <span className="font-mono text-xs">{c.code}</span>
-                    <span className="flex-1">{c.displayName}</span>
-                    {c.phone && <span className="text-xs text-[var(--color-text-soft)]">{c.phone}</span>}
-                    <ChevronRight className="h-4 w-4 text-[var(--color-text-soft)]" />
-                  </button>
+                  <div key={c.id} className="flex items-center gap-2">
+                    <button
+                      onClick={() => void openCasillero(c.id)}
+                      className="flex flex-1 items-center gap-3 rounded-md border border-[var(--color-border)] p-2 text-left text-sm hover:bg-[var(--color-surface-alt)]"
+                    >
+                      <span className="font-mono text-xs">{c.code}</span>
+                      <span className="flex-1">{c.displayName}</span>
+                      {c.phone && <span className="text-xs text-[var(--color-text-soft)]">{c.phone}</span>}
+                      <ChevronRight className="h-4 w-4 text-[var(--color-text-soft)]" />
+                    </button>
+                    <WhatsAppButton url={c.whatsappUrl} compact label={`WhatsApp a ${c.displayName}`} />
+                  </div>
                 ))}
               </div>
             </Card>
@@ -224,15 +234,18 @@ export default function CounterPage() {
               <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-[var(--color-text-muted)]">
                 <Clock className="h-3.5 w-3.5" /> Atendidos recién
               </p>
-              <div className="flex flex-wrap gap-2">
+              <div className="divide-y divide-[var(--color-border)]">
                 {recent.map((r) => (
-                  <button
-                    key={r.id}
-                    onClick={() => void openCasillero(r.id)}
-                    className="rounded-full border border-[var(--color-border)] px-3 py-1 text-xs hover:bg-[var(--color-surface-2,#f1f5f9)]"
-                  >
-                    <span className="font-mono">{r.code}</span> · {r.displayName.split(" ")[0]}
-                  </button>
+                  <div key={r.id} className="flex items-center gap-2 py-1.5">
+                    <button
+                      onClick={() => void openCasillero(r.id)}
+                      className="flex flex-1 items-center gap-3 rounded-md px-1 py-1 text-left text-sm hover:bg-[var(--color-surface-alt)]"
+                    >
+                      <span className="font-mono text-xs">{r.code}</span>
+                      <span className="flex-1 truncate">{r.displayName}</span>
+                    </button>
+                    <WhatsAppButton url={r.whatsappUrl} compact label={`WhatsApp a ${r.displayName}`} />
+                  </div>
                 ))}
               </div>
             </Card>
@@ -254,15 +267,23 @@ export default function CounterPage() {
                   </p>
                 )}
               </div>
-              <div className="flex flex-col items-end gap-1.5">
-                <button onClick={() => setView(null)} className="text-xs text-[var(--color-text-soft)] hover:underline">
-                  ← otra búsqueda
-                </button>
-                <button onClick={() => void magicLink()} className="flex items-center gap-1 text-xs text-[var(--color-primary-600)] hover:underline">
-                  <Link2 className="h-3 w-3" /> enlace portal
-                </button>
-              </div>
+              <button onClick={() => setView(null)} className="text-xs text-[var(--color-text-soft)] hover:underline">
+                ← otra búsqueda
+              </button>
             </div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <WhatsAppButton url={view.whatsappUrl} />
+              <CallButton phone={view.phone} />
+              <Button variant="ghost" size="sm" icon={<Link2 className="h-4 w-4" />} onClick={() => void magicLink()}>
+                Mandar enlace del portal
+              </Button>
+            </div>
+            {view.deliveryMode === "HOME_DELIVERY" && (
+              <p className="mt-3 flex items-center gap-2 rounded-lg bg-[var(--color-surface-alt)] px-3 py-2 text-sm text-[var(--color-text-secondary)]">
+                <Truck className="h-4 w-4 shrink-0" aria-hidden />
+                Este cliente recibe a domicilio: sus paquetes salen con el repartidor. Si viene igual, se le puede entregar acá.
+              </p>
+            )}
           </Card>
 
           <Card>

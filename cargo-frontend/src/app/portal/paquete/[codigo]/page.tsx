@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, Circle, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, Circle, CheckCircle2, ExternalLink } from "lucide-react";
 import { portalFetch } from "@/lib/portal/client";
 import { EstadoPaquete, stageIcon } from "@/components/portal/estado-paquete";
 
@@ -16,8 +16,12 @@ type RouteView = {
   weightLb: number | null;
   amount: string | null;
   branchName: string | null;
+  originCarrier: string | null;
+  carrierUrl: string | null;
   steps: Step[];
 };
+
+const CARRIER_LABEL: Record<string, string> = { USPS: "USPS", UPS: "UPS", FEDEX: "FedEx", AMAZON: "Amazon" };
 
 const fmt = (iso: string | null) =>
   iso ? new Date(iso).toLocaleDateString("es-NI", { day: "2-digit", month: "short" }) : "";
@@ -94,6 +98,18 @@ function PaqueteDetalle() {
           );
         })}
       </ol>
+
+      {view.carrierUrl && (
+        <a
+          href={view.carrierUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.88rem", fontWeight: 600, color: "var(--color-primary-700)" }}
+        >
+          Ver el envío dentro de EE.UU. en {CARRIER_LABEL[view.originCarrier ?? ""] ?? "17TRACK"}
+          <ExternalLink size={14} aria-hidden />
+        </a>
+      )}
 
       <p style={{ fontSize: "0.78rem", color: "var(--color-text-soft, #78716C)", marginTop: "0.5rem", lineHeight: 1.5 }}>
         No mostramos fechas estimadas de llegada: una fecha que se incumple genera más consultas que ninguna.

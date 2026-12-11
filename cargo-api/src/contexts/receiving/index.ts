@@ -55,7 +55,7 @@ export const receiving = {
 };
 
 // ── superficie pura (para tests y para la vista previa del escáner) ──
-export { normalizeCarrierTracking, canonicalTracking } from "@/contexts/receiving/domain/tracking-normalization";
+export { normalizeCarrierTracking, canonicalTracking, carrierTrackingUrl } from "@/contexts/receiving/domain/tracking-normalization";
 export { parseLabelRecipient, rankCandidates, foldName } from "@/contexts/receiving/domain/label-parse";
 export { decideMatch } from "@/contexts/receiving/domain/match-decision";
 export type { MatchDecision, OpenPreAlert, MatchMode } from "@/contexts/receiving/domain/match-decision";
@@ -68,6 +68,7 @@ export {
 
 export {
   receivePackageSchema,
+  manualPackageSchema,
   scanPreviewSchema,
   assignOrphanSchema,
   measureSchema,
@@ -87,3 +88,5 @@ export function scanPreview(input: { rawBarcode: string; labelRecipientRaw?: str
     recipientName: label.recipientName,
   };
 }
+export { lookupCarrierTracking, type CarrierLookup } from "@/contexts/receiving/infrastructure/easypost-tracker";
+export type { CarrierTracking, CarrierEvent } from "@/contexts/receiving/domain/carrier-tracking";

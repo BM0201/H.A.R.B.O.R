@@ -5,9 +5,11 @@
  * prefijo, pero un nombre mal leído se parece a otro y falla callado). El
  * resultado alimenta la bandeja de huérfanos para que un humano confirme.
  *
- * Rotulado real de BM CARGO:
- *   AirBmCargo <Nombre> <Apellido>   → aérea
- *   MarBmCargo <Nombre> <Apellido>   → marítima
+ * Rotulado real de BM CARGO (la dirección de Doral es la misma para todos; lo
+ * que identifica al cliente es esta línea):
+ *   AereoBMcargo BayardoMendoza      → aérea   (también AirBmCargo <Nombre> <Apellido>)
+ *   MaritimoBMcargo BayardoMendoza   → marítima (también MarBmCargo …)
+ * El nombre puede venir pegado en CamelCase: se separa por mayúsculas.
  *
  * Función PURA.
  */
@@ -23,7 +25,7 @@ export type ParsedLabel = {
   nameTokens: string[];
 };
 
-const PREFIX_RE = /^\s*(air|mar)\s*bm\s*cargo\b[\s:.-]*/i;
+const PREFIX_RE = /^\s*(a[eé]reo|air|mar[ií]timo|mar)\s*bm\s*cargo(?![a-z])[\s:.-]*/i;
 
 const COMBINING_MARKS = /[̀-ͯ]/g;
 
@@ -41,9 +43,12 @@ export function foldName(value: string): string {
 export function parseLabelRecipient(raw: string | null | undefined): ParsedLabel {
   const text = (raw ?? "").trim();
   const prefix = text.match(PREFIX_RE);
-  const suggestedMode: MatchMode | null = prefix ? (prefix[1].toLowerCase() === "air" ? "AIR" : "SEA") : null;
+  const suggestedMode: MatchMode | null = prefix ? (/^(air|a[eé]reo)$/i.test(prefix[1]) ? "AIR" : "SEA") : null;
   const withoutPrefix = prefix ? text.slice(prefix[0].length) : text;
-  const recipientName = withoutPrefix.replace(/\s+/g, " ").trim();
+  const recipientName = withoutPrefix
+    .replace(/([a-záéíóúñ])([A-ZÁÉÍÓÚÑ])/g, "$1 $2")
+    .replace(/\s+/g, " ")
+    .trim();
   const folded = foldName(recipientName);
   return {
     suggestedMode,

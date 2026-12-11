@@ -14,70 +14,48 @@ import { Button } from "@/components/ui/button";
 import { applyUserTheme } from "@/components/ui/theme-toggle";
 import { apiFetch } from "@/lib/client/api";
 import { getRoleColor } from "@/lib/role-colors";
+import { BARBERSHOP_HOME, focusedRoutesFor, isBarbershopOnly, isCargoOnlyRoute, isRouteAllowedForRole, resolveRoleHome } from "@/modules/rbac/role-routing";
 
 type ShellSession = Pick<
   SessionPayload,
-  "userId" | "username" | "roleCode" | "globalRoles" | "branchMemberships" | "branchIds" | "primaryBranchId" | "effectiveCapabilities" | "themePreference"
+  "userId" | "username" | "roleCode" | "globalRoles" | "branchMemberships" | "branchIds" | "primaryBranchId" | "effectiveCapabilities" | "themePreference" | "branches"
 >;
 
 const MODULE_META: Record<string, { title: string; subtitle: string }> = {
-  master: {
-    title: "Centro Master",
-    subtitle: "Control global de sucursales, usuarios, inventario y decisiones.",
-  },
-  branch: {
-    title: "Operacion de sucursal",
-    subtitle: "Ventas, caja, despacho e inventario operativo.",
-  },
-  owner: {
-    title: "Owner",
-    subtitle: "Configuracion global de modulos y permisos.",
-  },
-  "system-admin": {
-    title: "System Admin",
-    subtitle: "Roles, permisos y salud tecnica del sistema.",
-  },
-  // PASO R.5 — contextos de logística (cascarón de rutas)
+  master: { title: "Inicio", subtitle: "Paquetes, clientes, caja y equipo de BM Cargo de un vistazo." },
+  branch: { title: "Sucursal", subtitle: "Caja, operación del día y control de la sucursal." },
+  owner: { title: "Propietario", subtitle: "Configuración de módulos y permisos." },
+  "system-admin": { title: "Administración del sistema", subtitle: "Roles, permisos y configuración técnica." },
   warehouse: { title: "Bodega", subtitle: "Recepción, pesaje, medición y consolidación de paquetes." },
   shipments: { title: "Embarques", subtitle: "Carga aérea y marítima: carrier, documentación y prorrateo." },
   customs: { title: "Aduana", subtitle: "Declaración y despacho de los embarques que llegan a Nicaragua." },
-  delivery: { title: "Última milla", subtitle: "Ruta de entrega a domicilio, evidencia y cobro contra entrega." },
-  customers: { title: "Casilleros", subtitle: "Directorio de clientes, direcciones, tier y vista 360." },
-  tracking: { title: "Seguimiento", subtitle: "Estado de un paquete por código de tracking o casillero." },
+  delivery: { title: "Reparto a domicilio", subtitle: "Tus entregas de hoy, en el orden de la ruta sugerida." },
+  customers: { title: "Casilleros", subtitle: "Cada cliente con su número, su teléfono y sus paquetes." },
+  barbershop: { title: "Barbería", subtitle: "Agenda del día, servicios y cobro." },
+  tracking: { title: "Rastrear paquete", subtitle: "Con el código Harbor o con el tracking de la tienda (UPS, USPS, FedEx, Amazon)." },
 };
 
 const SECTION_META: Record<string, { title: string; subtitle: string }> = {
-  branches: { title: "Sucursales", subtitle: "Estructura, estado y configuracion operativa." },
-  users: { title: "Usuarios", subtitle: "Roles, accesos y membresias por sucursal." },
-  "catalog-inventory": { title: "Catalogo e Inventario", subtitle: "Productos, precios, costos, existencias e importaciones." },
-  brain: { title: "Brain", subtitle: "Bandeja de decisiones, recomendaciones y ejecuciones." },
+  branches: { title: "Sucursales", subtitle: "Bodega de Doral (Miami) y sucursal de Managua." },
+  users: { title: "Usuarios y roles", subtitle: "Quién entra al sistema y qué puede ver cada uno." },
+  brain: { title: "Centro de Decisiones", subtitle: "Recomendaciones y alertas del sistema." },
   reports: { title: "Reportes", subtitle: "Indicadores y consultas para seguimiento gerencial." },
   approvals: { title: "Aprobaciones", subtitle: "Solicitudes pendientes, evidencia y resoluciones." },
-  audit: { title: "Auditoria", subtitle: "Bitacora de cambios y actividad sensible." },
+  audit: { title: "Auditoría", subtitle: "Bitácora de cambios y actividad sensible." },
   "cash-boxes": { title: "Cajas", subtitle: "Sesiones, diferencias y control de efectivo." },
-  inventory: { title: "Inventario", subtitle: "Existencias, movimientos y alertas de stock." },
-  dispatch: { title: "Entrega en mostrador", subtitle: "Entrega de un paquete disponible al cliente, con evidencia." },
-  payments: { title: "Pagos", subtitle: "Ordenes pendientes y confirmacion de cobro." },
-  orders: { title: "Ventas", subtitle: "Ordenes, tickets y seguimiento comercial." },
-  settings: { title: "Configuracion", subtitle: "Preferencias del sistema y operaciones." },
-  "module-config": { title: "Modulos", subtitle: "Capacidades disponibles para la operacion." },
-  "role-config": { title: "Roles y permisos", subtitle: "Matriz de acceso por perfil y modulo." },
-  // PASO R.5 — subsecciones de logística
-  receiving: { title: "Recepción en origen", subtitle: "Identificación, pesaje, medición y fotografía en la bodega de Miami." },
+  dispatch: { title: "Mostrador", subtitle: "Buscá al cliente, cobrá y entregá sus paquetes." },
+  settings: { title: "Configuración", subtitle: "Preferencias del sistema y operaciones." },
+  "module-config": { title: "Módulos", subtitle: "Capacidades disponibles para la operación." },
+  "role-config": { title: "Roles y permisos", subtitle: "Matriz de acceso por perfil y módulo." },
+  receiving: { title: "Recibir en Doral", subtitle: "Identificación, pesaje, medición y fotografía en la bodega de Miami." },
+  orphans: { title: "Paquetes sin dueño", subtitle: "Llegaron sin pre-alerta: asignales su casillero." },
   stock: { title: "Paquetes en bodega", subtitle: "Recibidos y aún no embarcados, por ubicación y días en bodega." },
   consolidation: { title: "Consolidados", subtitle: "Agrupación de paquetes para asignar a un embarque." },
-  arrivals: { title: "Llegada y distribución", subtitle: "Descarga en destino, verificación y distribución a sucursales." },
+  arrivals: { title: "Llegada a Nicaragua", subtitle: "Descarga, verificación y paso a disponible." },
 };
 
 function resolveHeaderMeta(segments: string[]) {
   const root = segments[0] ?? "master";
-
-  if (root === "branch" && segments[1] === "sales") {
-    return { title: "Punto de Venta", subtitle: "Captura de tickets y envio fluido a caja." };
-  }
-  if (root === "branch" && segments[1] === "cashier") {
-    return { title: "Caja & Cobros", subtitle: "Cobro operativo y control de caja en tiempo real." };
-  }
 
   const section = [...segments].reverse().find((segment) => SECTION_META[segment]);
   return section ? SECTION_META[section] : MODULE_META[root] ?? MODULE_META.master;
@@ -98,6 +76,15 @@ export function AppShellRouter({
   const [loggingOut, setLoggingOut] = useState(false);
 
   const roleCfg = getRoleColor(session.roleCode);
+  // Roles de una sola tarea (repartidor, mostrador): fuera de sus pantallas, de vuelta a su home.
+  const focused = focusedRoutesFor(session.roleCode, session.globalRoles) !== null;
+  // Usuario de barbería: las pantallas de paquetería no son suyas, va a su agenda.
+  const barbershopOnly = isBarbershopOnly(session.roleCode, session.globalRoles, session.branches);
+  const routeAllowed =
+    isRouteAllowedForRole(session.roleCode, session.globalRoles, pathname) && !(barbershopOnly && isCargoOnlyRoute(pathname));
+  useEffect(() => {
+    if (!routeAllowed) router.replace(barbershopOnly ? BARBERSHOP_HOME : resolveRoleHome(session.roleCode, session.globalRoles));
+  }, [routeAllowed, barbershopOnly, router, session.roleCode, session.globalRoles]);
 
   // Apply this user's stored theme once the session is known — useLayoutEffect
   // (no useEffect) porque el login es una navegación cliente (router.push, no
@@ -183,6 +170,7 @@ export function AppShellRouter({
         effectiveCapabilities={session.effectiveCapabilities}
         branchIds={session.branchIds}
         primaryBranchId={session.primaryBranchId}
+        branches={session.branches}
         username={session.username}
         userId={session.userId}
       />
@@ -232,7 +220,9 @@ export function AppShellRouter({
                   <h1 className="truncate text-sm font-bold text-[var(--color-text)] sm:text-[0.9375rem]">
                     {headerMeta.title}
                   </h1>
-                  <RoleBadge roleCode={session.roleCode} size="sm" />
+                  <span className="hidden sm:inline-flex">
+                    <RoleBadge roleCode={session.roleCode} size="sm" />
+                  </span>
                 </div>
                 <p className="hidden truncate text-xs text-[var(--color-text-muted)] md:block leading-tight">
                   {headerMeta.subtitle}
@@ -242,10 +232,14 @@ export function AppShellRouter({
 
             {/* Right — branch selector + theme toggle + user + logout */}
             <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
-              <BranchSelector
-                branchIds={session.branchIds}
-                primaryBranchId={session.primaryBranchId}
-              />
+              {/* En el teléfono le roba el ancho al título; la sucursal es una sola en Nicaragua.
+                  A los roles de una sola tarea no se les muestra. */}
+              <div className={focused ? "hidden" : "hidden sm:block"}>
+                <BranchSelector
+                  branchIds={session.branchIds}
+                  primaryBranchId={session.primaryBranchId}
+                />
+              </div>
 
               {/* Username chip */}
               <div className="hidden max-w-[140px] truncate rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-alt)] px-2.5 py-1.5 lg:flex items-center gap-2">
@@ -276,7 +270,7 @@ export function AppShellRouter({
         </header>
 
         <main className="flex-1 p-5 lg:p-8 animate-fade-in-up">
-          {children}
+          {routeAllowed ? children : null}
         </main>
 
         <AppFooter />

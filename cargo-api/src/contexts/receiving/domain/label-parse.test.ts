@@ -14,6 +14,20 @@ test("prefijo Air/Mar → modalidad sugerida + nombre sin prefijo", () => {
   assert.deepEqual(sea.nameTokens, ["maria", "rodriguez", "lopez"]);
 });
 
+test("rotulado real AereoBMcargo / MaritimoBMcargo con nombre pegado", () => {
+  const air = parseLabelRecipient("AereoBMcargo BayardoMendoza");
+  assert.equal(air.suggestedMode, "AIR");
+  assert.equal(air.recipientName, "Bayardo Mendoza");
+  assert.deepEqual(air.nameTokens, ["bayardo", "mendoza"]);
+
+  const sea = parseLabelRecipient("MarítimoBMCargo JoséÁlvarez");
+  assert.equal(sea.suggestedMode, "SEA");
+  assert.deepEqual(sea.nameTokens, ["jose", "alvarez"]);
+
+  // "Marco" no es el prefijo "Mar…BmCargo".
+  assert.equal(parseLabelRecipient("Marco Bmcargoso").suggestedMode, null);
+});
+
 test("sin prefijo reconocible → modalidad null, nombre completo", () => {
   const r = parseLabelRecipient("Pedro Martinez");
   assert.equal(r.suggestedMode, null);

@@ -21,6 +21,14 @@ export const receivePackageSchema = z.object({
   overrideModeMismatch: z.boolean().optional(),
 });
 
+/** Entrada manual de carga desde la ficha del casillero (sin API de Miami). */
+export const manualPackageSchema = z.object({
+  mode,
+  weightOriginLb: z.number().positive().max(5000).nullable().optional(),
+  carrierTracking: z.string().trim().max(200).nullable().optional(),
+  declaredValue: z.number().min(0).max(1_000_000).nullable().optional(),
+});
+
 export const scanPreviewSchema = z.object({
   rawBarcode: z.string().min(3).max(200),
   labelRecipientRaw: z.string().max(300).nullable().optional(),

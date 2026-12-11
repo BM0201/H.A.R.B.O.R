@@ -23,6 +23,15 @@ type CasilleroView = {
   inTransit: Card[];
   delivered: Card[];
   readyTotal: string | null;
+  shippingAddress: {
+    recipientAir: string;
+    recipientSea: string;
+    line1: string;
+    city: string;
+    state: string;
+    zip: string;
+    phone?: string;
+  } | null;
 };
 
 export default function CasilleroPage() {
@@ -69,6 +78,8 @@ export default function CasilleroPage() {
           <LogOut size={14} /> Salir
         </button>
       </div>
+
+      {view.shippingAddress && <AddressCard a={view.shippingAddress} />}
 
       <Group title="Listos para retirar" count={view.ready.length} accent="#047857">
         {view.ready.map((p) => (
@@ -182,5 +193,30 @@ function PkgRow({ p, showAmount }: { p: Card; showAmount?: boolean }) {
 function Empty({ text }: { text: string }) {
   return (
     <p style={{ fontSize: "0.85rem", color: "var(--color-text-soft, #78716C)", padding: "0.25rem 0.15rem" }}>{text}</p>
+  );
+}
+
+/** La dirección es la misma para todos; el nombre de la etiqueta dice la modalidad y quién es. */
+function AddressCard({ a }: { a: NonNullable<CasilleroView["shippingAddress"]> }) {
+  const rows: [string, string][] = [
+    ["Nombre si lo mandás por avión", a.recipientAir],
+    ["Nombre si lo mandás por barco", a.recipientSea],
+    ["Dirección", a.line1],
+    ["Ciudad, estado y ZIP", `${a.city}, ${a.state} ${a.zip}`],
+    ["País", "Estados Unidos"],
+    ...(a.phone ? ([["Teléfono", a.phone]] as [string, string][]) : []),
+  ];
+  return (
+    <details style={{ marginBottom: "1.25rem", border: "1px solid var(--color-border-strong)", borderRadius: 10, padding: "0.65rem 0.85rem" }}>
+      <summary style={{ cursor: "pointer", fontSize: "0.9rem", fontWeight: 600 }}>Tu dirección para comprar en EE.UU.</summary>
+      <dl style={{ margin: "0.6rem 0 0" }}>
+        {rows.map(([label, value]) => (
+          <div key={label} style={{ padding: "0.4rem 0", borderTop: "1px solid var(--color-border)" }}>
+            <dt style={{ fontSize: "0.72rem", color: "var(--color-text-soft)" }}>{label}</dt>
+            <dd style={{ margin: 0, fontFamily: "var(--font-mono, monospace)", fontSize: "0.88rem", userSelect: "all" }}>{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </details>
   );
 }

@@ -77,6 +77,7 @@ export async function createMasterBranch(input: CreateBranchInput, actorUserId: 
         code,
         name,
         isActive: input.isActive ?? true,
+        category: input.category ?? "CARGO",
       },
     });
 

@@ -17,8 +17,9 @@ export type PersistReceivedInput = {
   preAlertId: string | null;
   originBranchId: string | null;
   originCarrier: string | null;
-  originTrackingNumberRaw: string;
-  originTrackingNumberNormalized: string;
+  /** null sólo en entrada manual sin tracking de carrier */
+  originTrackingNumberRaw: string | null;
+  originTrackingNumberNormalized: string | null;
   labelRecipientRaw: string | null;
   declaredValue: number | null;
   receivedByUserId: string;

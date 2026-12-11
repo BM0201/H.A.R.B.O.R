@@ -93,7 +93,7 @@ export async function getEnrichedSessionData(userId: string) {
       sessionVersion: true,
       userBranchRoles: {
         where: { isActive: true },
-        include: { branch: { select: { id: true, name: true, code: true, isActive: true } } },
+        include: { branch: { select: { id: true, name: true, code: true, isActive: true, category: true } } },
       },
     },
   });
@@ -118,6 +118,7 @@ export async function getEnrichedSessionData(userId: string) {
       id: branchId,
       name: branch?.name ?? branchId,
       code: branch?.code ?? null,
+      category: branch?.category ?? "CARGO",
       roles: effective.branchRoles,
       capabilities: effective.capabilities,
       modules: effective.modules,

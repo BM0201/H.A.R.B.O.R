@@ -89,6 +89,8 @@ export const CAPABILITIES = {
   CUSTOMER_VIEW: "customer.view",
   CUSTOMER_EDIT: "customer.edit",
   CUSTOMER_TIER_OVERRIDE: "customer.tier.override",
+  /** Generar el código personal del portal (casillero + código). Solo admin de sucursal y superiores. */
+  CUSTOMER_ACCESS_CODE_MANAGE: "customer.access_code.manage",
   PACKAGE_RECEIVE: "package.receive",
   PACKAGE_MEASURE: "package.measure",
   PACKAGE_MEASURE_CORRECT: "package.measure.correct",
@@ -151,6 +153,7 @@ export const ROLE_CAPABILITIES: Record<RoleCode, Capability[]> = {
   OWNER: globalExcept(SYSTEM_ADMIN_ONLY),
   MASTER: globalExcept(SYSTEM_ADMIN_ONLY),
   BRANCH_ADMIN: [
+    CAPABILITIES.CUSTOMER_ACCESS_CODE_MANAGE,
     CAPABILITIES.CASH_VIEW,
     CAPABILITIES.CASH_OPEN,
     CAPABILITIES.CASH_CLOSE,
@@ -222,7 +225,9 @@ export const ROLE_CAPABILITIES: Record<RoleCode, Capability[]> = {
     CAPABILITIES.PACKAGE_STATUS_OVERRIDE,
   ],
   COUNTER: [
-    CAPABILITIES.BRANCH_DASHBOARD_VIEW,
+    // El mostrador cobra: abre y opera la caja de la sucursal (y la cierra en Caja).
+    CAPABILITIES.CASH_VIEW,
+    CAPABILITIES.CASH_SESSION_OPERATE,
     CAPABILITIES.SALES_VIEW,
     CAPABILITIES.APPROVAL_REQUEST_CREATE,
     // ── Courier (PASO R.1: viene de basePermissions del difunto permissions.ts) ──
@@ -315,11 +320,9 @@ export const ROLE_CAPABILITIES: Record<RoleCode, Capability[]> = {
   /// la frontera antifraude: NUNCA pesa ni mide. El cobro contra entrega y la
   /// custodia de efectivo se le conceden en R.3/R.4 (payment.collect + custody.*).
   COURIER: [
-    CAPABILITIES.BRANCH_DASHBOARD_VIEW,
     CAPABILITIES.DISPATCH_VIEW,
     CAPABILITIES.DISPATCH_MARK,
     CAPABILITIES.PACKAGE_DELIVER,
-    CAPABILITIES.CUSTOMER_VIEW,
     CAPABILITIES.APPROVAL_REQUEST_CREATE,
     CAPABILITIES.DOCUMENT_PRINT,
     // ── Cobro contra entrega + custodia (PASO R.3) ──
@@ -329,8 +332,6 @@ export const ROLE_CAPABILITIES: Record<RoleCode, Capability[]> = {
     CAPABILITIES.PAYMENT_COLLECT,
     CAPABILITIES.DELIVERY_LASTMILE,
     CAPABILITIES.CUSTODY_HANDOFF,
-    // -- Logistica (PASO R.5) --
-    CAPABILITIES.TRACKING_VIEW,
   ],
   // ─────────────────────────────────────────────────────────────
   // CONTADOR (ACCOUNTANT) — rol global de solo-contabilidad.

@@ -96,3 +96,26 @@ export function normalizeCarrierTracking(input: string): NormalizedTracking {
 export function canonicalTracking(input: string): string {
   return normalizeCarrierTracking(input).normalized;
 }
+
+/**
+ * Enlace público de rastreo del carrier de origen. Sin API ni credenciales: abre
+ * la página oficial del carrier. Lo no reconocido va a 17TRACK (multi-carrier,
+ * gratis vía web). shortcut: es un enlace, no datos dentro de Harbor — para traer
+ * los eventos al timeline hace falta la API v3 de USPS (OAuth, cuenta de negocio)
+ * o un agregador de pago.
+ */
+export function carrierTrackingUrl(carrier: string | null | undefined, trackingNumber: string): string {
+  const n = encodeURIComponent(trackingNumber.trim());
+  switch ((carrier ?? "").toUpperCase()) {
+    case "USPS":
+      return `https://tools.usps.com/go/TrackConfirmAction?tLabels=${n}`;
+    case "UPS":
+      return `https://www.ups.com/track?tracknum=${n}`;
+    case "FEDEX":
+      return `https://www.fedex.com/fedextrack/?trknbr=${n}`;
+    case "AMAZON":
+      return `https://track.amazon.com/tracking/${n}`;
+    default:
+      return `https://t.17track.net/es#nums=${n}`;
+  }
+}

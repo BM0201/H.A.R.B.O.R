@@ -13,6 +13,7 @@ import { appendCargoTimeline } from "@/modules/cargo-timeline/append";
 import { writeOutboxEvent } from "@/modules/outbox/writer";
 import { normalizeCarrierTracking } from "@/contexts/receiving";
 import { createMagicLinkToken } from "@/modules/portal/magic-link";
+import { whatsappUrl } from "@/contexts/customers";
 import { resolveOperationalDayForOperationTx } from "@/modules/operations/day-resolver";
 
 const ON_THE_WAY_STATUSES: PackageStatus[] = [
@@ -42,7 +43,7 @@ export function classifyCounterQuery(q: string): "casillero" | "tracking" | "nam
 export type CounterSearchResult =
   | { kind: "casillero"; customerId: string }
   | { kind: "package"; customerId: string | null; trackingCode: string; packageTrackingCode: string }
-  | { kind: "customers"; matches: { id: string; code: string; displayName: string; phone: string | null }[] }
+  | { kind: "customers"; matches: { id: string; code: string; displayName: string; phone: string | null; whatsappUrl: string | null }[] }
   | { kind: "empty" };
 
 export async function counterSearch(q: string): Promise<CounterSearchResult> {
@@ -83,7 +84,7 @@ export async function counterSearch(q: string): Promise<CounterSearchResult> {
     take: 15,
     orderBy: { displayName: "asc" },
   });
-  if (matches.length > 0) return { kind: "customers", matches };
+  if (matches.length > 0) return { kind: "customers", matches: matches.map((m) => ({ ...m, whatsappUrl: whatsappUrl(m.phone) })) };
   return { kind: "empty" };
 }
 
@@ -95,6 +96,7 @@ export async function counterCasilleroView(customerId: string, branchId: string)
       displayName: true,
       legalName: true,
       phone: true,
+      deliveryMode: true,
       creditProfiles: { where: { isActive: true }, select: { creditLimit: true, creditUsed: true } },
     },
   });
@@ -129,6 +131,8 @@ export async function counterCasilleroView(customerId: string, branchId: string)
     casillero: customer.code,
     name: customer.displayName,
     phone: customer.phone,
+    whatsappUrl: whatsappUrl(customer.phone),
+    deliveryMode: customer.deliveryMode,
     hasCredit: Boolean(credit),
     creditAvailable: credit ? Number(credit.creditLimit) - Number(credit.creditUsed) : 0,
     available: ready.map((p) => ({
@@ -157,9 +161,9 @@ export async function recentCounterVisits(branchId: string, limit = 8) {
     orderBy: { at: "desc" },
     distinct: ["customerId"],
     take: limit,
-    select: { at: true, customer: { select: { id: true, code: true, displayName: true } } },
+    select: { at: true, customer: { select: { id: true, code: true, displayName: true, phone: true } } },
   });
-  return rows.map((r) => ({ ...r.customer, at: r.at.toISOString() }));
+  return rows.map(({ customer: { phone, ...c }, at }) => ({ ...c, whatsappUrl: whatsappUrl(phone), at: at.toISOString() }));
 }
 
 /**
