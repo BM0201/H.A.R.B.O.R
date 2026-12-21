@@ -98,7 +98,7 @@ export default function RoleConfigPage() {
       <div
         className="w-full py-8 px-6"
         style={{
-          background: "linear-gradient(135deg, var(--color-system-admin-500), var(--color-system-admin-700))",
+          background: "var(--color-system-admin-700)",
         }}
       >
         <div className="max-w-7xl mx-auto">
@@ -115,9 +115,9 @@ export default function RoleConfigPage() {
       <div className="max-w-7xl mx-auto px-6 py-6 space-y-6">
         {/* Notice */}
         {notice && (
-          <div className="rounded-lg bg-blue-50 border border-blue-200 px-4 py-3 text-sm text-blue-800 flex items-center justify-between">
+          <div className="rounded-lg bg-[var(--color-info-50)] border border-[var(--color-info-200)] px-4 py-3 text-sm text-[var(--color-info-800)] flex items-center justify-between">
             <span>{notice}</span>
-            <button onClick={() => setNotice("")} className="text-blue-600 hover:text-blue-800">
+            <button onClick={() => setNotice("")} className="text-[var(--color-info-600)] hover:text-[var(--color-info-800)]">
               <X className="h-4 w-4" />
             </button>
           </div>
@@ -126,11 +126,11 @@ export default function RoleConfigPage() {
         {loading ? (
           <div className="flex items-center justify-center py-16">
             <Loader2 className="h-6 w-6 animate-spin text-[var(--color-system-admin-500)]" />
-            <span className="ml-2 text-sm text-gray-500">Cargando configuración...</span>
+            <span className="ml-2 text-sm text-[var(--color-text-muted)]">Cargando configuración...</span>
           </div>
         ) : configs.length === 0 ? (
-          <div className="text-center py-16 text-gray-500">
-            <Building2 className="h-12 w-12 mx-auto mb-3 text-gray-300" />
+          <div className="text-center py-16 text-[var(--color-text-muted)]">
+            <Building2 className="h-12 w-12 mx-auto mb-3 text-[var(--color-text-soft)]" />
             <p className="font-semibold">No hay sucursales configuradas</p>
           </div>
         ) : (
@@ -138,16 +138,16 @@ export default function RoleConfigPage() {
             {configs.map(({ branch }) => (
               <div
                 key={branch.id}
-                className="bg-white rounded-xl shadow-sm border border-[var(--color-border)] overflow-hidden"
+                className="bg-[var(--color-surface)] rounded-xl shadow-sm border border-[var(--color-border)] overflow-hidden"
               >
-                <div className="px-6 py-4 bg-gray-50 border-b border-[var(--color-border)]">
+                <div className="px-6 py-4 bg-[var(--color-surface-muted)] border-b border-[var(--color-border)]">
                   <div className="flex items-center gap-3">
                     <div className="p-2 rounded-lg bg-[var(--color-system-admin-50)]">
                       <Building2 className="h-5 w-5" style={{ color: "var(--color-system-admin-600)" }} />
                     </div>
                     <div>
-                      <h3 className="font-semibold text-gray-900">{branch.name}</h3>
-                      <p className="text-xs text-gray-500">Código: {branch.code}</p>
+                      <h3 className="font-semibold text-[var(--color-text)]">{branch.name}</h3>
+                      <p className="text-xs text-[var(--color-text-muted)]">Código: {branch.code}</p>
                     </div>
                   </div>
                 </div>
@@ -158,10 +158,10 @@ export default function RoleConfigPage() {
                     return (
                       <div key={role.code} className="px-6 py-4 flex items-center justify-between">
                         <div>
-                          <p className="font-medium text-gray-900">{role.label}</p>
-                          <p className="text-sm text-gray-500">{role.description}</p>
+                          <p className="font-medium text-[var(--color-text)]">{role.label}</p>
+                          <p className="text-sm text-[var(--color-text-muted)]">{role.description}</p>
                           {config && (
-                            <p className="text-xs text-gray-400 mt-1">
+                            <p className="text-xs text-[var(--color-text-soft)] mt-1">
                               Última actualización: {new Date(config.updatedAt).toLocaleString()}
                               {config.updatedBy && ` por ${config.updatedBy.username}`}
                             </p>
@@ -170,17 +170,17 @@ export default function RoleConfigPage() {
                         <button
                           onClick={() => toggleRole(branch.id, role.code)}
                           disabled={busy}
-                          className="flex items-center gap-2 px-3 py-1.5 rounded-lg transition-colors hover:bg-gray-50"
+                          className="flex items-center gap-2 px-3 py-1.5 rounded-lg transition-colors hover:bg-[var(--color-surface-muted)]"
                         >
                           {enabled ? (
                             <>
-                              <ToggleRight className="h-7 w-7 text-green-600" />
-                              <span className="text-sm font-semibold text-green-700">Habilitado</span>
+                              <ToggleRight className="h-7 w-7 text-[var(--color-success-600)]" />
+                              <span className="text-sm font-semibold text-[var(--color-success-700)]">Habilitado</span>
                             </>
                           ) : (
                             <>
-                              <ToggleLeft className="h-7 w-7 text-gray-400" />
-                              <span className="text-sm font-semibold text-gray-500">Deshabilitado</span>
+                              <ToggleLeft className="h-7 w-7 text-[var(--color-text-soft)]" />
+                              <span className="text-sm font-semibold text-[var(--color-text-muted)]">Deshabilitado</span>
                             </>
                           )}
                         </button>

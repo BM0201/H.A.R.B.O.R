@@ -197,7 +197,7 @@ export function BiweeklyCutsPanel() {
 
       {/* Total global */}
       <div className="rounded-xl p-4" style={{ background: "var(--color-surface-raised)", border: "0.5px solid var(--color-border)" }}>
-        <div className="flex items-center gap-2 text-xs uppercase tracking-wider" style={{ color: "var(--color-text-muted)" }}>
+        <div className="flex items-center gap-2 text-xs tracking-[0.01em]" style={{ color: "var(--color-text-muted)" }}>
           <Wallet className="h-4 w-4" /> Total pendiente de desembolsar
         </div>
         <div className="mt-1 text-2xl font-bold" style={{ color: grandTotal > 0 ? "var(--color-warning-600, #d97706)" : "var(--color-text)" }}>

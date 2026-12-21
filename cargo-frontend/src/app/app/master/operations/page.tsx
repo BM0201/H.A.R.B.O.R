@@ -534,15 +534,15 @@ export default function MasterOperationsPage() {
             <div className="space-y-3">
               <Card className="space-y-2 p-3">
                 <label className="grid gap-1 text-xs">
-                  <span className="font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">Desde</span>
+                  <span className="font-semibold tracking-[0.01em] text-[var(--color-text-muted)]">Desde</span>
                   <input type="date" className="hm-input text-sm" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
                 </label>
                 <label className="grid gap-1 text-xs">
-                  <span className="font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">Hasta</span>
+                  <span className="font-semibold tracking-[0.01em] text-[var(--color-text-muted)]">Hasta</span>
                   <input type="date" className="hm-input text-sm" value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
                 </label>
                 <label className="grid gap-1 text-xs">
-                  <span className="font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">Sucursal</span>
+                  <span className="font-semibold tracking-[0.01em] text-[var(--color-text-muted)]">Sucursal</span>
                   <select className="hm-input text-sm" value={historyBranch} onChange={(e) => setHistoryBranch(e.target.value)}>
                     <option value="">Todas</option>
                     {branches.map((b) => <option key={b.id} value={b.id}>{b.code} — {b.name}</option>)}
@@ -687,27 +687,27 @@ export default function MasterOperationsPage() {
                   <>
                     <div className="grid gap-3 sm:grid-cols-3">
                       <label className="grid gap-1 text-xs">
-                        <span className="font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">Apertura lun–vie</span>
+                        <span className="font-semibold tracking-[0.01em] text-[var(--color-text-muted)]">Apertura lun–vie</span>
                         <input type="time" className="hm-input text-sm" value={schedule.weekdayOpenTime ?? ""} onChange={(e) => setSchedule({ ...schedule, weekdayOpenTime: e.target.value || null })} />
                       </label>
                       <label className="grid gap-1 text-xs">
-                        <span className="font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">Apertura sábado</span>
+                        <span className="font-semibold tracking-[0.01em] text-[var(--color-text-muted)]">Apertura sábado</span>
                         <input type="time" className="hm-input text-sm" value={schedule.saturdayOpenTime ?? ""} onChange={(e) => setSchedule({ ...schedule, saturdayOpenTime: e.target.value || null })} />
                       </label>
                       <label className="grid gap-1 text-xs">
-                        <span className="font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">Apertura domingo</span>
+                        <span className="font-semibold tracking-[0.01em] text-[var(--color-text-muted)]">Apertura domingo</span>
                         <input type="time" className="hm-input text-sm" value={schedule.sundayOpenTime ?? ""} onChange={(e) => setSchedule({ ...schedule, sundayOpenTime: e.target.value || null })} />
                       </label>
                       <label className="grid gap-1 text-xs">
-                        <span className="font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">Cierre lun–vie</span>
+                        <span className="font-semibold tracking-[0.01em] text-[var(--color-text-muted)]">Cierre lun–vie</span>
                         <input type="time" className="hm-input text-sm" value={schedule.weekdayCloseTime ?? ""} onChange={(e) => setSchedule({ ...schedule, weekdayCloseTime: e.target.value || null })} />
                       </label>
                       <label className="grid gap-1 text-xs">
-                        <span className="font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">Cierre sábado</span>
+                        <span className="font-semibold tracking-[0.01em] text-[var(--color-text-muted)]">Cierre sábado</span>
                         <input type="time" className="hm-input text-sm" value={schedule.saturdayCloseTime ?? ""} onChange={(e) => setSchedule({ ...schedule, saturdayCloseTime: e.target.value || null })} />
                       </label>
                       <label className="grid gap-1 text-xs">
-                        <span className="font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">Cierre domingo</span>
+                        <span className="font-semibold tracking-[0.01em] text-[var(--color-text-muted)]">Cierre domingo</span>
                         <input type="time" className="hm-input text-sm" value={schedule.sundayCloseTime ?? ""} onChange={(e) => setSchedule({ ...schedule, sundayCloseTime: e.target.value || null })} />
                       </label>
                     </div>
@@ -743,7 +743,7 @@ export default function MasterOperationsPage() {
                 {forceOpen && (
                   <div className="space-y-2 pt-2">
                     <label className="grid gap-1 text-xs">
-                      <span className="flex items-center gap-1 font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
+                      <span className="flex items-center gap-1 font-semibold tracking-[0.01em] text-[var(--color-text-muted)]">
                         <Building2 style={{ width: "0.75rem", height: "0.75rem" }} /> Sucursal a escanear
                       </span>
                       <select className="hm-input text-sm" value={forceBranchId} onChange={(e) => setForceBranchId(e.target.value)}>

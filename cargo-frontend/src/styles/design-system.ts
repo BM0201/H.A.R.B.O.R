@@ -77,10 +77,10 @@ export const typography = {
 export const components = {
   button: {
     base: "inline-flex items-center justify-center font-semibold rounded-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-45 disabled:cursor-not-allowed disabled:shadow-none min-h-[42px] min-w-[42px] active:scale-[0.98]",
-    primary: "bg-[var(--color-primary-500)] hover:bg-[var(--color-primary-700)] text-white focus:ring-[var(--color-primary-400)] shadow-sm shadow-cyan-950/15 hover:shadow-md hover:shadow-cyan-950/20",
-    secondary: "bg-[var(--color-surface)] hover:bg-[var(--color-surface-muted)] text-[var(--color-text)] focus:ring-[var(--color-text-soft)] border-[1.5px] border-[var(--color-border)] shadow-sm hover:shadow-md hover:border-[var(--color-border-strong)]",
-    danger: "bg-[var(--color-danger-600)] hover:bg-[var(--color-danger-700)] text-white focus:ring-[var(--color-danger-500)] shadow-md shadow-red-900/15 hover:shadow-lg hover:shadow-red-900/20",
-    success: "bg-[var(--color-success-600)] hover:bg-[var(--color-success-700)] text-white focus:ring-[var(--color-success-500)] shadow-md shadow-green-900/15 hover:shadow-lg hover:shadow-green-900/20",
+    primary: "bg-[var(--color-primary-500)] hover:bg-[var(--color-primary-700)] text-white focus:ring-[var(--color-primary-400)] shadow-[0_1px_2px_rgba(16,57,74,0.20),0_7px_16px_-10px_rgba(16,57,74,0.45)] hover:shadow-[0_2px_4px_rgba(16,57,74,0.22),0_14px_26px_-12px_rgba(16,57,74,0.55)]",
+    secondary: "bg-[var(--color-surface)] hover:bg-[var(--color-surface-muted)] text-[var(--color-text)] focus:ring-[var(--color-text-soft)] border border-[var(--color-border-strong)] shadow-[var(--shadow-xs)] hover:shadow-[var(--shadow-card)]",
+    danger: "bg-[var(--color-danger-600)] hover:bg-[var(--color-danger-700)] text-white focus:ring-[var(--color-danger-500)] shadow-[0_1px_2px_rgba(87,20,20,0.22),0_7px_16px_-10px_rgba(87,20,20,0.50)] hover:shadow-[0_2px_4px_rgba(87,20,20,0.24),0_14px_26px_-12px_rgba(87,20,20,0.60)]",
+    success: "bg-[var(--color-success-600)] hover:bg-[var(--color-success-700)] text-white focus:ring-[var(--color-success-500)] shadow-[0_1px_2px_rgba(14,61,40,0.22),0_7px_16px_-10px_rgba(14,61,40,0.50)] hover:shadow-[0_2px_4px_rgba(14,61,40,0.24),0_14px_26px_-12px_rgba(14,61,40,0.60)]",
     ghost: "bg-transparent hover:bg-[var(--color-surface-alt)] text-[var(--color-text-secondary)] focus:ring-[var(--color-text-soft)]",
     sizes: {
       sm: "px-3 py-1.5 text-sm gap-1.5",
@@ -91,7 +91,7 @@ export const components = {
   card: {
     base: "bg-[var(--color-surface)] rounded-xl shadow-[var(--shadow-card)] border border-[var(--color-border)]",
     elevated: "bg-[var(--color-surface)] rounded-xl shadow-[var(--shadow-lg)] border border-[var(--color-border)]",
-    outlined: "bg-[var(--color-surface)] rounded-xl border-[1.5px] border-[var(--color-border-strong)]",
+    outlined: "bg-[var(--color-surface)] rounded-xl border border-[var(--color-border-strong)]",
     padding: "p-5",
   },
   input: {

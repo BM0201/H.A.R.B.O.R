@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { ScreenNotice } from "@/components/ui/screen-notice";
 import { ChevronLeft, ChevronRight, Wallet, ArrowLeftRight, CreditCard, TrendingUp, TrendingDown, AlertTriangle, Send, Users } from "lucide-react";
 import { apiFetch, unwrapApiData } from "@/lib/client/api";
 import { useSession } from "@/lib/client/session";
@@ -92,7 +93,10 @@ export default function BranchMoneyWeekPage() {
     return <p className="text-[var(--color-text-muted)] animate-pulse">Cargando…</p>;
   }
   if (sessionState.status !== "authenticated" || !branchId) {
-    return <p className="text-[var(--color-danger-600)]">No tienes una sucursal asignada.</p>;
+    return <ScreenNotice
+        title="Esta pantalla es de una sucursal"
+        description="Tu usuario no tiene ninguna asignada, así que no hay caja ni movimientos que mostrar. Pedile a un administrador que te asigne la sucursal donde trabajás."
+      />;
   }
 
   const todayStr = new Date().toISOString().slice(0, 10);
@@ -132,7 +136,7 @@ export default function BranchMoneyWeekPage() {
               <MethodTile icon={ArrowLeftRight} label="Transferencia" amount={summary.totals.transfer} />
               <MethodTile icon={CreditCard} label="Tarjeta" amount={summary.totals.card} />
               <div className="rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-surface-alt)] p-3">
-                <div className="text-[0.6875rem] font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">Total cobrado</div>
+                <div className="text-[0.6875rem] font-semibold tracking-[0.01em] text-[var(--color-text-muted)]">Total cobrado</div>
                 <p className="mt-1 text-xl font-bold tabular-nums text-[var(--color-text)]">{fmt(summary.totals.total)}</p>
                 {summary.totalChangePercent !== null && (
                   <p className={["flex items-center gap-1 text-xs font-medium", summary.totalChangePercent >= 0 ? "text-[var(--color-success-700)]" : "text-[var(--color-danger-600)]"].join(" ")}>
@@ -242,7 +246,7 @@ export default function BranchMoneyWeekPage() {
 function MethodTile({ icon: Icon, label, amount }: { icon: typeof Wallet; label: string; amount: number }) {
   return (
     <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-alt)] p-3">
-      <div className="flex items-center gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
+      <div className="flex items-center gap-1.5 text-[0.6875rem] font-semibold tracking-[0.01em] text-[var(--color-text-muted)]">
         <Icon className="h-3 w-3" /> {label}
       </div>
       <p className="mt-1 text-xl font-bold tabular-nums text-[var(--color-text)]">{fmt(amount)}</p>

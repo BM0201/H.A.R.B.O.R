@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { PackageSearch, ChevronRight, ChevronDown, UserCheck } from "lucide-react";
+import { PackageSearch, ChevronRight, ChevronDown, UserCheck, ArrowLeft } from "lucide-react";
 import { apiFetch, unwrapApiData } from "@/lib/client/api";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -53,21 +53,15 @@ export default function OrphansPage() {
 
   return (
     <section className="mx-auto max-w-3xl space-y-4 p-1">
-      <header className="flex items-center gap-3">
-        <div className="rounded-lg bg-[var(--color-warning-50,#fffbeb)] p-2">
-          <PackageSearch className="h-5 w-5 text-[var(--color-warning-600,#d97706)]" />
-        </div>
-        <div>
-          <h1 className="text-xl font-bold tracking-tight text-[var(--color-text)]">Bandeja de huérfanos</h1>
-          <p className="text-sm text-[var(--color-text-muted)]">
-            {orphans.length} paquete{orphans.length === 1 ? "" : "s"} sin pre-alerta que lo reclame.
-          </p>
-        </div>
-        <Link
-          href="/app/warehouse/receiving"
-          className="ml-auto text-sm font-medium text-[var(--color-primary-600)] hover:underline"
-        >
-          ← Recepción
+      <header className="flex items-center justify-between gap-3">
+        <p className="flex items-center gap-2 text-sm text-[var(--color-text-muted)]">
+          <PackageSearch className="h-4 w-4 text-[var(--color-warning-600)]" />
+          {orphans.length} paquete{orphans.length === 1 ? "" : "s"} sin pre-alerta que lo reclame.
+        </p>
+        <Link href="/app/warehouse/receiving">
+          <Button variant="secondary" size="sm" icon={<ArrowLeft className="h-4 w-4" />}>
+            Recepción
+          </Button>
         </Link>
       </header>
 

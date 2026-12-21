@@ -493,7 +493,7 @@ export function ExpenseManager({
             <div className="min-w-0 overflow-x-auto">
               <table className="w-full min-w-[640px] text-left text-xs">
                 <thead>
-                  <tr className="text-[10px] uppercase tracking-wider text-[var(--color-text-muted)]">
+                  <tr className="text-[10px] tracking-[0.01em] text-[var(--color-text-muted)]">
                     <th className="py-1.5 pr-3">Sucursal</th>
                     <th className="py-1.5 pr-3 text-right">Nómina</th>
                     <th className="py-1.5 pr-3 text-right">Fijos (renta, servicios)</th>
@@ -551,7 +551,7 @@ export function ExpenseManager({
               <div className="min-w-0 overflow-x-auto">
                 <table className="w-full min-w-[560px] text-left text-xs">
                   <thead>
-                    <tr className="text-[10px] uppercase tracking-wider text-[var(--color-text-muted)]">
+                    <tr className="text-[10px] tracking-[0.01em] text-[var(--color-text-muted)]">
                       <th className="py-1.5 pr-3">Categoría</th>
                       <th className="py-1.5 pr-3">Último gasto</th>
                       <th className="py-1.5 pr-3 text-right">Promedio mensual</th>
@@ -665,7 +665,7 @@ export function ExpenseManager({
               <div className="min-w-0 overflow-x-auto">
                 <table className="w-full min-w-[640px] text-left text-xs">
                   <thead>
-                    <tr className="text-[10px] uppercase tracking-wider text-[var(--color-text-muted)]">
+                    <tr className="text-[10px] tracking-[0.01em] text-[var(--color-text-muted)]">
                       <th className="py-1.5 pr-3">Categoría</th>
                       <th className="py-1.5 pr-3">Último gasto</th>
                       <th className="py-1.5 pr-3 text-right">Promedio mensual</th>

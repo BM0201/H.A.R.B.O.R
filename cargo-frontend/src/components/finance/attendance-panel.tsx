@@ -361,25 +361,25 @@ export function AttendancePanel() {
           </label>
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <label className="grid gap-1 text-[0.6875rem] font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
+          <label className="grid gap-1 text-[0.6875rem] font-semibold tracking-[0.01em] text-[var(--color-text-muted)]">
             Empleado *
             <select value={form.employeeId} onChange={(e) => setForm({ ...form, employeeId: e.target.value })} className="hm-input rounded-lg text-sm font-normal normal-case">
               <option value="">Seleccionar...</option>
               {employees.filter((e) => e.isActive).map((e) => <option key={e.id} value={e.id}>{e.fullName}</option>)}
             </select>
           </label>
-          <label className="grid gap-1 text-[0.6875rem] font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
+          <label className="grid gap-1 text-[0.6875rem] font-semibold tracking-[0.01em] text-[var(--color-text-muted)]">
             Fecha *
             <input type="date" value={form.date} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setForm({ ...form, date: e.target.value })} className="hm-input rounded-lg text-sm font-normal normal-case" />
           </label>
-          <label className="grid gap-1 text-[0.6875rem] font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
+          <label className="grid gap-1 text-[0.6875rem] font-semibold tracking-[0.01em] text-[var(--color-text-muted)]">
             Tipo *
             <select value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value as "UNJUSTIFIED" | "JUSTIFIED" })} className="hm-input rounded-lg text-sm font-normal normal-case">
               <option value="UNJUSTIFIED">Injustificada — descuenta un día</option>
               <option value="JUSTIFIED">Justificada — no descuenta</option>
             </select>
           </label>
-          <label className="grid gap-1 text-[0.6875rem] font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
+          <label className="grid gap-1 text-[0.6875rem] font-semibold tracking-[0.01em] text-[var(--color-text-muted)]">
             Nota (opcional)
             <input value={form.notes} maxLength={300} onChange={(e) => setForm({ ...form, notes: e.target.value })} className="hm-input rounded-lg text-sm font-normal normal-case" placeholder="Ej: no avisó / constancia médica" />
           </label>

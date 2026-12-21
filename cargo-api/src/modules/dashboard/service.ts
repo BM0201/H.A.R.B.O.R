@@ -45,6 +45,7 @@ export async function getMasterDashboardSummary() {
       branchCode: branch.code,
       branchName: branch.name,
       salesToday: today?.paidSalesTotal ?? 0,
+      salesTodayByCurrency: today?.paidSalesByCurrency ?? { NIO: 0, USD: 0 },
       pendingOrders: pending?._count._all ?? 0,
       pendingApprovals: approvals?._count._all ?? 0,
       pendingDispatch: dispatch?._count._all ?? 0,
@@ -84,7 +85,16 @@ export async function getBranchAdminDashboardSummary(branchIds: string[]) {
 
   return {
     salesToday: salesSummaries.reduce((acc, summary) => acc + summary.paidSalesTotal, 0),
+    // Cada moneda aparte: sumarlas daria un numero que no es ni cordobas ni dolares.
+    salesTodayByCurrency: salesSummaries.reduce(
+      (acc, s2) => ({ NIO: acc.NIO + s2.paidSalesByCurrency.NIO, USD: acc.USD + s2.paidSalesByCurrency.USD }),
+      { NIO: 0, USD: 0 },
+    ),
     pendingPaymentTotal: salesSummaries.reduce((acc, summary) => acc + summary.pendingPaymentTotal, 0),
+    pendingPaymentByCurrency: salesSummaries.reduce(
+      (acc, s2) => ({ NIO: acc.NIO + s2.pendingPaymentByCurrency.NIO, USD: acc.USD + s2.pendingPaymentByCurrency.USD }),
+      { NIO: 0, USD: 0 },
+    ),
     paidSalesCount: salesSummaries.reduce((acc, summary) => acc + summary.paidSalesCount, 0),
     pendingPayments,
     pendingDispatches,
@@ -96,7 +106,7 @@ export async function getBranchAdminDashboardSummary(branchIds: string[]) {
 export async function getSalesDashboardSummary(branchId: string, userId: string) {
   const { start, end } = getOperationalWindowForManaguaDate();
 
-  const [draftsOpen, sentToPayment, salesToday] = await Promise.all([
+  const [draftsOpen, sentToPayment, salesToday, salesByCurrency] = await Promise.all([
     prisma.saleOrder.count({ where: { branchId, createdByUserId: userId, status: SaleOrderStatus.DRAFT } }),
     prisma.saleOrder.count({ where: { branchId, createdByUserId: userId, status: SaleOrderStatus.PENDING_PAYMENT } }),
     prisma.payment.aggregate({
@@ -108,12 +118,25 @@ export async function getSalesDashboardSummary(branchId: string, userId: string)
       _sum: { amount: true },
       _count: { _all: true },
     }),
+    prisma.payment.groupBy({
+      by: ["currencyCode"],
+      where: {
+        status: PaymentStatus.POSTED,
+        paidAt: { gte: start, lt: end },
+        saleOrder: { branchId, createdByUserId: userId, status: { not: SaleOrderStatus.CANCELLED } },
+      },
+      _sum: { amount: true },
+    }),
   ]);
 
   return {
     draftsOpen,
     sentToPayment,
     salesToday: toNumber(salesToday._sum.amount),
+    salesTodayByCurrency: {
+      NIO: toNumber(salesByCurrency.find((r) => r.currencyCode === "NIO")?._sum.amount),
+      USD: toNumber(salesByCurrency.find((r) => r.currencyCode === "USD")?._sum.amount),
+    },
     paidSalesCount: salesToday._count._all,
   };
 }

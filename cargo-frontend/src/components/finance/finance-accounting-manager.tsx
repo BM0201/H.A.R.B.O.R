@@ -108,7 +108,7 @@ export function FinanceAccountingManager() {
           <button
             key={key}
             onClick={() => selectTab(key)}
-            className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-md text-sm font-medium transition-all whitespace-nowrap
+            className={`flex flex-shrink-0 items-center justify-center gap-2 px-4 py-2.5 rounded-md text-sm font-medium transition-all whitespace-nowrap
               ${activeTab === key
                 ? "bg-[var(--color-surface)] text-[var(--color-text)] shadow-sm"
                 : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"}`}

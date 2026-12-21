@@ -701,36 +701,36 @@ export function EmployeeManager({ forcedTab, hideTabBar = false, hideKpis = fals
                 <button onClick={() => { setShowForm(false); setEditingId(null); }} className="hm-icon-btn"><X className="h-4 w-4" /></button>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                <label className="grid gap-1 text-[0.6875rem] font-semibold text-[var(--color-text-muted)] uppercase tracking-wide">
+                <label className="grid gap-1 text-[0.6875rem] font-semibold text-[var(--color-text-muted)] tracking-[0.01em]">
                   Nombre completo *
                   <input value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} className="hm-input rounded-lg text-sm font-normal normal-case" placeholder="Juan Perez" />
                 </label>
-                <label className="grid gap-1 text-[0.6875rem] font-semibold text-[var(--color-text-muted)] uppercase tracking-wide">
+                <label className="grid gap-1 text-[0.6875rem] font-semibold text-[var(--color-text-muted)] tracking-[0.01em]">
                   Puesto *
                   <select value={form.position} onChange={(e) => setForm({ ...form, position: e.target.value })} className="hm-input rounded-lg text-sm font-normal normal-case">
                     {POSITIONS.map((p) => <option key={p} value={p}>{p}</option>)}
                   </select>
                 </label>
-                <label className="grid gap-1 text-[0.6875rem] font-semibold text-[var(--color-text-muted)] uppercase tracking-wide">
+                <label className="grid gap-1 text-[0.6875rem] font-semibold text-[var(--color-text-muted)] tracking-[0.01em]">
                   Sucursal *
                   <select value={form.branchId} onChange={(e) => setForm({ ...form, branchId: e.target.value })} className="hm-input rounded-lg text-sm font-normal normal-case">
                     <option value="">Seleccionar...</option>
                     {branches.map((b) => <option key={b.id} value={b.id}>{b.code} — {b.name}</option>)}
                   </select>
                 </label>
-                <label className="grid gap-1 text-[0.6875rem] font-semibold text-[var(--color-text-muted)] uppercase tracking-wide">
+                <label className="grid gap-1 text-[0.6875rem] font-semibold text-[var(--color-text-muted)] tracking-[0.01em]">
                   Salario mensual (C$) *
                   <input type="number" step="0.01" min="0.01" value={form.monthlySalary} onChange={(e) => setForm({ ...form, monthlySalary: e.target.value })} className="hm-input rounded-lg text-sm font-normal normal-case" placeholder="10000" />
                 </label>
-                <label className="grid gap-1 text-[0.6875rem] font-semibold text-[var(--color-text-muted)] uppercase tracking-wide">
+                <label className="grid gap-1 text-[0.6875rem] font-semibold text-[var(--color-text-muted)] tracking-[0.01em]">
                   Fecha de inicio *
                   <input type="date" value={form.startDate} onChange={(e) => setForm({ ...form, startDate: e.target.value })} className="hm-input rounded-lg text-sm font-normal normal-case" />
                 </label>
-                <label className="grid gap-1 text-[0.6875rem] font-semibold text-[var(--color-text-muted)] uppercase tracking-wide" title="El salario con el que está registrado en el INSS puede ser distinto al real. INSS e INATEC se calculan sobre esta base (así cuadran con la factura del INSS). Vacío = usar el salario real.">
+                <label className="grid gap-1 text-[0.6875rem] font-semibold text-[var(--color-text-muted)] tracking-[0.01em]" title="El salario con el que está registrado en el INSS puede ser distinto al real. INSS e INATEC se calculan sobre esta base (así cuadran con la factura del INSS). Vacío = usar el salario real.">
                   Salario INSS (cotizable)
                   <input type="number" step="0.01" min="0.01" value={form.inssSalary} onChange={(e) => setForm({ ...form, inssSalary: e.target.value })} className="hm-input rounded-lg text-sm font-normal normal-case" placeholder="Ej: 6519.58 (vacío = salario real)" />
                 </label>
-                <label className="grid gap-1 text-[0.6875rem] font-semibold text-[var(--color-text-muted)] uppercase tracking-wide">
+                <label className="grid gap-1 text-[0.6875rem] font-semibold text-[var(--color-text-muted)] tracking-[0.01em]">
                   Número de cédula
                   <input value={form.nationalId} maxLength={20} onChange={(e) => setForm({ ...form, nationalId: e.target.value })} className="hm-input rounded-lg text-sm font-normal normal-case" placeholder="Ej: 401-123456-0001A" />
                 </label>
@@ -832,12 +832,12 @@ export function EmployeeManager({ forcedTab, hideTabBar = false, hideKpis = fals
             </div>
             <div className="p-4 space-y-3">
               <div className="flex flex-wrap items-end gap-3">
-                <label className="grid gap-1 text-[0.6875rem] font-semibold text-[var(--color-text-muted)] uppercase tracking-wide">
+                <label className="grid gap-1 text-[0.6875rem] font-semibold text-[var(--color-text-muted)] tracking-[0.01em]">
                   Mes
                   <input type="month" value={payrollMonth} onChange={(e) => setPayrollMonth(e.target.value)} className="hm-input rounded-lg text-sm font-normal normal-case" />
                 </label>
                 {/* Selector de vista: calcular por mes completo o dividido por quincena. */}
-                <div className="grid gap-1 text-[0.6875rem] font-semibold text-[var(--color-text-muted)] uppercase tracking-wide">
+                <div className="grid gap-1 text-[0.6875rem] font-semibold text-[var(--color-text-muted)] tracking-[0.01em]">
                   Período de cálculo
                   <div className="inline-flex rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-alt)] p-0.5">
                     <button
@@ -1213,39 +1213,39 @@ export function EmployeeManager({ forcedTab, hideTabBar = false, hideKpis = fals
             <div className="p-4 space-y-3">
               <p className="text-xs text-[var(--color-text-soft)]">Los préstamos no son gasto operativo; se recuperan vía deducción de nómina.</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
-                <label className="grid gap-1 text-[0.6875rem] font-semibold text-[var(--color-text-muted)] uppercase tracking-wide">
+                <label className="grid gap-1 text-[0.6875rem] font-semibold text-[var(--color-text-muted)] tracking-[0.01em]">
                   Empleado
                   <select value={loanForm.employeeId} onChange={(e) => handleEmployeeForLoan(e.target.value)} className="hm-input rounded-lg text-sm font-normal normal-case">
                     <option value="">Seleccionar...</option>
                     {employees.filter((emp) => emp.isActive).map((emp) => <option key={emp.id} value={emp.id}>{emp.fullName}</option>)}
                   </select>
                 </label>
-                <label className="grid gap-1 text-[0.6875rem] font-semibold text-[var(--color-text-muted)] uppercase tracking-wide">
+                <label className="grid gap-1 text-[0.6875rem] font-semibold text-[var(--color-text-muted)] tracking-[0.01em]">
                   Sucursal
                   <select value={loanForm.branchId} onChange={(e) => setLoanForm({ ...loanForm, branchId: e.target.value })} className="hm-input rounded-lg text-sm font-normal normal-case">
                     <option value="">Seleccionar...</option>
                     {branches.map((b) => <option key={b.id} value={b.id}>{b.code} — {b.name}</option>)}
                   </select>
                 </label>
-                <label className="grid gap-1 text-[0.6875rem] font-semibold text-[var(--color-text-muted)] uppercase tracking-wide">
+                <label className="grid gap-1 text-[0.6875rem] font-semibold text-[var(--color-text-muted)] tracking-[0.01em]">
                   Monto (C$)
                   <input type="number" min="0.01" step="0.01" value={loanForm.principalAmount} onChange={(e) => setLoanForm({ ...loanForm, principalAmount: e.target.value })} className="hm-input rounded-lg text-sm font-normal normal-case" />
                 </label>
-                <label className="grid gap-1 text-[0.6875rem] font-semibold text-[var(--color-text-muted)] uppercase tracking-wide">
+                <label className="grid gap-1 text-[0.6875rem] font-semibold text-[var(--color-text-muted)] tracking-[0.01em]">
                   Frecuencia
                   <select value={loanForm.installmentFrequency} onChange={(e) => setLoanForm({ ...loanForm, installmentFrequency: e.target.value as "MONTHLY" | "BIWEEKLY" })} className="hm-input rounded-lg text-sm font-normal normal-case">
                     <option value="MONTHLY">Mensual</option>
                     <option value="BIWEEKLY">Quincenal</option>
                   </select>
                 </label>
-                <label className="grid gap-1 text-[0.6875rem] font-semibold text-[var(--color-text-muted)] uppercase tracking-wide">
+                <label className="grid gap-1 text-[0.6875rem] font-semibold text-[var(--color-text-muted)] tracking-[0.01em]">
                   {loanForm.installmentFrequency === "BIWEEKLY" ? "Cuota por quincena" : "Cuota mensual"}
                   <input type="number" min="0.01" step="0.01" value={loanForm.installmentAmount} onChange={(e) => setLoanForm({ ...loanForm, installmentAmount: e.target.value })} className="hm-input rounded-lg text-sm font-normal normal-case" />
                 </label>
                 <button onClick={handleCreateLoan} disabled={loading} className="self-end flex items-center justify-center gap-2 bg-[var(--color-info-600)] hover:bg-[var(--color-info-700)] text-white px-5 py-2 rounded-lg text-sm font-medium disabled:opacity-50 transition-colors">
                   <Plus className="h-4 w-4" /> Registrar
                 </button>
-                <label className="grid gap-1 text-[0.6875rem] font-semibold text-[var(--color-text-muted)] uppercase tracking-wide sm:col-span-2 lg:col-span-6">
+                <label className="grid gap-1 text-[0.6875rem] font-semibold text-[var(--color-text-muted)] tracking-[0.01em] sm:col-span-2 lg:col-span-6">
                   Notas
                   <input value={loanForm.notes} onChange={(e) => setLoanForm({ ...loanForm, notes: e.target.value })} className="hm-input rounded-lg text-sm font-normal normal-case" />
                 </label>
@@ -1288,7 +1288,7 @@ export function EmployeeManager({ forcedTab, hideTabBar = false, hideKpis = fals
                         <td className="text-right font-mono">
                           {loan.installmentAmount ? fmt(loan.installmentAmount) : "—"}
                           {loan.installmentAmount && (
-                            <span className={`ml-1.5 inline-flex items-center rounded-full px-1.5 py-0.5 text-[0.5625rem] font-semibold uppercase tracking-wide ${loan.installmentFrequency === "BIWEEKLY" ? "bg-[var(--color-info-100)] text-[var(--color-info-700)]" : "bg-[var(--color-surface-alt)] text-[var(--color-text-muted)]"}`}>
+                            <span className={`ml-1.5 inline-flex items-center rounded-full px-1.5 py-0.5 text-[0.5625rem] font-semibold tracking-[0.01em] ${loan.installmentFrequency === "BIWEEKLY" ? "bg-[var(--color-info-100)] text-[var(--color-info-700)]" : "bg-[var(--color-surface-alt)] text-[var(--color-text-muted)]"}`}>
                               {loan.installmentFrequency === "BIWEEKLY" ? "Quincenal" : "Mensual"}
                             </span>
                           )}
@@ -1308,7 +1308,7 @@ export function EmployeeManager({ forcedTab, hideTabBar = false, hideKpis = fals
                                   type="number" min="0.01" step="0.01" placeholder="Monto"
                                   value={manualPaymentAmountStr}
                                   onChange={(e) => setManualPaymentAmountStr(e.target.value)}
-                                  className="hm-input h-7 w-24 rounded text-xs"
+                                  className="hm-input hm-input-sm h-7 w-24"
                                 />
                                 <button onClick={() => void handleManualPaymentDirect(loan.id)} disabled={loading || !manualPaymentAmountStr} className="px-2 py-1 bg-[var(--color-info-600)] text-white rounded text-xs disabled:opacity-50">OK</button>
                                 <button onClick={() => { setManualPaymentLoanId(null); setManualPaymentAmountStr(""); }} className="hm-icon-btn h-6 w-6"><X className="h-3 w-3" /></button>

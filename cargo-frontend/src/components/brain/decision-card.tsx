@@ -150,7 +150,7 @@ export function DecisionCard({ decision, busy, onAction }: DecisionCardProps) {
                 <SeverityIcon className="h-3.5 w-3.5" />
                 {style.label}
               </span>
-              <span className="rounded-full border border-[var(--color-border)] bg-[var(--color-surface-alt)] px-2.5 py-1 uppercase text-[var(--color-text-muted)]">
+              <span className="rounded-full border border-[var(--color-border)] bg-[var(--color-surface-alt)] px-2.5 py-1 text-[var(--color-text-muted)]">
                 {decision.category}
               </span>
               <span className={`rounded-full border px-2.5 py-1 ${chipClass}`}>
@@ -175,9 +175,9 @@ export function DecisionCard({ decision, busy, onAction }: DecisionCardProps) {
             </button>
 
             <div className="rounded-xl border border-[var(--color-master-100)] bg-[var(--color-master-50)] px-4 py-3 text-sm leading-6 text-[var(--color-text)]">
-              <div className="mb-1 flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-[var(--color-master-700)]">
+              <div className="mb-1 flex items-center gap-2 text-xs font-bold tracking-[0.01em] text-[var(--color-master-700)]">
                 <Zap className="h-3.5 w-3.5" />
-                Accion sugerida
+                Acción sugerida
               </div>
               {decision.recommendation}
             </div>
@@ -206,7 +206,7 @@ export function DecisionCard({ decision, busy, onAction }: DecisionCardProps) {
         {(decision.nextBestAction || decision.reasoning?.length) ? (
           <div className="mt-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-alt)] p-3">
             {decision.nextBestAction ? (
-              <div className="mb-2 text-xs font-bold uppercase tracking-wide text-[var(--color-text-muted)]">
+              <div className="mb-2 text-xs font-bold tracking-[0.01em] text-[var(--color-text-muted)]">
                 Siguiente mejor accion:{" "}
                 <span className="text-[var(--color-master-700)]">{decision.nextBestAction}</span>
               </div>
@@ -274,7 +274,7 @@ function InfoChip({ label, value }: { label: string; value: string }) {
 function Metric({ icon: Icon, label, value }: { icon: typeof Target; label: string; value: string | number }) {
   return (
     <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-alt)] p-3">
-      <div className="flex items-center justify-center gap-1 text-[11px] font-bold uppercase text-[var(--color-text-muted)] xl:justify-start">
+      <div className="flex items-center justify-center gap-1 text-[11px] font-semibold text-[var(--color-text-muted)] xl:justify-start">
         <Icon className="h-3.5 w-3.5" />
         {label}
       </div>

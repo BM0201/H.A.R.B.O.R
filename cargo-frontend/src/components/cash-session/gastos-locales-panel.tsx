@@ -85,7 +85,7 @@ export function GastosLocalesPanel({ branchId }: { branchId: string }) {
         <div>
           <h3 className="text-sm font-semibold text-[var(--color-text)]">Gastos del Local (resumen de hoy)</h3>
           <p className="text-xs text-[var(--color-text-muted)]">
-            Se registran arriba, en «Gastos y retiros de caja». La planilla aparece aquí sola el día de pago — la postea Master.
+            Se registran en «Gastos y retiros de caja». La planilla aparece sola el día de pago — la postea Master.
             {expenses.length > 0 && (
               <span className="ml-1 font-semibold text-[var(--color-text-secondary)]">
                 Total: C$ {grandTotal.toLocaleString("es-NI", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
@@ -101,10 +101,6 @@ export function GastosLocalesPanel({ branchId }: { branchId: string }) {
         ) : expenses.length === 0 ? (
           <div className="px-4 py-5 text-center">
             <p className="text-xs text-[var(--color-text-muted)]">Sin gastos operativos registrados hoy.</p>
-            <p className="mt-1 text-[0.65rem] text-[var(--color-text-soft)]">
-              Los gastos que registres arriba aparecen aquí al instante y se limpian solos al cerrar el día.
-              El día de pago (15 y fin de mes) también verás aquí la planilla, ya posteada por Master.
-            </p>
           </div>
         ) : (
           Object.entries(byCategory).map(([cat, items]) => {

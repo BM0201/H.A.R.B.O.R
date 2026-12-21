@@ -359,17 +359,17 @@ function KpiTile({ label, value, sub, icon: Icon, tone }: {
   icon: React.ElementType; tone: "ok" | "warn" | "alert" | "default";
 }) {
   const s = {
-    ok:      { tile: "border-[var(--color-success-100)] bg-[color-mix(in_srgb,var(--color-success-50)_25%,white)]", bar: "from-[var(--color-success-400)] to-[var(--color-success-600)]", ring: "bg-[var(--color-success-50)] border-[var(--color-success-100)]", icon: "text-[var(--color-success-600)]" },
-    warn:    { tile: "border-[var(--color-warning-200)] bg-[color-mix(in_srgb,var(--color-warning-50)_25%,white)]", bar: "from-[var(--color-warning-400)] to-[var(--color-warning-600)]", ring: "bg-[var(--color-warning-50)] border-[var(--color-warning-100)]", icon: "text-[var(--color-warning-700)]" },
-    alert:   { tile: "border-[var(--color-danger-200)] bg-[color-mix(in_srgb,var(--color-danger-50)_30%,white)]",   bar: "from-[var(--color-danger-400)] to-[var(--color-danger-600)]",   ring: "bg-[var(--color-danger-50)] border-[var(--color-danger-100)]",   icon: "text-[var(--color-danger-600)]" },
-    default: { tile: "", bar: "from-[var(--color-info-400)] to-[var(--color-info-600)]", ring: "bg-[var(--color-surface-alt)] border-[var(--color-border)]", icon: "text-[var(--color-text-muted)]" },
+    ok:      { tile: "border-[var(--color-success-100)] bg-[color-mix(in_srgb,var(--color-success-50)_25%,var(--color-surface))]", bar: "bg-[var(--color-success-500)]", ring: "bg-[var(--color-success-50)] border-[var(--color-success-100)]", icon: "text-[var(--color-success-600)]" },
+    warn:    { tile: "border-[var(--color-warning-200)] bg-[color-mix(in_srgb,var(--color-warning-50)_25%,var(--color-surface))]", bar: "bg-[var(--color-warning-500)]", ring: "bg-[var(--color-warning-50)] border-[var(--color-warning-100)]", icon: "text-[var(--color-warning-700)]" },
+    alert:   { tile: "border-[var(--color-danger-200)] bg-[color-mix(in_srgb,var(--color-danger-50)_30%,var(--color-surface))]",   bar: "bg-[var(--color-danger-500)]",   ring: "bg-[var(--color-danger-50)] border-[var(--color-danger-100)]",   icon: "text-[var(--color-danger-600)]" },
+    default: { tile: "", bar: "bg-[var(--color-info-500)]", ring: "bg-[var(--color-surface-alt)] border-[var(--color-border)]", icon: "text-[var(--color-text-muted)]" },
   }[tone];
   return (
-    <div className={`hm-kpi-tile hm-shine group ${s.tile}`}>
-      <div className={`absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r ${s.bar}`} />
+    <div className={`hm-kpi-tile group ${s.tile}`}>
+      <div className={`absolute top-0 left-0 right-0 h-[2px] ${s.bar}`} />
       <div className="flex items-start justify-between gap-2 mt-0.5">
         <div className="min-w-0">
-          <p className="text-[0.65rem] font-bold uppercase tracking-[0.1em] text-[var(--color-text-muted)] mb-1.5">{label}</p>
+          <p className="hm-data-label mb-1.5">{label}</p>
           <p className="hm-num-lg">{value}</p>
           {sub && <p className="mt-1 text-[0.625rem] text-[var(--color-text-soft)] truncate">{sub}</p>}
         </div>
@@ -509,7 +509,7 @@ export function ReportsHub({ masterMode = false, defaultBranchId = "" }: Reports
 
       {/* ── KPI Strip — pulso en tiempo real ── */}
       <section>
-        <p className="mb-2 text-[0.625rem] font-bold uppercase tracking-[0.14em] text-[var(--color-text-muted)] flex items-center gap-1.5">
+        <p className="mb-2 text-[0.625rem] font-bold tracking-[0.01em] text-[var(--color-text-muted)] flex items-center gap-1.5">
           <span className="inline-block h-1.5 w-1.5 rounded-full bg-[var(--color-success-500)] animate-pulse" />
           Indicadores clave — últimos 30 días
         </p>
@@ -576,7 +576,7 @@ export function ReportsHub({ masterMode = false, defaultBranchId = "" }: Reports
       {/* ── Report grid ── */}
       {category !== "dashboard" && (
       <div className="space-y-3">
-        <p className="text-[0.625rem] font-bold uppercase tracking-[0.12em] text-[var(--color-text-muted)] flex items-center gap-1.5">
+        <p className="text-[0.625rem] font-bold tracking-[0.01em] text-[var(--color-text-muted)] flex items-center gap-1.5">
           <span className="h-px flex-1 bg-[var(--color-border)]" />
           {visibleReports.length} reporte{visibleReports.length !== 1 ? "s" : ""} disponibles
           <span className="h-px flex-1 bg-[var(--color-border)]" />
@@ -649,16 +649,16 @@ export function ReportsHub({ masterMode = false, defaultBranchId = "" }: Reports
           <div className="p-4 space-y-4">
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               <label className="grid gap-1">
-                <span className="text-[0.6875rem] font-semibold text-[var(--color-text-muted)] uppercase tracking-wide">Desde</span>
+                <span className="text-[0.6875rem] font-semibold text-[var(--color-text-muted)] tracking-[0.01em]">Desde</span>
                 <input className="hm-input rounded-lg text-sm" type="date" value={auditDateFrom} onChange={(e) => setAuditDateFrom(e.target.value)} />
               </label>
               <label className="grid gap-1">
-                <span className="text-[0.6875rem] font-semibold text-[var(--color-text-muted)] uppercase tracking-wide">Hasta</span>
+                <span className="text-[0.6875rem] font-semibold text-[var(--color-text-muted)] tracking-[0.01em]">Hasta</span>
                 <input className="hm-input rounded-lg text-sm" type="date" value={auditDateTo} onChange={(e) => setAuditDateTo(e.target.value)} />
               </label>
               {masterMode && (
                 <label className="grid gap-1">
-                  <span className="text-[0.6875rem] font-semibold text-[var(--color-text-muted)] uppercase tracking-wide">Sucursal</span>
+                  <span className="text-[0.6875rem] font-semibold text-[var(--color-text-muted)] tracking-[0.01em]">Sucursal</span>
                   <select className="hm-input rounded-lg text-sm" value={auditBranchId} onChange={(e) => setAuditBranchId(e.target.value)}>
                     <option value="">Todas</option>
                     {branches.map((b) => <option key={b.id} value={b.id}>{b.code} — {b.name}</option>)}
@@ -668,7 +668,7 @@ export function ReportsHub({ masterMode = false, defaultBranchId = "" }: Reports
             </div>
 
             <div>
-              <p className="text-[0.6875rem] font-semibold text-[var(--color-text-muted)] uppercase tracking-wide mb-2">Secciones a incluir</p>
+              <p className="text-[0.6875rem] font-semibold text-[var(--color-text-muted)] tracking-[0.01em] mb-2">Secciones a incluir</p>
               <div className="grid gap-2 sm:grid-cols-2">
                 {AUDIT_DOCUMENT_SECTIONS.map((s) => (
                   <label key={s.key} className="flex items-center gap-2 text-sm text-[var(--color-text)] cursor-pointer">
@@ -717,7 +717,7 @@ export function ReportsHub({ masterMode = false, defaultBranchId = "" }: Reports
             {/* Vista (solo reportes con `views`, ej. Ventas: detalle/resumen/categoría) */}
             {selectedReport.views && (
               <div className="px-4 pt-3 flex items-center gap-2">
-                <span className="text-[0.6875rem] font-semibold text-[var(--color-text-muted)] uppercase tracking-wide">Vista</span>
+                <span className="text-[0.6875rem] font-semibold text-[var(--color-text-muted)] tracking-[0.01em]">Vista</span>
                 <div className="erp-tabs-pill">
                   <button type="button" className={activeViewKey === "default" ? "active" : ""} onClick={() => selectView("default")}>
                     {selectedReport.defaultViewLabel ?? "Predeterminada"}
@@ -734,7 +734,7 @@ export function ReportsHub({ masterMode = false, defaultBranchId = "" }: Reports
             {/* Grupo (solo Movimientos de materiales) */}
             {selectedReport.groupOptions && (
               <div className="px-4 pt-3 flex items-center gap-2">
-                <span className="text-[0.6875rem] font-semibold text-[var(--color-text-muted)] uppercase tracking-wide">Grupo</span>
+                <span className="text-[0.6875rem] font-semibold text-[var(--color-text-muted)] tracking-[0.01em]">Grupo</span>
                 <div className="erp-tabs-pill flex-wrap">
                   {selectedReport.groupOptions.map((opt) => (
                     <button key={opt.value || "todos"} type="button" className={filters.group === opt.value ? "active" : ""} onClick={() => setFilter("group", opt.value)}>
@@ -753,11 +753,11 @@ export function ReportsHub({ masterMode = false, defaultBranchId = "" }: Reports
                 {selectedReport.filters.dateRange && (
                   <>
                     <label className="grid gap-1">
-                      <span className="text-[0.6875rem] font-semibold text-[var(--color-text-muted)] uppercase tracking-wide">Desde</span>
+                      <span className="text-[0.6875rem] font-semibold text-[var(--color-text-muted)] tracking-[0.01em]">Desde</span>
                       <input className="hm-input rounded-lg text-sm" type="date" value={filters.dateFrom} onChange={(e) => setFilter("dateFrom", e.target.value)} />
                     </label>
                     <label className="grid gap-1">
-                      <span className="text-[0.6875rem] font-semibold text-[var(--color-text-muted)] uppercase tracking-wide">Hasta</span>
+                      <span className="text-[0.6875rem] font-semibold text-[var(--color-text-muted)] tracking-[0.01em]">Hasta</span>
                       <input className="hm-input rounded-lg text-sm" type="date" value={filters.dateTo} onChange={(e) => setFilter("dateTo", e.target.value)} />
                     </label>
                   </>
@@ -766,7 +766,7 @@ export function ReportsHub({ masterMode = false, defaultBranchId = "" }: Reports
                 {/* Branch (master only) */}
                 {masterMode && (
                   <label className="grid gap-1">
-                    <span className="text-[0.6875rem] font-semibold text-[var(--color-text-muted)] uppercase tracking-wide">Sucursal</span>
+                    <span className="text-[0.6875rem] font-semibold text-[var(--color-text-muted)] tracking-[0.01em]">Sucursal</span>
                     <select className="hm-input rounded-lg text-sm" value={filters.branchId} onChange={(e) => setFilter("branchId", e.target.value)}>
                       <option value="">Todas</option>
                       {branches.map((b) => <option key={b.id} value={b.id}>{b.code} — {b.name}</option>)}
@@ -777,7 +777,7 @@ export function ReportsHub({ masterMode = false, defaultBranchId = "" }: Reports
                 {/* Status */}
                 {selectedReport.filters.status && (
                   <label className="grid gap-1">
-                    <span className="text-[0.6875rem] font-semibold text-[var(--color-text-muted)] uppercase tracking-wide">
+                    <span className="text-[0.6875rem] font-semibold text-[var(--color-text-muted)] tracking-[0.01em]">
                       {selectedReport.filters.statusLabel ?? "Estado"}
                     </span>
                     {selectedReport.filters.statusOptions ? (
@@ -794,7 +794,7 @@ export function ReportsHub({ masterMode = false, defaultBranchId = "" }: Reports
                 {/* Actor */}
                 {selectedReport.filters.actor && (
                   <label className="grid gap-1">
-                    <span className="text-[0.6875rem] font-semibold text-[var(--color-text-muted)] uppercase tracking-wide">
+                    <span className="text-[0.6875rem] font-semibold text-[var(--color-text-muted)] tracking-[0.01em]">
                       {selectedReport.filters.actorLabel ?? "Usuario actor"}
                     </span>
                     <input className="hm-input rounded-lg text-sm" placeholder="nombre de usuario..." value={filters.actorUsername} onChange={(e) => setFilter("actorUsername", e.target.value)} />

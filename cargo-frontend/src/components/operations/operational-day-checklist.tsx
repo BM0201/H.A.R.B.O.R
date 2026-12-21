@@ -30,7 +30,7 @@ type RowConfig = {
 
 const ROW_CONFIG: Record<ChecklistItem["status"], RowConfig> = {
   ATTENTION: {
-    container: "border-[var(--color-warning-200)] bg-[color-mix(in_srgb,var(--color-warning-50)_30%,white)]",
+    container: "border-[var(--color-warning-200)] bg-[color-mix(in_srgb,var(--color-warning-50)_30%,var(--color-surface))]",
     icon: AlertTriangle,
     iconColor: "text-[var(--color-warning-600)]",
     labelColor: "text-[var(--color-text)]",
@@ -114,7 +114,7 @@ export function OperationalDayChecklist({ checklist, onPreview }: Props) {
           <div className="space-y-4">
             {checklist.attention.length > 0 && (
               <section>
-                <p className="mb-2 text-[0.625rem] font-bold uppercase tracking-[0.12em] text-[var(--color-warning-700)] flex items-center gap-1.5">
+                <p className="mb-2 text-[0.625rem] font-bold tracking-[0.01em] text-[var(--color-warning-700)] flex items-center gap-1.5">
                   <AlertTriangle style={{ width: "0.75rem", height: "0.75rem" }} />
                   En atención — no bloquean, pero piden nota al confirmar
                 </p>
@@ -125,7 +125,7 @@ export function OperationalDayChecklist({ checklist, onPreview }: Props) {
             )}
             {checklist.ok.length > 0 && (
               <section>
-                <p className="mb-2 text-[0.625rem] font-bold uppercase tracking-[0.12em] text-[var(--color-success-700)] flex items-center gap-1.5">
+                <p className="mb-2 text-[0.625rem] font-bold tracking-[0.01em] text-[var(--color-success-700)] flex items-center gap-1.5">
                   <CheckCircle2 style={{ width: "0.75rem", height: "0.75rem" }} />
                   Verificado
                 </p>

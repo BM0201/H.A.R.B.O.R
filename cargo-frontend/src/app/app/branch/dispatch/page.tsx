@@ -1,17 +1,20 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Search, PackageCheck, Wallet, Clock, ChevronRight, Link2, Printer, X, Truck } from "lucide-react";
+import { Search, PackageCheck, Wallet, Clock, ChevronRight, Link2, Printer, X, Truck, ArrowLeft } from "lucide-react";
 import { WhatsAppButton, CallButton, whatsappHref } from "@/components/courier/contact";
 import { apiFetch, unwrapApiData } from "@/lib/client/api";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { EmptyState } from "@/components/ui/empty-state";
 import toast from "react-hot-toast";
 
 /**
  * HARBOR PASO U.2 — Mostrador. No es vender: encontrar a la persona, ver su
- * casillero, cobrar, entregar, facturar. Cobrar y entregar son hechos separados.
+ * casillero, cobrar y entregar en un solo acto (no hay ventanilla de entrega
+ * aparte: todo está detrás del mostrador). Quedan las salidas para el que paga
+ * y vuelve después, y para el casillero con crédito.
  */
 
 type SearchResult =
@@ -54,6 +57,9 @@ export default function CounterPage() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
   const [handoverOpen, setHandoverOpen] = useState(false);
+  // Lo que queda sin pagar AL ABRIR la hoja: si venimos de cobrar, ya es 0.
+  // La vista no se recarga en el camino, así que no se puede leer de ella.
+  const [handoverUnpaid, setHandoverUnpaid] = useState(0);
 
   const loadRecent = useCallback(async () => {
     const res = await apiFetch("/api/counter/recent");
@@ -72,9 +78,12 @@ export default function CounterPage() {
         toast.error(json.error?.message ?? "No se pudo abrir el casillero");
         return;
       }
-      setView(unwrapApiData(json) as CasilleroView);
+      const data = unwrapApiData(json) as CasilleroView;
+      setView(data);
       setResults(null);
-      setSelected(new Set());
+      // Casi siempre se lleva todo: así el total y los botones salen de una,
+      // y destildar lo que no retira es un clic.
+      setSelected(new Set(data.available.map((p) => p.id)));
       void loadRecent();
     } finally {
       setBusy(false);
@@ -126,10 +135,13 @@ export default function CounterPage() {
     }
   };
 
-  const collect = async () => {
-    if (!view) return;
+  const collect = async (reload = true): Promise<boolean> => {
+    if (!view) return false;
     const orders = new Set(selectedPkgs.map((p) => p.billedOrder?.id).filter(Boolean) as string[]);
-    if (orders.size === 0) return void toast.error("Facturá primero");
+    if (orders.size === 0) {
+      toast.error("Facturá primero");
+      return false;
+    }
     setBusy(true);
     try {
       for (const orderId of orders) {
@@ -138,16 +150,31 @@ export default function CounterPage() {
           body: JSON.stringify({ saleOrderId: orderId, method: "CASH" }),
         });
         const json = await res.json();
+        // Antes decía "Cobrado" aunque un cobro fallara.
         if (!res.ok) {
           toast.error(json.error?.message ?? "No se pudo cobrar");
-          break;
+          return false;
         }
       }
       toast.success("Cobrado");
-      await openCasillero(view.customerId);
+      if (reload) await openCasillero(view.customerId);
+      return true;
     } finally {
       setBusy(false);
     }
+  };
+
+  /** Lo de siempre: cobra lo que falte y pasa derecho a la entrega. */
+  const collectAndHandover = async () => {
+    if (unpaid.length > 0 && !(await collect(false))) return;
+    setHandoverUnpaid(0);
+    setHandoverOpen(true);
+  };
+
+  /** Salida para el casillero con crédito: se lleva los paquetes sin pagar hoy. */
+  const handoverOnly = () => {
+    setHandoverUnpaid(unpaid.length);
+    setHandoverOpen(true);
   };
 
   // Enlace del portal directo al chat del cliente, en una pestaña nueva (Harbor no se cierra).
@@ -183,7 +210,10 @@ export default function CounterPage() {
       {!view && (
         <>
           <Card>
-            <div className="flex gap-2">
+            {/* En el teléfono el botón al lado dejaba el campo tan angosto que no
+                se leía qué se podía buscar: ahí baja. */}
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <div className="flex-1">
               <Input
                 autoFocus
                 value={q}
@@ -191,7 +221,8 @@ export default function CounterPage() {
                 onKeyDown={(e) => e.key === "Enter" && void doSearch()}
                 placeholder="Nombre, teléfono, NIC o tracking"
               />
-              <Button onClick={() => void doSearch()} loading={busy} icon={<Search className="h-4 w-4" />}>
+              </div>
+              <Button onClick={() => void doSearch()} loading={busy} className="w-full sm:w-auto" icon={<Search className="h-4 w-4" />}>
                 Buscar
               </Button>
             </div>
@@ -250,6 +281,16 @@ export default function CounterPage() {
               </div>
             </Card>
           )}
+
+          {/* Sin búsqueda y sin atendidos recién la pantalla quedaba en blanco:
+              el mostrador nuevo no sabía por dónde empezar. */}
+          {!results && recent.length === 0 && (
+            <EmptyState
+              icon={<Search />}
+              title="Buscá al cliente para empezar"
+              description="Escribí su nombre, su teléfono, su número de casillero (NIC-00012) o el tracking del paquete. Aparecen sus paquetes listos, lo que debe y el botón para entregar."
+            />
+          )}
         </>
       )}
 
@@ -257,7 +298,7 @@ export default function CounterPage() {
         <>
           <Card>
             <div className="flex items-start justify-between gap-3">
-              <div>
+              <div className="min-w-0">
                 <p className="text-lg font-bold text-[var(--color-text)]">{view.name}</p>
                 <p className="font-mono text-sm text-[var(--color-text-muted)]">{view.casillero}</p>
                 {view.hasCredit && (
@@ -267,9 +308,15 @@ export default function CounterPage() {
                   </p>
                 )}
               </div>
-              <button onClick={() => setView(null)} className="text-xs text-[var(--color-text-soft)] hover:underline">
-                ← otra búsqueda
-              </button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setView(null)}
+                className="shrink-0 whitespace-nowrap"
+                icon={<ArrowLeft className="h-4 w-4" />}
+              >
+                Otra búsqueda
+              </Button>
             </div>
             <div className="mt-3 flex flex-wrap gap-2">
               <WhatsAppButton url={view.whatsappUrl} />
@@ -328,7 +375,7 @@ export default function CounterPage() {
             {selected.size > 0 && (
               <div className="mt-3 flex items-center justify-between border-t border-[var(--color-border)] pt-3">
                 <span className="text-sm text-[var(--color-text-muted)]">
-                  Seleccionado ({selected.size})
+                  Total a cobrar por {selected.size === 1 ? "1 paquete" : `${selected.size} paquetes`}
                 </span>
                 <span className="text-lg font-bold" style={{ fontVariantNumeric: "tabular-nums" }}>
                   {currency === "NIO" ? "C$" : "$"}
@@ -341,31 +388,41 @@ export default function CounterPage() {
           {selected.size > 0 && (
             <Card>
               <div className="flex flex-wrap gap-2">
-                <Button onClick={() => void bill()} loading={busy} disabled={unbilled.length === 0} icon={<Printer className="h-4 w-4" />}>
-                  Facturar ({unbilled.length})
-                </Button>
+                {/* Facturar sin nada que facturar era un botón muerto en primer lugar. */}
+                {unbilled.length > 0 && (
+                  <Button onClick={() => void bill()} loading={busy} icon={<Printer className="h-4 w-4" />}>
+                    Facturar ({unbilled.length})
+                  </Button>
+                )}
                 <Button
-                  onClick={() => void collect()}
+                  onClick={() => void collectAndHandover()}
                   loading={busy}
-                  disabled={selectedPkgs.every((p) => !p.billedOrder || p.billedOrder.status === "PAID")}
-                  variant="secondary"
-                  icon={<Wallet className="h-4 w-4" />}
-                >
-                  Cobrar
-                </Button>
-                <Button
-                  onClick={() => setHandoverOpen(true)}
-                  loading={busy}
-                  variant="secondary"
+                  variant={unbilled.length > 0 ? "secondary" : "primary"}
                   icon={<PackageCheck className="h-4 w-4" />}
                 >
-                  Entregar
+                  {unpaid.length > 0 ? "Cobrar y entregar" : "Entregar"}
                 </Button>
+                {unpaid.length > 0 && (
+                  <Button
+                    onClick={() => void collect()}
+                    loading={busy}
+                    variant="ghost"
+                    icon={<Wallet className="h-4 w-4" />}
+                  >
+                    Solo cobrar
+                  </Button>
+                )}
+                {unpaid.length > 0 && view.hasCredit && (
+                  <Button onClick={handoverOnly} loading={busy} variant="ghost" icon={<PackageCheck className="h-4 w-4" />}>
+                    Entregar sin cobrar
+                  </Button>
+                )}
               </div>
               <p className="mt-2 text-xs text-[var(--color-text-soft)]">
-                Cobrar y entregar son dos cosas. Se puede entregar sin cobro si el casillero tiene crédito; y
-                pagar sin retirar.
-                {unpaid.length > 0 && ` ${unpaid.length} paquete(s) seleccionado(s) sin pagar.`}
+                {unpaid.length > 0
+                  ? "Cobra y pasa a la entrega. «Solo cobrar» es para el que paga y vuelve después."
+                  : "Todo pagado: queda anotar quién retira."}
+                {unpaid.length > 0 && ` ${unpaid.length === 1 ? "1 paquete seleccionado sin pagar" : `${unpaid.length} paquetes seleccionados sin pagar`}.`}
               </p>
             </Card>
           )}
@@ -382,7 +439,7 @@ export default function CounterPage() {
               customerId={view.customerId}
               packages={selectedPkgs}
               hasCredit={view.hasCredit}
-              unpaidCount={unpaid.length}
+              unpaidCount={handoverUnpaid}
               onClose={() => setHandoverOpen(false)}
               onDone={() => {
                 setHandoverOpen(false);
@@ -431,7 +488,7 @@ function HandoverDialog({
       });
       const json = await res.json();
       if (!res.ok) return void toast.error(json.error?.message ?? "No se pudo entregar");
-      toast.success(`${packages.length} paquete(s) entregado(s)`);
+      toast.success(packages.length === 1 ? "1 paquete entregado" : `${packages.length} paquetes entregados`);
       onDone();
     } finally {
       setBusy(false);
@@ -442,7 +499,7 @@ function HandoverDialog({
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-3 sm:items-center">
       <Card className="w-full max-w-md">
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-sm font-bold">Entregar {packages.length} paquete(s)</h2>
+          <h2 className="text-sm font-bold">Entregar {packages.length === 1 ? "1 paquete" : `${packages.length} paquetes`}</h2>
           <button onClick={onClose}>
             <X className="h-4 w-4" />
           </button>

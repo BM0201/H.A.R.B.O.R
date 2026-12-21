@@ -149,11 +149,11 @@ export default function MfaSetupPage() {
         <div className="erp-card p-5 space-y-4">
           <div className="flex items-center gap-3">
             {status.mfaEnabled ? (
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-green-50 text-green-600">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--color-success-50)] text-[var(--color-success-600)]">
                 <ShieldCheck className="h-5 w-5" />
               </span>
             ) : (
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-orange-50 text-orange-600">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--color-warning-50)] text-[var(--color-warning-600)]">
                 <ShieldOff className="h-5 w-5" />
               </span>
             )}
@@ -182,7 +182,7 @@ export default function MfaSetupPage() {
           ) : (
             <div className="space-y-2">
               {status.remainingRecoveryCodes === 0 && (
-                <div className="flex items-start gap-2 p-3 rounded-lg bg-orange-50 border border-orange-200 text-orange-800 text-xs">
+                <div className="flex items-start gap-2 p-3 rounded-lg bg-[var(--color-warning-50)] border border-[var(--color-warning-200)] text-[var(--color-warning-800)] text-xs">
                   <AlertTriangle className="h-4 w-4 flex-shrink-0 mt-0.5" />
                   <p>
                     <strong>Recomendado:</strong> Los usuarios MASTER, OWNER y SYSTEM_ADMIN deben tener MFA activo para mayor seguridad.
@@ -219,7 +219,7 @@ export default function MfaSetupPage() {
               </p>
               <a
                 href={setupData.otpauthUri}
-                className="text-xs text-blue-600 underline break-all"
+                className="text-xs text-[var(--color-info-600)] underline break-all"
               >
                 {setupData.otpauthUri}
               </a>
@@ -235,7 +235,7 @@ export default function MfaSetupPage() {
                   onClick={copySecret}
                   className="flex items-center gap-1 rounded border border-[var(--color-border)] px-2 text-xs text-[var(--color-text-soft)] hover:bg-[var(--color-surface-raised)] transition-colors"
                 >
-                  {copied ? <CheckCircle2 className="h-3.5 w-3.5 text-green-500" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copied ? <CheckCircle2 className="h-3.5 w-3.5 text-[var(--color-success-500)]" /> : <Copy className="h-3.5 w-3.5" />}
                   {copied ? "Copiado" : "Copiar"}
                 </button>
               </div>
@@ -253,7 +253,7 @@ export default function MfaSetupPage() {
               className="text-center text-lg tracking-widest"
             />
             {error && (
-              <p className="text-sm text-red-600">{error}</p>
+              <p className="text-sm text-[var(--color-danger-600)]">{error}</p>
             )}
             <div className="flex gap-2">
               <Button variant="primary" onClick={confirmSetup} loading={loading}>
@@ -270,11 +270,11 @@ export default function MfaSetupPage() {
       {/* Step: recovery codes */}
       {step === "recoveryCodes" && (
         <div className="erp-card p-5 space-y-4">
-          <div className="flex items-center gap-2 text-green-700">
+          <div className="flex items-center gap-2 text-[var(--color-success-700)]">
             <CheckCircle2 className="h-5 w-5" />
             <h2 className="font-semibold">MFA activado correctamente</h2>
           </div>
-          <div className="p-3 rounded-lg bg-yellow-50 border border-yellow-300 text-yellow-800 text-sm">
+          <div className="p-3 rounded-lg bg-[var(--color-warning-50)] border border-[var(--color-warning-300)] text-[var(--color-warning-800)] text-sm">
             <strong>Guarda estos códigos de recuperación en un lugar seguro.</strong>
             <br />
             Úsalos si pierdes acceso a tu aplicación de autenticación. Cada código solo puede usarse una vez.
@@ -307,7 +307,7 @@ export default function MfaSetupPage() {
             inputMode="numeric"
             className="text-center text-lg tracking-widest"
           />
-          {error && <p className="text-sm text-red-600">{error}</p>}
+          {error && <p className="text-sm text-[var(--color-danger-600)]">{error}</p>}
           <div className="flex gap-2">
             <Button variant="danger" onClick={disableMfa} loading={loading}>
               Desactivar MFA

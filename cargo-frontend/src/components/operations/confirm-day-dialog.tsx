@@ -109,7 +109,7 @@ export function ConfirmDayDialog({ summary, checklist, cashDifferenceTolerance =
         </label>
 
         {!checklist && (
-          <div className="flex items-start gap-2.5 rounded-lg border border-[var(--color-info-200)] bg-[color-mix(in_srgb,var(--color-info-50)_30%,white)] px-3.5 py-2.5">
+          <div className="flex items-start gap-2.5 rounded-lg border border-[var(--color-info-200)] bg-[color-mix(in_srgb,var(--color-info-50)_30%,var(--color-surface))] px-3.5 py-2.5">
             <Info className="mt-0.5 flex-shrink-0 text-[var(--color-info-600)]" style={{ width: "0.875rem", height: "0.875rem" }} />
             <p className="text-xs leading-relaxed text-[var(--color-info-800)]">Calcula el resumen primero para poder confirmar.</p>
           </div>

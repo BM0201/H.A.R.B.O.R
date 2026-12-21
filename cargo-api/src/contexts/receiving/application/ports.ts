@@ -85,6 +85,18 @@ export type PackageForMeasure = {
 
 export type ReceivingRepository = {
   findExistingPackageByNormalizedTracking(normalized: string): Promise<{ id: string; trackingCode: string } | null>;
+  /** El mismo paquete, con lo que la pantalla de recepción necesita ver. */
+  findReceivedByNormalizedTracking(normalized: string): Promise<{
+    id: string;
+    trackingCode: string;
+    status: string;
+    mode: string;
+    customerId: string | null;
+    customerName: string | null;
+    customerCode: string | null;
+    weightOriginLb: number | null;
+    receivedAt: string | null;
+  } | null>;
   findOpenPreAlertsByNormalizedTracking(normalized: string): Promise<OpenPreAlert[]>;
   reserveTrackingCode(candidate: () => string): Promise<string>;
   persistReceived(input: PersistReceivedInput): Promise<PersistedPackage>;

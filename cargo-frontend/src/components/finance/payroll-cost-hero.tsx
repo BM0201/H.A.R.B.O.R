@@ -60,20 +60,25 @@ export function PayrollCostHero({ totals, periodLabel, branchLabel, provisionsIn
     ? `≥${INSS_EMPLOYER_SIZE_THRESHOLD} empleados`
     : `<${INSS_EMPLOYER_SIZE_THRESHOLD} empleados`;
 
+  if (totals.activeEmployees === 0 && totals.cost === 0) {
+    return (
+      <div className="hm-module-card flex flex-col items-center gap-2 px-5 py-10 text-center">
+        <Users className="h-7 w-7 text-[var(--color-text-soft)]" aria-hidden />
+        <p className="font-semibold text-[var(--color-text)]">Todavía no hay nadie en planilla.</p>
+        <p className="max-w-md text-sm text-[var(--color-text-muted)]">
+          Agregá al primer empleado y acá vas a ver el costo total de {periodLabel.toLowerCase()}:
+          salarios, INSS patronal, INATEC y las prestaciones de ley.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="hm-module-card overflow-hidden">
-      {/* franja superior con el gradiente de los segmentos */}
-      <div
-        className="h-[3px]"
-        style={{
-          background:
-            "linear-gradient(90deg, var(--pay-seg-neto) 0%, var(--pay-seg-ret) 52%, var(--pay-seg-patronal) 62%, var(--pay-seg-inatec) 74%, var(--pay-seg-agui) 84%, var(--pay-seg-vac) 92%, var(--pay-seg-indem) 100%)",
-        }}
-      />
       <div className="p-5">
         <div className="mb-4 flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="mb-1.5 flex flex-wrap items-center gap-2 text-[0.6563rem] font-bold uppercase tracking-[0.08em] text-[var(--color-text-soft)]">
+            <p className="mb-1.5 flex flex-wrap items-center gap-2 text-[0.6563rem] font-bold tracking-[0.01em] text-[var(--color-text-soft)]">
               <span>
                 Costo total empresa · {periodLabel}
                 {provisionsIncluded ? "" : " · prestaciones al pago"}
@@ -88,7 +93,10 @@ export function PayrollCostHero({ totals, periodLabel, branchLabel, provisionsIn
             </p>
             <p className="hm-num-2xl">
               {fmtC(totals.cost)}
-              <span className="ml-2.5 inline-flex translate-y-[-6px] items-center gap-1 rounded-full border border-[var(--color-warning-100)] bg-[var(--color-warning-50)] px-2.5 py-0.5 align-middle text-[0.7rem] font-bold text-[var(--color-warning-700)]">
+              <span
+                className="ml-2.5 inline-flex translate-y-[-6px] items-center gap-1 rounded-full border border-[var(--color-border-strong)] bg-[var(--color-surface-alt)] px-2.5 py-0.5 align-middle text-[0.7rem] font-bold text-[var(--color-text-secondary)]"
+                hidden={totals.base <= 0}
+              >
                 +{surcharge}% sobre la base
                 <span className="group relative inline-flex cursor-help" tabIndex={0}>
                   <Info className="h-3 w-3" />
@@ -103,11 +111,11 @@ export function PayrollCostHero({ totals, periodLabel, branchLabel, provisionsIn
             <div className="mt-3 flex flex-wrap gap-6">
               {[
                 { k: "Nómina base", v: fmtC(totals.base), cls: "text-[var(--color-text-secondary)]" },
-                { k: "+ Cargas patronales", v: fmtC(totals.cost - totals.base), cls: "text-[var(--color-warning-600)]" },
-                { k: "Neto a pagar", v: fmtC(totals.net), cls: "text-[var(--color-success-600)]" },
+                { k: "+ Cargas patronales", v: fmtC(totals.cost - totals.base), cls: "text-[var(--color-text-secondary)]" },
+                { k: "Neto a pagar", v: fmtC(totals.net), cls: "text-[var(--color-text)]" },
               ].map((item, i) => (
                 <span key={item.k} className={i > 0 ? "border-l border-[var(--color-border-strong)] pl-6" : ""}>
-                  <span className="block text-[0.6875rem] font-semibold uppercase tracking-[0.05em] text-[var(--color-text-soft)]">
+                  <span className="block text-[0.6875rem] font-semibold tracking-[0.01em] text-[var(--color-text-soft)]">
                     {item.k}
                   </span>
                   <span className={`block text-[0.9688rem] font-bold tabular-nums ${item.cls}`}>{item.v}</span>
@@ -119,7 +127,7 @@ export function PayrollCostHero({ totals, periodLabel, branchLabel, provisionsIn
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-border)] bg-[var(--color-surface-alt)] px-2.5 py-1 text-[0.7188rem] font-semibold text-[var(--color-text-secondary)]">
               <Users className="h-3 w-3" />
-              {totals.activeEmployees} empleado{totals.activeEmployees !== 1 ? "s" : ""} activos
+              {totals.activeEmployees} empleado{totals.activeEmployees !== 1 ? "s activos" : " activo"}
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-border)] bg-[var(--color-surface-alt)] px-2.5 py-1 text-[0.7188rem] font-semibold text-[var(--color-text-secondary)]">
               <Building2 className="h-3 w-3" />

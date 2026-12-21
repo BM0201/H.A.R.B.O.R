@@ -337,8 +337,10 @@ export async function getCommandCenterSnapshot() {
       reconcilingSessions: reconcilingCount,
       pendingReviewSessions: pendingReviewCount,
       salesToday: sales?.paidSalesTotal ?? 0,
+      salesTodayByCurrency: sales?.paidSalesByCurrency ?? { NIO: 0, USD: 0 },
       paidSalesCount: sales?.paidSalesCount ?? 0,
       pendingPaymentTotal: sales?.pendingPaymentTotal ?? 0,
+      pendingPaymentByCurrency: sales?.pendingPaymentByCurrency ?? { NIO: 0, USD: 0 },
       pendingPaymentCount: sales?.pendingPaymentCount ?? 0,
       openingCashTotal: cash.openingCashTotal,
       cashTenderNetTotal: cash.cashTenderNetTotal,
@@ -376,6 +378,11 @@ export async function getCommandCenterSnapshot() {
 
   const totals = {
     salesToday: byBranch.reduce((acc, b) => acc + b.salesToday, 0),
+    // Cada moneda aparte: el total de arriba mezcla y solo sirve para umbrales.
+    salesTodayByCurrency: byBranch.reduce(
+      (acc, b) => ({ NIO: acc.NIO + b.salesTodayByCurrency.NIO, USD: acc.USD + b.salesTodayByCurrency.USD }),
+      { NIO: 0, USD: 0 },
+    ),
     paidSalesCount: byBranch.reduce((acc, b) => acc + b.paidSalesCount, 0),
     pendingPaymentTotal: byBranch.reduce((acc, b) => acc + b.pendingPaymentTotal, 0),
     pendingPaymentCount: byBranch.reduce((acc, b) => acc + b.pendingPaymentCount, 0),

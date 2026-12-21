@@ -132,7 +132,7 @@ export function AttendanceCalendar() {
         ) : (
           <div className="grid grid-cols-7 gap-1.5">
             {WEEKDAY_LABELS.map((w, i) => (
-              <div key={i} className="text-center text-[0.625rem] font-bold uppercase tracking-wide text-[var(--color-text-soft)]">{w}</div>
+              <div key={i} className="text-center text-[0.625rem] font-bold tracking-[0.01em] text-[var(--color-text-soft)]">{w}</div>
             ))}
             {grid.map((date, i) => {
               if (!date) return <div key={i} />;

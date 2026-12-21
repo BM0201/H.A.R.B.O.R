@@ -96,6 +96,18 @@ function createRealtimeDb(input: { orders: OrderRow[]; payments: PaymentRow[]; t
         return { _sum: { amount: sum(rows.map((row) => row.amount)) }, _count: { _all: rows.length } };
       },
       count: async ({ where }: any) => input.payments.filter((payment) => matchesPaymentWhere(payment, where)).length,
+      groupBy: async ({ where }: any) => {
+        const rows = input.payments.filter((payment) => matchesPaymentWhere(payment, where));
+        const byCurrency = new Map<string, typeof rows>();
+        for (const row of rows) {
+          const cur = (row as any).currencyCode ?? "NIO";
+          byCurrency.set(cur, [...(byCurrency.get(cur) ?? []), row]);
+        }
+        return [...byCurrency.entries()].map(([currencyCode, group]) => ({
+          currencyCode,
+          _sum: { amount: sum(group.map((row) => row.amount)) },
+        }));
+      },
       findFirst: async ({ where }: any) => {
         const row = input.payments
           .filter((payment) => matchesPaymentWhere(payment, where))
@@ -121,6 +133,19 @@ function createRealtimeDb(input: { orders: OrderRow[]; payments: PaymentRow[]; t
         return { _sum: { grandTotal: sum(rows.map((row) => row.grandTotal)) }, _count: { _all: rows.length } };
       },
       count: async ({ where }: any) => input.orders.filter((order) => matchesOrderWhere(order, where)).length,
+      groupBy: async ({ where }: any) => {
+        const rows = input.orders.filter((order) => matchesOrderWhere(order, where));
+        const byCurrency = new Map<string, typeof rows>();
+        for (const row of rows) {
+          const cur = (row as any).currencyCode ?? "NIO";
+          byCurrency.set(cur, [...(byCurrency.get(cur) ?? []), row]);
+        }
+        return [...byCurrency.entries()].map(([currencyCode, group]) => ({
+          currencyCode,
+          _sum: { grandTotal: sum(group.map((row) => row.grandTotal)) },
+          _count: { _all: group.length },
+        }));
+      },
     },
     paymentTender: {
       groupBy: async ({ where }: any) => {
@@ -272,4 +297,25 @@ test("integration: cancelledSalesTotal filtra por cancelledAt — editar una anu
 
   assert.equal(summary.cancelledSalesTotal, 150 + 60); // sin los 400 de ayer
   assert.equal(summary.cancelledSalesCount, 2);
+});
+
+test("integration: cordobas y dolares del mismo dia nunca se suman en un solo numero", async () => {
+  // El flete se cobra en dolares y la barberia en cordobas: el resumen debe
+  // poder decir cuanto entro de cada una, no un total que no es ninguna.
+  const orders: OrderRow[] = [
+    { id: "flete", orderNumber: "FLT-1", branchId: MSY.id, status: SaleOrderStatus.PAID, grandTotal: 33, createdAt: paidToday, updatedAt: paidToday, createdBy: { username: "seller", fullName: "Seller" }, currencyCode: "USD" } as OrderRow,
+    { id: "corte", orderNumber: "BRB-1", branchId: MSY.id, status: SaleOrderStatus.PAID, grandTotal: 150, createdAt: paidToday, updatedAt: paidToday, createdBy: { username: "seller", fullName: "Seller" }, currencyCode: "NIO" } as OrderRow,
+    { id: "pend-usd", orderNumber: "FLT-2", branchId: MSY.id, status: SaleOrderStatus.PENDING_PAYMENT, grandTotal: 20, createdAt: paidToday, updatedAt: paidToday, createdBy: { username: "seller", fullName: "Seller" }, currencyCode: "USD" } as OrderRow,
+  ];
+  const payments: PaymentRow[] = [
+    { id: "p-usd", saleOrderId: "flete", status: PaymentStatus.POSTED, amount: 33, paidAt: paidToday, method: PaymentMethod.CASH, receivedBy: { username: "c", fullName: "C" }, currencyCode: "USD" } as PaymentRow,
+    { id: "p-nio", saleOrderId: "corte", status: PaymentStatus.POSTED, amount: 150, paidAt: paidToday, method: PaymentMethod.CASH, receivedBy: { username: "c", fullName: "C" }, currencyCode: "NIO" } as PaymentRow,
+  ];
+  const tenders: TenderRow[] = payments.map((p) => ({ id: `t-${p.id}`, paymentId: p.id, method: p.method, amount: p.amount }));
+  const db = createRealtimeDb({ orders, payments, tenders });
+
+  const msy = await buildBranchRealtimeSalesSummary(db, MSY, today);
+
+  assert.deepEqual(msy.paidSalesByCurrency, { NIO: 150, USD: 33 });
+  assert.deepEqual(msy.pendingPaymentByCurrency, { NIO: 0, USD: 20 });
 });

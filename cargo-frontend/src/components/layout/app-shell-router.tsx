@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { applyUserTheme } from "@/components/ui/theme-toggle";
 import { apiFetch } from "@/lib/client/api";
 import { getRoleColor } from "@/lib/role-colors";
-import { BARBERSHOP_HOME, focusedRoutesFor, isBarbershopOnly, isCargoOnlyRoute, isRouteAllowedForRole, resolveRoleHome } from "@/modules/rbac/role-routing";
+import { BARBERSHOP_HOME, canSeeBarbershop, focusedRoutesFor, isBarbershopOnly, isCargoOnlyRoute, isRouteAllowedForRole, resolveRoleHome } from "@/modules/rbac/role-routing";
 
 type ShellSession = Pick<
   SessionPayload,
@@ -47,11 +47,21 @@ const SECTION_META: Record<string, { title: string; subtitle: string }> = {
   settings: { title: "Configuración", subtitle: "Preferencias del sistema y operaciones." },
   "module-config": { title: "Módulos", subtitle: "Capacidades disponibles para la operación." },
   "role-config": { title: "Roles y permisos", subtitle: "Matriz de acceso por perfil y módulo." },
-  receiving: { title: "Recibir en Doral", subtitle: "Identificación, pesaje, medición y fotografía en la bodega de Miami." },
+  receiving: { title: "Recepción", subtitle: "Confirmá el paquete en Doral; cuando llegue acá, el mismo código lo pesa y cotiza." },
   orphans: { title: "Paquetes sin dueño", subtitle: "Llegaron sin pre-alerta: asignales su casillero." },
   stock: { title: "Paquetes en bodega", subtitle: "Recibidos y aún no embarcados, por ubicación y días en bodega." },
   consolidation: { title: "Consolidados", subtitle: "Agrupación de paquetes para asignar a un embarque." },
   arrivals: { title: "Llegada a Nicaragua", subtitle: "Descarga, verificación y paso a disponible." },
+  // Sin estas, la barra decía "Inicio" en media sección del master.
+  cash: { title: "Caja", subtitle: "Abrí, conciliá y cerrá la sesión de la caja física." },
+  finance: { title: "Finanzas", subtitle: "Gastos, precios, planilla y rentabilidad por sucursal." },
+  treasury: { title: "Tesorería", subtitle: "Bancos, traslados y el efectivo que sale de las cajas." },
+  operations: { title: "Día operativo", subtitle: "Apertura, cierres de caja y el checklist del día." },
+  expenses: { title: "Gastos", subtitle: "Lo que se gasta en cada sucursal, con su comprobante." },
+  security: { title: "Seguridad", subtitle: "Sesiones, bloqueos y actividad sensible." },
+  history: { title: "Historial", subtitle: "Lo que pasó en el sistema, día por día." },
+  cameras: { title: "Cámaras", subtitle: "Vigilancia de las sucursales." },
+  "cash-closure-reports": { title: "Cierres de caja", subtitle: "Cada cierre con su diferencia y su responsable." },
 };
 
 function resolveHeaderMeta(segments: string[]) {
@@ -80,8 +90,13 @@ export function AppShellRouter({
   const focused = focusedRoutesFor(session.roleCode, session.globalRoles) !== null;
   // Usuario de barbería: las pantallas de paquetería no son suyas, va a su agenda.
   const barbershopOnly = isBarbershopOnly(session.roleCode, session.globalRoles, session.branches);
+  // La barbería no es del Master: entrar por URL lo devuelve a su centro.
+  const barbershopDenied =
+    pathname.startsWith(BARBERSHOP_HOME) && !canSeeBarbershop(session.roleCode, session.globalRoles, session.branches);
   const routeAllowed =
-    isRouteAllowedForRole(session.roleCode, session.globalRoles, pathname) && !(barbershopOnly && isCargoOnlyRoute(pathname));
+    isRouteAllowedForRole(session.roleCode, session.globalRoles, pathname) &&
+    !(barbershopOnly && isCargoOnlyRoute(pathname)) &&
+    !barbershopDenied;
   useEffect(() => {
     if (!routeAllowed) router.replace(barbershopOnly ? BARBERSHOP_HOME : resolveRoleHome(session.roleCode, session.globalRoles));
   }, [routeAllowed, barbershopOnly, router, session.roleCode, session.globalRoles]);
@@ -177,18 +192,16 @@ export function AppShellRouter({
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* ── Sticky top header ── */}
-        <header className="sticky top-0 z-30 border-b border-[var(--color-border)] bg-[var(--color-surface)]/96 shadow-[0_1px_3px_rgba(15,23,42,0.04)] backdrop-blur-md">
-          {/* Role accent bar — 2px gradient strip tied to current user role */}
+        <header className="sticky top-0 z-30 border-b border-[var(--color-border)] bg-[color-mix(in_srgb,var(--color-surface)_88%,transparent)] shadow-[var(--shadow-xs)] backdrop-blur-md">
+          {/* Hilo del rol: color plano, para saber de un vistazo con qué permiso se está trabajando. */}
           <div
             className="h-[2px]"
-            style={{
-              background: `linear-gradient(90deg, var(--color-${roleCfg.cssPrefix}-500), var(--color-${roleCfg.cssPrefix}-300), transparent)`,
-            }}
+            style={{ background: `var(--color-${roleCfg.cssPrefix}-500)` }}
           />
 
           <div className="flex min-h-[3.5rem] items-center justify-between gap-4 px-5 py-2.5 lg:px-8">
             {/* Left — back btn + title */}
-            <div className="ml-12 flex min-w-0 items-center gap-3 md:ml-0">
+            <div className="ml-12 flex min-w-0 flex-1 items-center gap-3 md:ml-0">
               {canReturnToModules && (
                 <Button
                   type="button"
@@ -217,12 +230,20 @@ export function AppShellRouter({
 
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <h1 className="truncate text-sm font-bold text-[var(--color-text)] sm:text-[0.9375rem]">
+                  {/* En línea: las reglas globales de h1 (29px y text-wrap:balance)
+                      le ganan a las clases y partían el título de la barra en dos. */}
+                  <h1
+                    className="truncate font-bold text-[var(--color-text)]"
+                    style={{ fontSize: "1.0625rem", lineHeight: 1.25, whiteSpace: "nowrap" }}
+                  >
                     {headerMeta.title}
                   </h1>
-                  <span className="hidden sm:inline-flex">
-                    <RoleBadge roleCode={session.roleCode} size="sm" />
-                  </span>
+                  {/* Sin repetir: en Mostrador el título ya decía "Mostrador". */}
+                  {getRoleColor(session.roleCode).label !== headerMeta.title && (
+                    <span className="hidden sm:inline-flex">
+                      <RoleBadge roleCode={session.roleCode} size="sm" />
+                    </span>
+                  )}
                 </div>
                 <p className="hidden truncate text-xs text-[var(--color-text-muted)] md:block leading-tight">
                   {headerMeta.subtitle}

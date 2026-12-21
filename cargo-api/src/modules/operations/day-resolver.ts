@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { OPERATIONAL_TIMEZONE, businessDateFromNow } from "@/modules/operations/business-date";
 import { sweepDayToAwaitingReviewTx } from "@/modules/operations/day-lifecycle";
 import { refreshOperationalDaySummaryTx } from "@/modules/operations/day-summary";
+import { buildBranchRealtimeSalesSummary, businessDateToYmdUTC } from "@/modules/sales/realtime-sales-summary";
 
 const TIMEZONE = OPERATIONAL_TIMEZONE;
 
@@ -199,5 +200,21 @@ export async function getCurrentOperationalDay(branchId: string) {
       })
     : 0;
 
-  return { ...full, lateOfflineSyncCount };
+  // Los totales guardados en la fila mezclan cordobas con dolares (el flete se
+  // cotiza en USD y la barberia en NIO). Para mostrarlos sin mentir se calcula
+  // el desglose en vivo del mismo dia, sin tocar las columnas del snapshot.
+  const sales = await buildBranchRealtimeSalesSummary(
+    prisma,
+    { id: full.branchId, code: full.branch.code, name: full.branch.name },
+    // La columna guarda medianoche UTC; como instante en Managua cae el dia
+    // anterior, asi que se pasa el YYYY-MM-DD y no el Date.
+    businessDateToYmdUTC(full.businessDate),
+  );
+
+  return {
+    ...full,
+    lateOfflineSyncCount,
+    paidSalesByCurrency: sales.paidSalesByCurrency,
+    pendingPaymentByCurrency: sales.pendingPaymentByCurrency,
+  };
 }

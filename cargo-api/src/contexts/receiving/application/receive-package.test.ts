@@ -17,6 +17,9 @@ function makeRepo(preAlerts: OpenPreAlert[], existing: Set<string> = new Set()) 
     async findExistingPackageByNormalizedTracking(n) {
       return existing.has(n) ? { id: "existing", trackingCode: "OLDCODE" } : null;
     },
+    async findReceivedByNormalizedTracking() {
+      return null;
+    },
     async findOpenPreAlertsByNormalizedTracking(n) {
       return preAlerts.filter((p) => p.originTrackingNumber === n);
     },

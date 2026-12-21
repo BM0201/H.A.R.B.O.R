@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
+import { ScreenNotice } from "@/components/ui/screen-notice";
 import Link from "next/link";
 import { canInAnyAssignedBranch, CAPABILITIES } from "@/modules/rbac/policies";
 import { KpiCard } from "@/components/dashboard/kpi-card";
@@ -21,6 +22,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { apiFetch, unwrapApiData, type ApiResponse } from "@/lib/client/api";
 import { money } from "@/lib/format";
+import { formatMoneyByCurrency, type MoneyByCurrency } from "@/lib/money";
 import { getActiveBranchId } from "@/lib/client/active-branch";
 import { useSession } from "@/lib/client/session";
 import { useOperationalPolling } from "@/lib/realtime/use-operational-polling";
@@ -37,6 +39,7 @@ type SalesSummary = {
   draftsOpen: number;
   sentToPayment: number;
   salesToday: number;
+  salesTodayByCurrency?: MoneyByCurrency;
 };
 
 type CashierSummary = {
@@ -53,6 +56,7 @@ type WarehouseSummary = {
 
 type BranchAdminSummary = {
   salesToday: number;
+  salesTodayByCurrency?: MoneyByCurrency;
   pendingPaymentTotal?: number;
   paidSalesCount?: number;
   pendingPayments: number;
@@ -180,7 +184,11 @@ export default function BranchPage() {
     return <p className="text-[var(--color-text-muted)] animate-pulse">Cargando…</p>;
   }
   if (sessionState.status !== "authenticated") {
-    return <p className="text-[var(--color-danger-600)]">Sesión no válida.</p>;
+    return <ScreenNotice
+        title="Tu sesión ya no está activa"
+        description="Volvé a entrar para seguir trabajando."
+        tone="warning"
+      />;
   }
 
   const session = sessionState.session;
@@ -218,7 +226,10 @@ export default function BranchPage() {
   /* ── SALES-only ── */
   if (data.kind === "SALES") {
     if (!primaryBranchId) {
-      return <p className="text-[var(--color-danger-600)]">No tienes una sucursal asignada.</p>;
+      return <ScreenNotice
+        title="Esta pantalla es de una sucursal"
+        description="Tu usuario no tiene ninguna asignada, así que no hay caja ni movimientos que mostrar. Pedile a un administrador que te asigne la sucursal donde trabajás."
+      />;
     }
     const summary = data.summary;
     return (
@@ -232,7 +243,7 @@ export default function BranchPage() {
           <>
             <KpiCard label="Borradores abiertos" value={summary.draftsOpen} tone={summary.draftsOpen > 0 ? "alert" : "ok"} roleAccent="SALES" />
             <KpiCard label="Enviadas a cobro" value={summary.sentToPayment} tone={summary.sentToPayment > 0 ? "alert" : "default"} roleAccent="SALES" />
-            <KpiCard label="Ventas del día" value={money(summary.salesToday)} tone="ok" roleAccent="SALES" />
+            <KpiCard label="Ventas del día" value={formatMoneyByCurrency(summary.salesTodayByCurrency)} tone="ok" roleAccent="SALES" />
           </>
         )}
         quickLinks={[
@@ -250,7 +261,10 @@ export default function BranchPage() {
   /* ── CASHIER-only ── */
   if (data.kind === "CASHIER") {
     if (!primaryBranchId) {
-      return <p className="text-[var(--color-danger-600)]">No tienes una sucursal asignada.</p>;
+      return <ScreenNotice
+        title="Esta pantalla es de una sucursal"
+        description="Tu usuario no tiene ninguna asignada, así que no hay caja ni movimientos que mostrar. Pedile a un administrador que te asigne la sucursal donde trabajás."
+      />;
     }
     const summary = data.summary;
     return (
@@ -287,7 +301,10 @@ export default function BranchPage() {
   /* ── WAREHOUSE-only ── */
   if (data.kind === "WAREHOUSE") {
     if (!primaryBranchId) {
-      return <p className="text-[var(--color-danger-600)]">No tienes una sucursal asignada.</p>;
+      return <ScreenNotice
+        title="Esta pantalla es de una sucursal"
+        description="Tu usuario no tiene ninguna asignada, así que no hay caja ni movimientos que mostrar. Pedile a un administrador que te asigne la sucursal donde trabajás."
+      />;
     }
     const summary = data.summary;
     const alerts = summary.overrideRequests > 0
@@ -343,7 +360,7 @@ export default function BranchPage() {
         alerts={summary.alerts}
         kpis={(
           <>
-            <KpiCard label="Cobrado hoy" value={money(summary.salesToday)} tone="ok" roleAccent="BRANCH_ADMIN" />
+            <KpiCard label="Cobrado hoy" value={formatMoneyByCurrency(summary.salesTodayByCurrency)} tone="ok" roleAccent="BRANCH_ADMIN" />
             <KpiCard label="Cobros pendientes" value={summary.pendingPayments} tone={summary.pendingPayments > 0 ? "alert" : "ok"} roleAccent="BRANCH_ADMIN" />
             <KpiCard label="Entregas pendientes" value={summary.pendingDispatches} tone={summary.pendingDispatches > 0 ? "alert" : "ok"} roleAccent="BRANCH_ADMIN" />
             <KpiCard label="Aprobaciones pendientes" value={summary.pendingApprovals} tone={summary.pendingApprovals > 0 ? "alert" : "ok"} roleAccent="BRANCH_ADMIN" />
@@ -362,7 +379,7 @@ export default function BranchPage() {
             </div>
             <div>
               <h2 className="text-sm font-semibold text-[var(--color-text)]">Servicios en tránsito</h2>
-              <p className="text-xs text-[var(--color-text-muted)]">{pendingTransports.length} transporte(s) pendiente(s) de entrega</p>
+              <p className="text-xs text-[var(--color-text-muted)]">{pendingTransports.length === 1 ? "1 transporte pendiente de entrega" : `${pendingTransports.length} transportes pendientes de entrega`}</p>
             </div>
           </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

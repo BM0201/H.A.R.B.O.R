@@ -195,12 +195,12 @@ export function EmployeeProfileDrawer({ employee, rates, includeProvisions = tru
   const indemRate = b.indemnizacionRateActual ?? 1 / 12;
   const vacBalance = b.vacationDaysBalance ?? 0;
   const chipExento = (
-    <span className="ml-1.5 inline-flex rounded-full border border-[var(--color-success-100)] bg-[var(--color-success-50)] px-1.5 py-px align-middle text-[0.5313rem] font-bold uppercase tracking-wide text-[var(--color-success-700)]">
+    <span className="ml-1.5 inline-flex rounded-full border border-[var(--color-success-100)] bg-[var(--color-success-50)] px-1.5 py-px align-middle text-[0.5313rem] font-bold tracking-[0.01em] text-[var(--color-success-700)]">
       Exento IR/INSS
     </span>
   );
   const chipGravable = (
-    <span className="ml-1.5 inline-flex rounded-full border border-[var(--color-warning-100)] bg-[var(--color-warning-50)] px-1.5 py-px align-middle text-[0.5313rem] font-bold uppercase tracking-wide text-[var(--color-warning-700)]">
+    <span className="ml-1.5 inline-flex rounded-full border border-[var(--color-warning-100)] bg-[var(--color-warning-50)] px-1.5 py-px align-middle text-[0.5313rem] font-bold tracking-[0.01em] text-[var(--color-warning-700)]">
       Gravable si se paga
     </span>
   );
@@ -267,13 +267,13 @@ export function EmployeeProfileDrawer({ employee, rates, includeProvisions = tru
             </h4>
             <PayrollCompositionBar amounts={amounts} total={cost} rates={rates} mini />
 
-            <p className="mb-0.5 mt-3 text-[0.625rem] font-bold uppercase tracking-[0.06em] text-[var(--color-text-muted)]">
+            <p className="mb-0.5 mt-3 text-[0.625rem] font-bold tracking-[0.01em] text-[var(--color-text-muted)]">
               Del salario del trabajador
             </p>
             <div className={dline}><span className="flex items-center gap-2 text-[var(--color-text-secondary)]">{sw("neto")}Neto al empleado</span><span className="font-mono tabular-nums text-[var(--color-success-600)]">{fmtC(b.netPay)}</span></div>
             <div className={dline}><span className="flex items-center gap-2 text-[var(--color-text-secondary)]">{sw("ret")}Retenciones <small className="text-[0.6875rem] text-[var(--color-text-soft)]">INSS {fmtRatePct(inssResolved.laboral)}{b.ir > 0 ? " + IR de ley" : " (sin retención de IR)"}</small></span><span className="font-mono tabular-nums text-[var(--color-text)]">{fmtC(amounts.ret)}</span></div>
 
-            <p className="mb-0.5 mt-3 text-[0.625rem] font-bold uppercase tracking-[0.06em] text-[var(--color-text-muted)]">
+            <p className="mb-0.5 mt-3 text-[0.625rem] font-bold tracking-[0.01em] text-[var(--color-text-muted)]">
               El patrón paga aparte (no se deduce al trabajador)
             </p>
             <div className={dline}><span className="flex items-center gap-2 text-[var(--color-text-secondary)]">{sw("patronal")}INSS patronal <small className="text-[0.6875rem] text-[var(--color-text-soft)]">{fmtRatePct(inssResolved.patronal)}</small></span><span className="font-mono tabular-nums text-[var(--color-text)]">{fmtC(b.inssPatronal)}</span></div>
@@ -369,15 +369,15 @@ export function EmployeeProfileDrawer({ employee, rates, includeProvisions = tru
             </div>
             {vacationFormOpen && (
               <div className="mb-2 grid grid-cols-1 gap-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-alt)] p-2.5 sm:grid-cols-4">
-                <label className="grid gap-0.5 text-[0.625rem] font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
+                <label className="grid gap-0.5 text-[0.625rem] font-semibold tracking-[0.01em] text-[var(--color-text-muted)]">
                   Fecha
                   <input type="date" max={new Date().toISOString().slice(0, 10)} value={vacationForm.date} onChange={(e) => setVacationForm({ ...vacationForm, date: e.target.value })} className="hm-input rounded-md text-xs font-normal normal-case" />
                 </label>
-                <label className="grid gap-0.5 text-[0.625rem] font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
+                <label className="grid gap-0.5 text-[0.625rem] font-semibold tracking-[0.01em] text-[var(--color-text-muted)]">
                   Días
                   <input type="number" step="0.5" min="0.5" value={vacationForm.days} onChange={(e) => setVacationForm({ ...vacationForm, days: e.target.value })} className="hm-input rounded-md text-xs font-normal normal-case" placeholder="Ej: 5" />
                 </label>
-                <label className="grid gap-0.5 text-[0.625rem] font-semibold uppercase tracking-wide text-[var(--color-text-muted)]" title="Gozadas: descansadas, salario normal. Pagadas: en dinero, gravan INSS/IR.">
+                <label className="grid gap-0.5 text-[0.625rem] font-semibold tracking-[0.01em] text-[var(--color-text-muted)]" title="Gozadas: descansadas, salario normal. Pagadas: en dinero, gravan INSS/IR.">
                   Tipo
                   <select value={vacationForm.kind} onChange={(e) => setVacationForm({ ...vacationForm, kind: e.target.value as "GOZADAS" | "PAGADAS" })} className="hm-input rounded-md text-xs font-normal normal-case">
                     <option value="GOZADAS">Gozadas (descanso)</option>
@@ -464,7 +464,7 @@ export function EmployeeProfileDrawer({ employee, rates, includeProvisions = tru
                       indemnización siempre se paga en esta modalidad (no requiere causal).
                     </p>
                   ) : (
-                    <label className="grid gap-1 text-[0.6875rem] font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
+                    <label className="grid gap-1 text-[0.6875rem] font-semibold tracking-[0.01em] text-[var(--color-text-muted)]">
                       Causal de terminación
                       <select
                         value={severanceCausal}

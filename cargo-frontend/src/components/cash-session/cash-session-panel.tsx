@@ -300,7 +300,9 @@ export function CashSessionPanel({ branchId, onStatusChange }: { branchId: strin
         return;
       }
 
-      setMessage("Sesión en conciliación. Ingresa monto final para cerrar.");
+      // La tarjeta de arriba ya lo dice, justo encima del campo: repetirlo
+      // debajo hacía dudar de si eran dos avisos distintos.
+      setMessage("");
       setReconcilingSessionId(activeSession.id);
       setActiveSession(null);
       setConfirmingClose(false);
@@ -472,8 +474,8 @@ export function CashSessionPanel({ branchId, onStatusChange }: { branchId: strin
           formulario de revisión de cierre automático (que ahora es colapsable),
           para que el botón nunca quede empujado fuera de la vista. */}
       {!activeSession && !isReconciling && cashBoxes.length > 0 && (
-        <div className="rounded-xl border-2 border-[var(--color-success-200)] bg-[var(--color-success-50)] p-4 space-y-3">
-          <p className="text-sm font-medium text-[var(--color-success-700)]">
+        <div className="rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-surface-alt)] p-4 space-y-3">
+          <p className="text-sm font-medium text-[var(--color-text)]">
             No hay sesión abierta. Ingresa el monto de apertura y abre una sesión para comenzar a cobrar.
           </p>
           <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
@@ -492,7 +494,7 @@ export function CashSessionPanel({ branchId, onStatusChange }: { branchId: strin
             </div>
             <div className="flex items-end">
               <button
-                className="w-full rounded-xl bg-[var(--color-success-600)] hover:bg-[var(--color-success-700)] px-5 py-3 sm:py-2.5 text-sm font-semibold text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full rounded-xl bg-[var(--color-brand-600)] hover:bg-[var(--color-brand-700)] px-5 py-3 sm:py-2.5 text-sm font-semibold text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 onClick={() => void doOpenSession()}
                 disabled={!canOpen || Boolean(busyAction)}
                 data-testid="cash-session-open"
@@ -506,16 +508,16 @@ export function CashSessionPanel({ branchId, onStatusChange }: { branchId: strin
 
       {/* Session details when open */}
       {activeSession && (
-        <div className="rounded-xl border border-[var(--color-success-100)] bg-[var(--color-success-50)] p-4 text-sm space-y-1">
+        <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-alt)] p-4 text-sm space-y-1 text-[var(--color-text-secondary)]">
           {activeSession.openedBy && (
-            <div className="text-[var(--color-success-700)]">
+            <div>
               <strong>👤 Abierta por:</strong> {activeSession.openedBy.fullName || activeSession.openedBy.username}
             </div>
           )}
-          <div className="text-[var(--color-success-700)]">
+          <div>
             <strong>⏱ Abierta desde:</strong> {new Date(activeSession.openedAt).toLocaleString()}
           </div>
-          <div className="text-[var(--color-success-700)]">
+          <div>
             <strong>Monto de apertura:</strong> C$ {Number(activeSession.openingAmount).toFixed(2)}
           </div>
         </div>
@@ -530,7 +532,7 @@ export function CashSessionPanel({ branchId, onStatusChange }: { branchId: strin
       {activeSession && (
         <div className="flex items-center gap-3 pt-1">
           <div className="flex-1 border-t border-[var(--color-border)]" />
-          <span className="text-[0.625rem] font-bold uppercase tracking-widest text-[var(--color-text-soft)]">Fin de turno</span>
+          <span className="text-[0.625rem] font-bold tracking-[0.01em] text-[var(--color-text-soft)]">Fin de turno</span>
           <div className="flex-1 border-t border-[var(--color-border)]" />
         </div>
       )}
@@ -569,7 +571,7 @@ export function CashSessionPanel({ branchId, onStatusChange }: { branchId: strin
             </div>
           ) : (
             <button
-              className="w-full rounded-xl border border-[var(--color-warning-300)] bg-[var(--color-warning-50)] hover:bg-[var(--color-warning-100)] px-5 py-3 sm:py-2.5 text-sm font-medium text-[var(--color-warning-700)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-alt)] px-5 py-3 sm:py-2.5 text-sm font-medium text-[var(--color-text)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               onClick={() => setConfirmingClose(true)}
               disabled={!canRequestClose || Boolean(busyAction)}
               data-testid="cash-session-request-close"

@@ -65,6 +65,23 @@ export function getOperationalWindowForManaguaDate(date?: Date | string | null) 
   return { start, end, timezone: TIMEZONE, businessDate };
 }
 
+/**
+ * Cada moneda por su lado. El flete se cotiza en dólares y la barbería en
+ * córdobas: un solo número sumaría cosas distintas. Los `*Total` de abajo
+ * siguen siendo esa suma cruda porque las políticas de aprobación y el
+ * bloqueo de cierre comparan contra umbrales de una sola moneda.
+ * shortcut: los umbrales siguen sobre la suma mezclada, revisar cuando el
+ * dueño decida si se comparan en córdobas con tasa o por moneda.
+ */
+export type MoneyByCurrency = { NIO: number; USD: number };
+
+const splitCurrency = (
+  rows: ReadonlyArray<{ currencyCode: string; total: Prisma.Decimal | null | undefined }>,
+): MoneyByCurrency => ({
+  NIO: n(rows.find((r) => r.currencyCode === "NIO")?.total),
+  USD: n(rows.find((r) => r.currencyCode === "USD")?.total),
+});
+
 export type RealtimeSalesSummary = {
   branchId: string;
   branchCode: string;
@@ -72,10 +89,13 @@ export type RealtimeSalesSummary = {
   businessDate: string;
   window: { start: Date; end: Date; timezone: "America/Managua" };
   paidSalesTotal: number;
+  paidSalesByCurrency: MoneyByCurrency;
   paidSalesCount: number;
   pendingPaymentTotal: number;
+  pendingPaymentByCurrency: MoneyByCurrency;
   pendingPaymentCount: number;
   cancelledSalesTotal: number;
+  cancelledSalesByCurrency: MoneyByCurrency;
   cancelledSalesCount: number;
   postedPaymentsCount: number;
   voidedPaymentsCount: number;
@@ -114,7 +134,10 @@ export async function buildBranchRealtimeSalesSummary(
 
   const [
     paidPayments,
+    paidByCurrency,
     voidedPaymentsCount,
+    pendingByCurrency,
+    cancelledByCurrency,
     pending,
     cancelled,
     invoiceCount,
@@ -125,7 +148,25 @@ export async function buildBranchRealtimeSalesSummary(
     lastSale,
   ] = await Promise.all([
     db.payment.aggregate({ where: paymentWhere, _sum: { amount: true }, _count: { _all: true } }),
+    db.payment.groupBy({ by: ["currencyCode"], where: paymentWhere, _sum: { amount: true } }),
     db.payment.count({ where: voidedWhere }),
+    db.saleOrder.groupBy({
+      by: ["currencyCode"],
+      where: { branchId: branch.id, status: SaleOrderStatus.PENDING_PAYMENT, createdAt: { gte: window.start, lt: window.end } },
+      _sum: { grandTotal: true },
+    }),
+    db.saleOrder.groupBy({
+      by: ["currencyCode"],
+      where: {
+        branchId: branch.id,
+        status: SaleOrderStatus.CANCELLED,
+        OR: [
+          { cancelledAt: { gte: window.start, lt: window.end } },
+          { cancelledAt: null, updatedAt: { gte: window.start, lt: window.end } },
+        ],
+      },
+      _sum: { grandTotal: true },
+    }),
     db.saleOrder.aggregate({
       // Scope pending-payment orders to the operational window (consistent with
       // paid/cancelled above and with the Master approval flow). Without this,
@@ -209,10 +250,13 @@ export async function buildBranchRealtimeSalesSummary(
     businessDate: window.businessDate,
     window: { start: window.start, end: window.end, timezone: TIMEZONE },
     paidSalesTotal: n(paidPayments._sum.amount),
+    paidSalesByCurrency: splitCurrency(paidByCurrency.map((r) => ({ currencyCode: r.currencyCode, total: r._sum.amount }))),
     paidSalesCount: paidPayments._count._all,
     pendingPaymentTotal: n(pending._sum.grandTotal),
+    pendingPaymentByCurrency: splitCurrency(pendingByCurrency.map((r) => ({ currencyCode: r.currencyCode, total: r._sum.grandTotal }))),
     pendingPaymentCount: pending._count._all,
     cancelledSalesTotal: n(cancelled._sum.grandTotal),
+    cancelledSalesByCurrency: splitCurrency(cancelledByCurrency.map((r) => ({ currencyCode: r.currencyCode, total: r._sum.grandTotal }))),
     cancelledSalesCount: cancelled._count._all,
     postedPaymentsCount: paidPayments._count._all,
     voidedPaymentsCount,
@@ -300,20 +344,22 @@ export async function getAllBranchesSalesRealtimeSummaryBatch(
     }).then(async (rows) => {
       // groupBy saleOrderId then join to branchId
       const orderIds = rows.map((r) => r.saleOrderId);
-      if (orderIds.length === 0) return new Map<string, { total: number; count: number }>();
+      if (orderIds.length === 0) return new Map<string, { total: number; count: number; byCurrency: MoneyByCurrency }>();
       const orders = await prisma.saleOrder.findMany({
         where: { id: { in: orderIds } },
-        select: { id: true, branchId: true },
+        select: { id: true, branchId: true, currencyCode: true },
       });
-      const orderBranch = new Map(orders.map((o) => [o.id, o.branchId]));
-      const result = new Map<string, { total: number; count: number }>();
+      const orderBranch = new Map(orders.map((o) => [o.id, { branchId: o.branchId, currency: o.currencyCode }]));
+      const result = new Map<string, { total: number; count: number; byCurrency: MoneyByCurrency }>();
       for (const row of rows) {
-        const bid = orderBranch.get(row.saleOrderId);
-        if (!bid) continue;
-        const entry = result.get(bid) ?? { total: 0, count: 0 };
+        const info = orderBranch.get(row.saleOrderId);
+        if (!info) continue;
+        const entry = result.get(info.branchId) ?? { total: 0, count: 0, byCurrency: { NIO: 0, USD: 0 } };
         entry.total += n(row._sum.amount);
         entry.count += row._count._all;
-        result.set(bid, entry);
+        // Cada moneda por su lado: el total de arriba las mezcla y solo sirve para umbrales.
+        entry.byCurrency[info.currency] += n(row._sum.amount);
+        result.set(info.branchId, entry);
       }
       return result;
     }),
@@ -338,7 +384,7 @@ export async function getAllBranchesSalesRealtimeSummaryBatch(
 
     // 3. Pending payment orders grouped by branch
     prisma.saleOrder.groupBy({
-      by: ["branchId"],
+      by: ["branchId", "currencyCode"],
       where: {
         branchId: { in: branchIds },
         status: SaleOrderStatus.PENDING_PAYMENT,
@@ -350,7 +396,7 @@ export async function getAllBranchesSalesRealtimeSummaryBatch(
 
     // 4. Cancelled orders grouped by branch
     prisma.saleOrder.groupBy({
-      by: ["branchId"],
+      by: ["branchId", "currencyCode"],
       where: {
         branchId: { in: branchIds },
         status: SaleOrderStatus.CANCELLED,
@@ -455,10 +501,15 @@ export async function getAllBranchesSalesRealtimeSummaryBatch(
 
   return branches.map((branch) => {
     const bid = branch.id;
-    const paid = paidByBranch.get(bid) ?? { total: 0, count: 0 };
+    const paid = paidByBranch.get(bid) ?? { total: 0, count: 0, byCurrency: { NIO: 0, USD: 0 } };
     const voided = voidedByBranch.get(bid) ?? 0;
-    const pending = pendingByBranch.find((r) => r.branchId === bid);
-    const cancelled = cancelledByBranch.find((r) => r.branchId === bid);
+    // Una fila por moneda desde que las órdenes guardan la suya: hay que juntarlas.
+    const pendingRows = pendingByBranch.filter((r) => r.branchId === bid);
+    const cancelledRows = cancelledByBranch.filter((r) => r.branchId === bid);
+    const sumRows = (rows: typeof pendingRows) => rows.reduce((acc, r) => acc + n(r._sum.grandTotal), 0);
+    const countRows = (rows: typeof pendingRows) => rows.reduce((acc, r) => acc + r._count._all, 0);
+    const rowsByCurrency = (rows: typeof pendingRows) =>
+      splitCurrency(rows.map((r) => ({ currencyCode: r.currencyCode, total: r._sum.grandTotal })));
     const manualReg = manualRegByBranch.find((r) => r.branchId === bid);
     const manualPend = manualPendingByBranch.find((r) => r.branchId === bid);
     const delivery = deliveryByBranch.find((r) => r.branchId === bid);
@@ -483,11 +534,14 @@ export async function getAllBranchesSalesRealtimeSummaryBatch(
       businessDate: window.businessDate,
       window: { start: window.start, end: window.end, timezone: TIMEZONE },
       paidSalesTotal: paid.total,
+      paidSalesByCurrency: paid.byCurrency,
       paidSalesCount: paid.count,
-      pendingPaymentTotal: n(pending?._sum.grandTotal),
-      pendingPaymentCount: pending?._count._all ?? 0,
-      cancelledSalesTotal: n(cancelled?._sum.grandTotal),
-      cancelledSalesCount: cancelled?._count._all ?? 0,
+      pendingPaymentTotal: sumRows(pendingRows),
+      pendingPaymentByCurrency: rowsByCurrency(pendingRows),
+      pendingPaymentCount: countRows(pendingRows),
+      cancelledSalesTotal: sumRows(cancelledRows),
+      cancelledSalesByCurrency: rowsByCurrency(cancelledRows),
+      cancelledSalesCount: countRows(cancelledRows),
       postedPaymentsCount: paid.count,
       voidedPaymentsCount: voided,
       invoicesCount: paid.count,

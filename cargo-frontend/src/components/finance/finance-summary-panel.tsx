@@ -98,7 +98,7 @@ function Card({
         : "var(--color-surface-alt)";
   return (
     <div className="rounded-lg p-3 space-y-1" style={{ background: bg, border: "0.5px solid var(--color-border)" }}>
-      <p className="text-[10px] font-bold uppercase tracking-wider flex items-center gap-1.5" style={{ color: "var(--color-text-muted)" }}>
+      <p className="text-[10px] font-bold tracking-[0.01em] flex items-center gap-1.5" style={{ color: "var(--color-text-muted)" }}>
         <Icon className="h-3 w-3" /> {label}
       </p>
       <p className="text-xl font-bold tabular-nums" style={{ color }}>{value}</p>
@@ -127,7 +127,7 @@ function PnlRow({
       <span className={`text-xs ${isResult ? "font-bold" : ""}`} style={{ color: isResult ? "var(--color-text)" : "var(--color-text-muted)" }}>
         {kind === "minus" ? "(−) " : isResult ? "= " : ""}{label}
       </span>
-      <span className={`tabular-nums text-sm ${isResult ? "font-bold" : "font-medium"}`} style={{ color, fontFamily: "'DM Mono', ui-monospace, monospace" }}>
+      <span className={`tabular-nums text-sm ${isResult ? "font-bold" : "font-medium"}`} style={{ color, fontFamily: "var(--font-mono), ui-monospace, monospace" }}>
         {kind === "minus" && value > 0 ? `(${money(value)})` : money(value)}
         {percent != null && <span className="ml-2 text-[11px] font-normal" style={{ color: "var(--color-text-muted)" }}>{percent.toFixed(1)}%</span>}
       </span>
@@ -284,7 +284,7 @@ export function FinanceSummaryPanel({ branchId: fixedBranchId }: { branchId?: st
             <div className="flex items-center gap-1.5">
               <Building2 className="h-3.5 w-3.5" style={{ color: "var(--color-text-muted)" }} />
               <select
-                className="hm-input h-8 text-xs"
+                className="hm-input hm-input-sm h-8"
                 value={branchFilter}
                 onChange={(e) => setBranchFilter(e.target.value)}
                 aria-label="Filtrar por sucursal"
@@ -313,7 +313,7 @@ export function FinanceSummaryPanel({ branchId: fixedBranchId }: { branchId?: st
           {exec && exec.monthsWithSales > 0 && (
             <section className="rounded-xl p-4" style={{ background: "var(--color-surface)", border: "1px solid var(--color-success-200)" }}>
               <div className="mb-3 flex items-center justify-between flex-wrap gap-2">
-                <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--color-text-muted)" }}>
+                <p className="text-xs font-semibold tracking-[0.01em]" style={{ color: "var(--color-text-muted)" }}>
                   Resumen ejecutivo — últimos 6 meses reales
                 </p>
                 <span className="text-[10px] rounded px-2 py-0.5" style={{ background: "var(--color-info-100)", color: "var(--color-info-700)" }}>
@@ -322,7 +322,7 @@ export function FinanceSummaryPanel({ branchId: fixedBranchId }: { branchId?: st
               </div>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-wider" style={{ color: "var(--color-text-muted)" }}>Ingresos netos (6m)</p>
+                  <p className="text-[10px] font-bold tracking-[0.01em]" style={{ color: "var(--color-text-muted)" }}>Ingresos netos (6m)</p>
                   <p className="text-2xl font-extrabold tabular-nums" style={{ color: "var(--color-text)" }}>{money(exec.netSales6)}</p>
                   {exec.netSalesDelta != null && (
                     <span className="mt-1 inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-bold"
@@ -335,7 +335,7 @@ export function FinanceSummaryPanel({ branchId: fixedBranchId }: { branchId?: st
                   )}
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-wider" style={{ color: "var(--color-text-muted)" }}>Utilidad operativa (6m)</p>
+                  <p className="text-[10px] font-bold tracking-[0.01em]" style={{ color: "var(--color-text-muted)" }}>Utilidad operativa (6m)</p>
                   <p className="text-2xl font-extrabold tabular-nums" style={{ color: exec.profit6 >= 0 ? "var(--color-success-700)" : "var(--color-danger-700)" }}>{money(exec.profit6)}</p>
                   {exec.profitDelta != null && (
                     <span className="mt-1 inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-bold"
@@ -348,14 +348,14 @@ export function FinanceSummaryPanel({ branchId: fixedBranchId }: { branchId?: st
                   )}
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-wider" style={{ color: "var(--color-text-muted)" }}>Margen operativo (6m)</p>
+                  <p className="text-[10px] font-bold tracking-[0.01em]" style={{ color: "var(--color-text-muted)" }}>Margen operativo (6m)</p>
                   <p className="text-2xl font-extrabold tabular-nums" style={{ color: "var(--color-text)" }}>
                     {exec.marginPercent != null ? `${exec.marginPercent.toFixed(1)}%` : "—"}
                   </p>
                   <p className="text-[11px]" style={{ color: "var(--color-text-muted)" }}>Utilidad operativa / ingresos netos</p>
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-wider" style={{ color: "var(--color-text-muted)" }}>Meses con venta</p>
+                  <p className="text-[10px] font-bold tracking-[0.01em]" style={{ color: "var(--color-text-muted)" }}>Meses con venta</p>
                   <p className="text-2xl font-extrabold tabular-nums" style={{ color: "var(--color-text)" }}>{exec.monthsWithSales} de 6</p>
                   <p className="text-[11px]" style={{ color: "var(--color-text-muted)" }}>Continuidad de operación</p>
                 </div>
@@ -367,7 +367,7 @@ export function FinanceSummaryPanel({ branchId: fixedBranchId }: { branchId?: st
           {chartData.some((p) => p.netSales !== 0 || p.operatingProfit !== 0) && (
             <section className="rounded-xl p-4 space-y-3" style={{ background: "var(--color-surface)", border: "0.5px solid var(--color-border)" }}>
               <div className="flex items-center justify-between flex-wrap gap-2">
-                <p className="text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5" style={{ color: "var(--color-text-muted)" }}>
+                <p className="text-xs font-semibold tracking-[0.01em] flex items-center gap-1.5" style={{ color: "var(--color-text-muted)" }}>
                   <TrendingUp className="h-3.5 w-3.5" /> Trayectoria de ingresos y utilidad — 6 meses
                 </p>
                 <span className="text-[10px] rounded px-2 py-0.5" style={{ background: "var(--color-info-100)", color: "var(--color-info-700)" }}>
@@ -402,7 +402,7 @@ export function FinanceSummaryPanel({ branchId: fixedBranchId }: { branchId?: st
 
           {/* ── 1. DESEMPEÑO REAL — la verdad primero ── */}
           <section className="rounded-xl p-4 space-y-4" style={{ background: "var(--color-surface)", border: "0.5px solid var(--color-border)" }}>
-            <p className="text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5" style={{ color: "var(--color-text-muted)" }}>
+            <p className="text-xs font-semibold tracking-[0.01em] flex items-center gap-1.5" style={{ color: "var(--color-text-muted)" }}>
               <Landmark className="h-3.5 w-3.5" /> Estado de resultados del período
               <span className="text-[10px] rounded px-2 py-0.5" style={{ background: "var(--color-info-100)", color: "var(--color-info-700)" }}>
                 Dinero real: ventas cobradas, no proyección
@@ -435,7 +435,7 @@ export function FinanceSummaryPanel({ branchId: fixedBranchId }: { branchId?: st
                 ) : (
                   <table className="w-full min-w-[680px] text-left text-xs">
                     <thead>
-                      <tr className="text-[10px] uppercase tracking-wider" style={{ color: "var(--color-text-muted)" }}>
+                      <tr className="text-[10px] tracking-[0.01em]" style={{ color: "var(--color-text-muted)" }}>
                         <th className="py-1.5 pr-3">Sucursal</th>
                         <th className="py-1.5 pr-3 text-right">Ventas netas</th>
                         <th className="py-1.5 pr-3 text-right">Devol.</th>
@@ -521,7 +521,7 @@ export function FinanceSummaryPanel({ branchId: fixedBranchId }: { branchId?: st
                 <div className="sm:col-span-2 lg:col-span-4 rounded-xl p-4 space-y-2.5"
                   style={{ background: "var(--color-surface)", border: "0.5px solid var(--color-border)" }}>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--color-text-muted)" }}>
+                    <span className="text-xs font-semibold tracking-[0.01em]" style={{ color: "var(--color-text-muted)" }}>
                       Ejecución del presupuesto mensual
                     </span>
                     <span className="text-sm font-bold" style={{ color: barColor }}>
@@ -563,7 +563,7 @@ export function FinanceSummaryPanel({ branchId: fixedBranchId }: { branchId?: st
                 para no mezclarla visualmente con las cifras reales auditables ── */}
           <section className="rounded-xl p-4 space-y-4" style={{ background: "var(--color-surface-muted, var(--color-surface))", border: "1.5px dashed var(--color-border-strong)" }}>
             <div className="flex items-center justify-between flex-wrap gap-2">
-              <p className="text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5" style={{ color: "var(--color-text-muted)" }}>
+              <p className="text-xs font-semibold tracking-[0.01em] flex items-center gap-1.5" style={{ color: "var(--color-text-muted)" }}>
                 <TrendingUp className="h-3.5 w-3.5" /> Proyección comercial del inventario
               </p>
               <span className="text-[10px] rounded px-2 py-0.5" style={{ background: "var(--color-warning-100)", color: "var(--color-warning-700)" }}>

@@ -23,13 +23,13 @@ export function EmptyState({ icon, title, description, action, tone = "default" 
   return (
     <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[var(--color-border-strong)] bg-[var(--color-surface-muted)] px-6 py-14 text-center animate-fade-in">
       {/* Icon container — gradient circle */}
-      <div className={`mb-5 flex h-14 w-14 items-center justify-center rounded-full border-2 shadow-sm ${iconStyle}`}>
+      <div className={`mb-5 flex h-14 w-14 items-center justify-center rounded-full border shadow-[var(--shadow-xs)] ${iconStyle}`}>
         <span className="[&>svg]:h-7 [&>svg]:w-7">
           {icon ?? <PackageOpen />}
         </span>
       </div>
 
-      <h3 className="mb-1.5 text-[1.0625rem] font-bold text-[var(--color-text)] tracking-tight">
+      <h3 className="mb-1.5 text-[1.125rem] font-semibold text-[var(--color-text)] tracking-tight" style={{ fontFamily: "var(--font-display), Georgia, serif" }}>
         {title}
       </h3>
 

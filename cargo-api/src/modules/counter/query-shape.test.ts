@@ -25,3 +25,11 @@ test("muy corto", () => {
   assert.equal(classifyCounterQuery("a"), "too-short");
   assert.equal(classifyCounterQuery(" "), "too-short");
 });
+
+test("teléfono: el mostrador teclea lo que el cliente le dicta", () => {
+  assert.equal(classifyCounterQuery("8777 0001"), "phone");
+  assert.equal(classifyCounterQuery("+505 8777 0001"), "phone");
+  assert.equal(classifyCounterQuery("87770001"), "phone");
+  // Un tracking largo de puros dígitos no es un teléfono.
+  assert.equal(classifyCounterQuery("9405 5036 9930 0001 2345 67"), "tracking");
+});

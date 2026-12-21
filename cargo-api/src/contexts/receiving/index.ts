@@ -14,6 +14,7 @@ import { createReceivePackage } from "@/contexts/receiving/application/receive-p
 import { createMeasurePackage, createRequestMeasureCorrection } from "@/contexts/receiving/application/measure-package";
 import { createGetOrphanCandidates, createAssignOrphan } from "@/contexts/receiving/application/assign-orphan";
 import { createProcessReceivingQueue } from "@/contexts/receiving/application/receiving-queue";
+import { createFindReceived } from "@/contexts/receiving/application/find-received";
 import { normalizeCarrierTracking } from "@/contexts/receiving/domain/tracking-normalization";
 import { parseLabelRecipient } from "@/contexts/receiving/domain/label-parse";
 
@@ -31,6 +32,7 @@ function wire() {
     getOrphanCandidates: createGetOrphanCandidates({ repo }),
     assignOrphan: createAssignOrphan({ repo }),
     listOrphans: () => repo.listOrphans(),
+    findReceived: createFindReceived({ repo }),
     enqueueCaptures: queue.enqueue.bind(queue),
     processReceivingQueue: createProcessReceivingQueue({ queue, receivePackage }),
   };
@@ -50,6 +52,7 @@ export const receiving = {
   getOrphanCandidates: (packageId: string) => app().getOrphanCandidates(packageId),
   assignOrphan: (cmd: Parameters<ReturnType<typeof wire>["assignOrphan"]>[0]) => app().assignOrphan(cmd),
   listOrphans: () => app().listOrphans(),
+  findReceived: (rawBarcode: string) => app().findReceived(rawBarcode),
   enqueueCaptures: (input: Parameters<ReturnType<typeof wire>["enqueueCaptures"]>[0]) => app().enqueueCaptures(input),
   processReceivingQueue: (opts?: { limit?: number }) => app().processReceivingQueue(opts),
 };
@@ -58,6 +61,8 @@ export const receiving = {
 export { normalizeCarrierTracking, canonicalTracking, carrierTrackingUrl } from "@/contexts/receiving/domain/tracking-normalization";
 export { parseLabelRecipient, rankCandidates, foldName } from "@/contexts/receiving/domain/label-parse";
 export { decideMatch } from "@/contexts/receiving/domain/match-decision";
+export { nextStepFor } from "@/contexts/receiving/application/find-received";
+export type { FoundReceived } from "@/contexts/receiving/application/find-received";
 export type { MatchDecision, OpenPreAlert, MatchMode } from "@/contexts/receiving/domain/match-decision";
 
 export {

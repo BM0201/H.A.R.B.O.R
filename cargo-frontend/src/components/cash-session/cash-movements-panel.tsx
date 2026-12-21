@@ -187,7 +187,7 @@ export function CashMovementsPanel({ cashSessionId, branchId }: { cashSessionId:
           {canCreate && (
             <button
               type="button"
-              className="hidden sm:block shrink-0 rounded-lg bg-[var(--color-master-600)] hover:bg-[var(--color-master-700)] px-3 py-2 text-xs font-semibold text-white transition-colors"
+              className="hidden sm:block shrink-0 rounded-lg bg-[var(--color-brand-600)] hover:bg-[var(--color-brand-700)] px-3 py-2 text-xs font-semibold text-white transition-colors"
               onClick={() => { resetForm(); setOpen((v) => !v); }}
             >
               {open ? "Cancelar" : "Registrar gasto o retiro"}
@@ -197,7 +197,7 @@ export function CashMovementsPanel({ cashSessionId, branchId }: { cashSessionId:
         {canCreate && (
           <button
             type="button"
-            className="sm:hidden mt-2.5 w-full rounded-lg bg-[var(--color-master-600)] hover:bg-[var(--color-master-700)] px-4 py-2.5 text-sm font-semibold text-white transition-colors"
+            className="sm:hidden mt-2.5 w-full rounded-lg bg-[var(--color-brand-600)] hover:bg-[var(--color-brand-700)] px-4 py-2.5 text-sm font-semibold text-white transition-colors"
             onClick={() => { resetForm(); setOpen((v) => !v); }}
           >
             {open ? "Cancelar" : "+ Registrar gasto o retiro"}

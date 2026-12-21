@@ -31,7 +31,7 @@ function getTone(tone: string, roleCssPrefix: string): ToneConfig {
   if (tone === "alert") {
     return {
       tile: "hm-kpi-tile-alert",
-      bar: "linear-gradient(90deg, var(--color-warning-400), var(--color-warning-600))",
+      bar: "var(--color-warning-500)",
       dot: "bg-[var(--color-warning-500)]",
       iconBg: "bg-[var(--color-warning-50)] border border-[var(--color-warning-100)]",
       iconColor: "text-[var(--color-warning-600)]",
@@ -41,7 +41,7 @@ function getTone(tone: string, roleCssPrefix: string): ToneConfig {
   if (tone === "ok") {
     return {
       tile: "hm-kpi-tile-ok",
-      bar: `linear-gradient(90deg, var(--color-${roleCssPrefix}-400), var(--color-${roleCssPrefix}-600))`,
+      bar: `var(--color-${roleCssPrefix}-500)`,
       dot: "bg-[var(--color-success-500)]",
       iconBg: `bg-[var(--color-${roleCssPrefix}-50)] border border-[var(--color-${roleCssPrefix}-100)]`,
       iconColor: `text-[var(--color-${roleCssPrefix}-600)]`,
@@ -50,7 +50,7 @@ function getTone(tone: string, roleCssPrefix: string): ToneConfig {
   }
   return {
     tile: "",
-    bar: `linear-gradient(90deg, var(--color-${roleCssPrefix}-400), var(--color-${roleCssPrefix}-600))`,
+    bar: `var(--color-${roleCssPrefix}-500)`,
     dot: "bg-[var(--color-text-soft)]",
     iconBg: "bg-[var(--color-surface-alt)] border border-[var(--color-border)]",
     iconColor: "text-[var(--color-text-muted)]",
@@ -72,12 +72,9 @@ export function KpiCard({
   const Icon = cfg.Icon;
 
   return (
-    <div className={`hm-kpi-tile hm-shine group ${cfg.tile}`}>
-      {/* Top gradient accent bar */}
-      <div
-        className="absolute top-0 left-0 right-0 h-[3px] rounded-t-xl transition-all duration-300 group-hover:h-[4px]"
-        style={{ background: cfg.bar }}
-      />
+    <div className={`hm-kpi-tile group ${cfg.tile}`}>
+      {/* Hilo de color del rol o del aviso */}
+      <div className="absolute top-0 left-0 right-0 h-[2px]" style={{ background: cfg.bar }} />
 
       <div className="flex items-start justify-between gap-3 mt-1">
         {/* Left — metrics */}
@@ -95,7 +92,7 @@ export function KpiCard({
 
         {/* Right — icon */}
         <div
-          className={`hm-icon-wrap hm-icon-wrap-lg ${cfg.iconBg} transition-all duration-300 group-hover:scale-105 group-hover:shadow-md mt-0.5 flex-shrink-0`}
+          className={`hm-icon-wrap hm-icon-wrap-lg ${cfg.iconBg} mt-0.5 flex-shrink-0`}
         >
           <Icon className={`${cfg.iconColor}`} style={{ width: "1.25rem", height: "1.25rem" }} />
         </div>

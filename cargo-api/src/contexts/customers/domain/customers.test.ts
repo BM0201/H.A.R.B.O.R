@@ -85,3 +85,12 @@ test("código del portal: al 5º intento fallido se bloquea 15 min y reinicia el
   assert.equal(locked.failedAttempts, 0);
   assert.equal(locked.lockedUntil?.toISOString(), "2026-10-26T12:15:00.000Z");
 });
+
+test("código del casillero: son los últimos 4 dígitos del teléfono, en cualquier formato", async () => {
+  const { phoneLast4 } = await import("@/contexts/customers/domain/phone");
+  assert.equal(phoneLast4("+505 8777 0001"), "0001");
+  assert.equal(phoneLast4("8111-2233"), "2233");
+  assert.equal(phoneLast4("22-33"), "2233"); // los separadores no cuentan
+  assert.equal(phoneLast4("123"), null);
+  assert.equal(phoneLast4(null), null);
+});

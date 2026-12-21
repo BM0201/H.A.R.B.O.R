@@ -99,46 +99,43 @@ export default function BarbershopPage() {
   }
 
   const active = data.branchId;
+  const vivas = data.appointments.filter((a) => a.status !== "CANCELLED").length;
   const write = (url: string, method: string, body: Record<string, unknown>) =>
     call<unknown>(url, { method, body: { ...body, branchId: active } });
 
   return (
     <section className="space-y-6 animate-fade-in-up">
-      <div className="flex flex-wrap items-end gap-3">
-        {data.branches.length > 1 && (
-          <label className="text-sm text-[var(--color-text-secondary)]">
-            Barbería
-            <select className={selectClass} value={active} onChange={(e) => setBranchId(e.target.value)}>
-              {data.branches.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        <Input id="agenda-day" label="Día" type="date" value={day} onChange={(e) => e.target.value && setDay(e.target.value)} />
-      </div>
-
-      <BookForm
-        services={data.services.filter((s) => s.isActive)}
-        barbers={data.barbers}
-        customers={customers}
-        onBook={async (body) => {
-          const ok = await write("/api/barbershop/appointments", "POST", body);
-          if (ok) {
-            toast.success("Cita agendada");
-            void load();
-            if (body.newCustomer) void loadCustomers();
-          }
-          return Boolean(ok);
-        }}
-      />
+      {data.branches.length > 1 && (
+        <label className="text-sm text-[var(--color-text-secondary)]">
+          Barbería
+          <select className={selectClass} value={active} onChange={(e) => setBranchId(e.target.value)}>
+            {data.branches.map((b) => (
+              <option key={b.id} value={b.id}>
+                {b.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
 
       <Card className="space-y-3 p-4">
-        <h2 className="text-sm font-semibold text-[var(--color-text)]">Agenda del día</h2>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <h2 className="text-sm font-semibold text-[var(--color-text)]">
+            Agenda del día
+            {/* Una cita cancelada ya no es trabajo del día. */}
+            {vivas > 0 && (
+              <span className="ml-2 font-normal text-[var(--color-text-muted)]">
+                {vivas} cita{vivas === 1 ? "" : "s"}
+              </span>
+            )}
+          </h2>
+          <Input id="agenda-day" label="Día" type="date" value={day} onChange={(e) => e.target.value && setDay(e.target.value)} />
+        </div>
         {data.appointments.length === 0 ? (
-          <p className="text-sm text-[var(--color-text-muted)]">Sin citas para este día.</p>
+          <p className="text-sm text-[var(--color-text-muted)]">
+            Sin citas para este día. Agendá una acá abajo; si el cliente ya está sentado, la hora
+            viene puesta.
+          </p>
         ) : (
           <ul className="divide-y divide-[var(--color-border)]">
             {data.appointments.map((a) => (
@@ -160,6 +157,22 @@ export default function BarbershopPage() {
         )}
       </Card>
 
+      <BookForm
+        day={day}
+        services={data.services.filter((s) => s.isActive)}
+        barbers={data.barbers}
+        customers={customers}
+        onBook={async (body) => {
+          const ok = await write("/api/barbershop/appointments", "POST", body);
+          if (ok) {
+            toast.success("Cita agendada");
+            void load();
+            if (body.newCustomer) void loadCustomers();
+          }
+          return Boolean(ok);
+        }}
+      />
+
       {data.canManage && (
         <ServicesAdmin
           services={data.services}
@@ -178,11 +191,13 @@ export default function BarbershopPage() {
 }
 
 function BookForm({
+  day,
   services,
   barbers,
   customers,
   onBook,
 }: {
+  day: string;
   services: Service[];
   barbers: Data["barbers"];
   customers: CustomerOption[];
@@ -193,6 +208,10 @@ function BookForm({
   const [serviceId, setServiceId] = useState("");
   const [barberId, setBarberId] = useState("");
   const [when, setWhen] = useState(() => localDateTime(new Date()));
+  // Si mira el martes, la cita nueva es del martes: la hora se mantiene.
+  useEffect(() => {
+    setWhen((prev) => `${day}T${prev.slice(11) || localDateTime(new Date()).slice(11)}`);
+  }, [day]);
   const [saving, setSaving] = useState(false);
 
   const label = (c: CustomerOption) => `${c.displayName}${c.phone ? ` · ${c.phone}` : ""}`;
@@ -213,7 +232,7 @@ function BookForm({
     if (ok) {
       setWho("");
       setPhone("");
-      setWhen(localDateTime(new Date()));
+      setWhen(`${day}T${localDateTime(new Date()).slice(11)}`);
     }
   };
 
@@ -250,11 +269,12 @@ function BookForm({
           {!existingId && (
             <Input
               id="appt-phone"
-              label="Teléfono (cliente nuevo)"
+              label="Teléfono"
               type="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               required
+              hint="Es un cliente nuevo: queda guardado con este número."
             />
           )}
           <label className="space-y-1 text-sm font-medium text-[var(--color-text-secondary)]">

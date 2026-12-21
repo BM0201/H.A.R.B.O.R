@@ -153,15 +153,15 @@ export function BranchesAdmin() {
           </p>
         </div>
         <div className="grid grid-cols-3 gap-2 text-xs">
-          <div className="rounded-lg border border-[var(--color-border)] bg-white px-3 py-2">
+          <div className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2">
             <div className="font-semibold text-[var(--color-text)]">{branches.length}</div>
             <div className="text-[var(--color-text-muted)]">Total</div>
           </div>
-          <div className="rounded-lg border border-[var(--color-border)] bg-white px-3 py-2">
+          <div className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2">
             <div className="font-semibold text-[var(--color-text)]">{totals.active}</div>
             <div className="text-[var(--color-text-muted)]">Activas</div>
           </div>
-          <div className="rounded-lg border border-[var(--color-border)] bg-white px-3 py-2">
+          <div className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2">
             <div className="font-semibold text-[var(--color-text)]">{totals.users}</div>
             <div className="text-[var(--color-text-muted)]">Usuarios</div>
           </div>
@@ -338,7 +338,7 @@ export function BranchesAdmin() {
                 <div className="grid gap-2 sm:grid-cols-2">
                   {Object.entries(usersByRole).map(([role, memberships]) => (
                     <div key={role} className="rounded-lg border border-[var(--color-border)] p-3">
-                      <div className="mb-2 text-xs font-semibold uppercase text-[var(--color-text-muted)]">{ROLE_LABEL[role as RoleCode]}</div>
+                      <div className="mb-2 text-xs font-semibold text-[var(--color-text-muted)]">{ROLE_LABEL[role as RoleCode]}</div>
                       {memberships.length === 0 ? (
                         <div className="text-xs text-[var(--color-text-soft)]">Sin usuarios</div>
                       ) : (

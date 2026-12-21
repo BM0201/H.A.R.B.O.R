@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
-import { Anchor } from "lucide-react";
+import { HarborMark } from "@/components/brand/harbor-mark";
 
 export const metadata: Metadata = {
   title: "Mi casillero · HARBOR",
@@ -33,20 +33,10 @@ export default function PortalLayout({ children }: { children: ReactNode }) {
           background: "var(--color-surface, #fff)",
         }}
       >
-        <span
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
-            width: 30,
-            height: 30,
-            borderRadius: 8,
-            background: "var(--color-brand-500, #1f2937)",
-          }}
-        >
-          <Anchor size={16} color="#fff" />
-        </span>
-        <strong style={{ fontSize: "1rem", letterSpacing: "-0.01em" }}>HARBOR</strong>
+        <HarborMark size={30} ink="var(--color-text)" accent="var(--color-brand-500)" />
+        <strong style={{ fontFamily: "var(--font-display), Georgia, serif", fontSize: "1.2rem", fontWeight: 600, letterSpacing: "-0.005em" }}>
+          HARBOR
+        </strong>
         <span style={{ marginLeft: "auto", fontSize: "0.8rem", color: "var(--color-text-soft, #78716C)" }}>
           Mi casillero
         </span>

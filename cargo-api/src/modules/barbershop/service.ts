@@ -205,6 +205,7 @@ export async function chargeAppointment(input: {
         status: "PENDING_PAYMENT",
         subtotal: price,
         grandTotal: price,
+        currencyCode: appt.serviceItem.currency,
         requiresTransport: false,
         saleOccurredAt: new Date(),
         lines: { create: [{ description: appt.serviceItem.name, quantity: 1, unitPrice: price, lineSubtotal: price }] },

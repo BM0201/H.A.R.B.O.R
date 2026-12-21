@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Warehouse, Plane, Ship, Stamp, MapPin, Wallet, ShieldAlert, PackageOpen, Truck } from "lucide-react";
 import { apiFetch, unwrapApiData } from "@/lib/client/api";
+import { formatMoneyByCurrency, type MoneyByCurrency } from "@/lib/money";
 
 /**
  * HARBOR PASO U.4 — Panorama LOGÍSTICO. El dinero no desaparece (movimiento del
@@ -11,7 +12,6 @@ import { apiFetch, unwrapApiData } from "@/lib/client/api";
  * paquetes.
  */
 
-const money = (n: number) => `$${n.toFixed(2)}`;
 
 type MasterOverview = {
   hubDoral: { packages: number; chargeableLb: number; oldestDays: number };
@@ -63,12 +63,11 @@ export function LogisticsOverviewMaster() {
         value={`${readyTotal}`}
         sub={data.readyForPickup.map((b) => `${b.branchName}: ${b.count}`).join(" · ") || "—"}
       />
-      <Tile icon={Wallet} label="Movimiento del día" value={money(data.movementToday)} sub="cobrado hoy" />
       <Tile
         icon={ShieldAlert}
         label="Custodia sin confirmar"
         value={`${data.unconfirmedCustody}`}
-        sub="saldos CUSTODY abiertos"
+        sub="efectivo en manos de alguien"
         tone={data.unconfirmedCustody > 0 ? "warning" : "default"}
         href="/app/master/treasury"
       />
@@ -81,7 +80,7 @@ type BranchOverview = {
   availableForPickup: number;
   deliveredToday: number;
   pendingApprovals: number;
-  collectedToday: number;
+  collectedToday: MoneyByCurrency;
 };
 
 export function LogisticsOverviewBranch({ branchId }: { branchId: string }) {
@@ -100,7 +99,7 @@ export function LogisticsOverviewBranch({ branchId }: { branchId: string }) {
       <Tile icon={MapPin} label="Para retiro" value={`${data.availableForPickup}`} sub="en esta sucursal" href="/app/branch/dispatch" />
       <Tile icon={Truck} label="Entregados hoy" value={`${data.deliveredToday}`} sub="retiros del día" />
       <Tile icon={ShieldAlert} label="Aprobaciones" value={`${data.pendingApprovals}`} sub="pendientes" tone={data.pendingApprovals > 0 ? "warning" : "default"} />
-      <Tile icon={Wallet} label="Cobros hoy" value={money(data.collectedToday)} sub="flete cobrado" />
+      <Tile icon={Wallet} label="Cobros hoy" value={formatMoneyByCurrency(data.collectedToday)} sub="flete cobrado" />
     </div>
   );
 }
@@ -128,7 +127,7 @@ function Tile({
         background: tone === "warning" ? "var(--color-warning-50, #fffbeb)" : "var(--color-surface)",
       }}
     >
-      <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
+      <div className="flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.01em] text-[var(--color-text-muted)]">
         <Icon className="h-3.5 w-3.5" /> {label}
       </div>
       <div className="mt-1 text-lg font-bold text-[var(--color-text)]" style={{ fontVariantNumeric: "tabular-nums" }}>

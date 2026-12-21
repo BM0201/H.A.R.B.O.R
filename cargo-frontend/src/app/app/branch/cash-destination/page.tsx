@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ScreenNotice } from "@/components/ui/screen-notice";
 import Link from "next/link";
 import { HandCoins, Landmark, Moon, Lock, Clock, UserCheck, Users, Footprints, ChevronRight, ChevronDown, AlertTriangle, X, Check, Wallet } from "lucide-react";
 import { apiFetch, unwrapApiData } from "@/lib/client/api";
@@ -153,7 +154,10 @@ export default function CashDestinationPage() {
     return <p className="text-[var(--color-text-muted)] animate-pulse">Cargando…</p>;
   }
   if (sessionState.status !== "authenticated" || !branchId) {
-    return <p className="text-[var(--color-danger-600)]">No tienes una sucursal asignada.</p>;
+    return <ScreenNotice
+        title="Esta pantalla es de una sucursal"
+        description="Tu usuario no tiene ninguna asignada, así que no hay caja ni movimientos que mostrar. Pedile a un administrador que te asigne la sucursal donde trabajás."
+      />;
   }
 
   const noCashAtAll = summary ? summary.money.physical.inDrawer <= 0.01 : false;

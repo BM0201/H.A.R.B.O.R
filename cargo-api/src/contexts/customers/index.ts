@@ -15,7 +15,7 @@ export {
   type OriginAddress,
   type ShippingAddress,
 } from "@/contexts/customers/domain/mailbox-address";
-export { whatsappUrl, phoneDigits } from "@/contexts/customers/domain/phone";
+export { whatsappUrl, phoneDigits, phoneLast4 } from "@/contexts/customers/domain/phone";
 export { parseLocation, type LatLng } from "@/contexts/customers/domain/location";
 export {
   normalizeAccessCode,

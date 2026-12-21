@@ -93,7 +93,7 @@ export function BanksTreasuryPanel() {
 
       {/* Saldo real por cuenta (libro mayor) */}
       <Card className="p-4">
-        <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">Saldo por cuenta</h3>
+        <h3 className="mb-1 text-xs font-semibold tracking-[0.01em] text-[var(--color-text-muted)]">Saldo por cuenta</h3>
         <p className="mb-3 text-xs text-[var(--color-text-muted)]">Calculado del libro mayor de Tesorería — apertura declarada + entradas − salidas. &quot;Esperado&quot;: HARBOR no se conecta al banco.</p>
         {accounts.length === 0 ? (
           <p className="py-4 text-center text-sm text-[var(--color-text-muted)]">Sin cuentas registradas. Agrégalas desde Tesorería.</p>
@@ -128,7 +128,7 @@ export function BanksTreasuryPanel() {
 
       {/* Exposición de efectivo esperando depósito, por sucursal */}
       <Card className="p-4">
-        <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">Efectivo esperando depósito</h3>
+        <h3 className="mb-1 text-xs font-semibold tracking-[0.01em] text-[var(--color-text-muted)]">Efectivo esperando depósito</h3>
         <p className="mb-3 text-xs text-[var(--color-text-muted)]">Informa, nunca bloquea. Retener C$50,000 dos días es normal — esto solo ayuda a notar cuando deja de serlo.</p>
         <select className="hm-input mb-3 w-full sm:w-64" value={selectedBranchId} onChange={(e) => setSelectedBranchId(e.target.value)}>
           <option value="">Selecciona una sucursal…</option>
@@ -140,7 +140,7 @@ export function BanksTreasuryPanel() {
             {exposure.alert.exceeds && <AlertTriangle className="h-4 w-4 shrink-0 text-[var(--color-warning-700)]" />}
             <div>
               <span className="font-semibold">C$ {exposure.outstandingAmount.toFixed(2)}</span> esperando depósito
-              {exposure.businessDaysWithoutDeposit > 0 && <> · hace <span className="font-semibold">{exposure.businessDaysWithoutDeposit}</span> día(s) hábiles</>}
+              {exposure.businessDaysWithoutDeposit > 0 && <> · hace <span className="font-semibold">{exposure.businessDaysWithoutDeposit}</span> {exposure.businessDaysWithoutDeposit === 1 ? " día hábil" : " días hábiles"}</>}
             </div>
           </div>
         )}

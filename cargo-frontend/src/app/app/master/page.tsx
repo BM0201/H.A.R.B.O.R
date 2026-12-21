@@ -44,6 +44,7 @@ type BranchBlock = {
   reconcilingSessions: number;
   pendingReviewSessions: number;
   salesToday: number;
+  salesTodayByCurrency: MoneyByCurrency;
   paidSalesCount: number;
   pendingPaymentTotal: number;
   pendingPaymentCount: number;
@@ -97,6 +98,7 @@ type CommandCenter = {
   generatedAt: string;
   totals: {
     salesToday: number;
+    salesTodayByCurrency: MoneyByCurrency;
     openSessions: number;
     pendingReviewSessions: number;
     reconcilingSessions: number;
@@ -138,6 +140,8 @@ type CommandCenter = {
 };
 
 /* ── Helpers ── */
+
+import { formatMoneyByCurrency, type MoneyByCurrency } from "@/lib/money";
 
 const money = (n: number) => `C$${n.toFixed(2)}`;
 
@@ -310,7 +314,7 @@ function KpiV7({
       style={{ boxShadow: "var(--shadow-card)" }}
     >
       <div className="flex items-center justify-between mb-2.5">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--color-text-secondary)]">
+        <span className="text-[11px] font-semibold tracking-[0.01em] text-[var(--color-text-secondary)]">
           {label}
         </span>
         <Icon className="h-4 w-4 text-[var(--color-text-soft)] opacity-70" />
@@ -335,7 +339,8 @@ type AttentionTone = "danger" | "warning" | "info";
 type AttentionItem = {
   key: string;
   count: number;
-  label: string;
+  /** [singular, plural] — el aviso se lee como lo diría una persona. */
+  label: [string, string];
   href: string;
   tone: AttentionTone;
 };
@@ -358,7 +363,7 @@ function PayrollPaydayReminder() {
   if (!payday) return null;
   const urgent = payday.daysUntil <= 1;
   const whenLabel =
-    payday.daysUntil === 0 ? "HOY" : payday.daysUntil === 1 ? "MAÑANA" : `en ${payday.daysUntil} días`;
+    payday.daysUntil === 0 ? "Hoy" : payday.daysUntil === 1 ? "Mañana" : `En ${payday.daysUntil} días`;
   const accent = urgent ? "var(--color-warning-600)" : "var(--color-info-600)";
   return (
     <div
@@ -370,10 +375,10 @@ function PayrollPaydayReminder() {
     >
       <Wallet className="h-4 w-4 flex-shrink-0" style={{ color: accent }} />
       <div className="min-w-0 flex-1">
-        <p className="text-[12px] font-semibold" style={{ color: "var(--color-text)" }}>
-          Pago de planilla: {payday.label}
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-semibold" style={{ color: "var(--color-text)" }}>
+          <span>Pago de planilla: {payday.label}</span>
           <span
-            className="ml-2 rounded-full border px-2 py-0.5 align-middle text-[10px] font-bold uppercase tracking-wide"
+            className="rounded-full border px-2 py-0.5 text-[10px] font-bold"
             style={{ color: accent, borderColor: `color-mix(in srgb, ${accent} 40%, transparent)` }}
           >
             {whenLabel}
@@ -388,7 +393,7 @@ function PayrollPaydayReminder() {
       </div>
       <Link
         href={"/app/master/finance?tab=payroll" as Route}
-        className="flex-shrink-0 rounded-md border px-3 py-1.5 text-[12px] font-semibold transition-transform hover:scale-[1.02]"
+        className="flex-shrink-0 rounded-full border px-3.5 py-1.5 text-[12px] font-semibold transition-colors"
         style={{ color: accent, borderColor: `color-mix(in srgb, ${accent} 40%, transparent)`, background: "var(--color-surface)" }}
       >
         Ir a Planilla →
@@ -422,7 +427,7 @@ function AttentionStrip({ items }: { items: AttentionItem[] }) {
     >
       <div className="flex items-center gap-2 mb-2">
         <AlertTriangle className="h-3.5 w-3.5 text-[var(--color-warning-600)]" />
-        <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--color-text-secondary)]">
+        <span className="text-[10px] font-bold tracking-[0.01em] text-[var(--color-text-secondary)]">
           Requiere tu atención
         </span>
       </div>
@@ -437,7 +442,7 @@ function AttentionStrip({ items }: { items: AttentionItem[] }) {
               style={{ background: tone.bg, borderColor: tone.border, color: tone.text }}
             >
               <span className="font-mono font-bold">{item.count}</span>
-              <span>{item.label}</span>
+              <span>{item.count === 1 ? item.label[0] : item.label[1]}</span>
             </Link>
           );
         })}
@@ -553,7 +558,7 @@ function ClosuresTable({
               <div className="flex items-center gap-1.5">
                 {statusBadge(r.status)}
                 {r.autoClosedBySystem && (
-                  <span className="text-[0.625rem] text-[var(--color-text-soft)] uppercase tracking-wide">auto</span>
+                  <span className="text-[0.625rem] text-[var(--color-text-soft)] tracking-[0.01em]">auto</span>
                 )}
               </div>
             </TD>
@@ -612,7 +617,7 @@ function BranchCard({ branch: b, pct }: { branch: BranchBlock; pct: number }) {
         <span
           className="text-[10px] font-bold tracking-[0.12em] px-1.5 py-0.5 border"
           style={{
-            fontFamily: "'DM Mono', monospace",
+            fontFamily: "var(--font-mono), ui-monospace, monospace",
             borderRadius: 3,
             color: "var(--color-text)",
             background: "var(--color-surface)",
@@ -655,9 +660,9 @@ function BranchCard({ branch: b, pct }: { branch: BranchBlock; pct: number }) {
         <p className="text-[10px] font-semibold text-[var(--color-text-muted)]">Cobrado hoy</p>
         <p
           className="text-[22px] font-bold leading-tight text-[var(--color-text)]"
-          style={{ fontFamily: "'DM Mono', monospace", letterSpacing: "-0.01em" }}
+          style={{ fontFamily: "var(--font-mono), ui-monospace, monospace", letterSpacing: "-0.01em" }}
         >
-          {money(b.salesToday)}
+          {formatMoneyByCurrency(b.salesTodayByCurrency)}
         </p>
       </div>
 
@@ -684,7 +689,7 @@ function BranchCard({ branch: b, pct }: { branch: BranchBlock; pct: number }) {
             <span className="text-[11px] text-[var(--color-text-soft)]">{label}</span>
             <span
               className="text-[11.5px] font-semibold text-[var(--color-text-secondary)]"
-              style={{ fontFamily: "'DM Mono', monospace" }}
+              style={{ fontFamily: "var(--font-mono), ui-monospace, monospace" }}
             >
               {value}
             </span>
@@ -696,7 +701,7 @@ function BranchCard({ branch: b, pct }: { branch: BranchBlock; pct: number }) {
             <span
               className="text-[12px] font-semibold"
               style={{
-                fontFamily: "'DM Mono', monospace",
+                fontFamily: "var(--font-mono), ui-monospace, monospace",
                 color: Math.abs(b.operationalDay!.cashDifferenceTotal!) < 0.01 ? "var(--color-success-700)" : "var(--color-danger-600)",
               }}
             >
@@ -828,14 +833,14 @@ export default function MasterCommandCenterPage() {
   // los días ACTIVE realmente atascados de fecha pasada (staleActiveDays,
   // transitorio — el barrido los saca en minutos) son un genuino bloqueante.
   const attentionItems: AttentionItem[] = [
-    { key: "stale", count: attention?.staleActiveDays ?? 0, label: "día(s) anterior(es) aún en curso (atascados)", href: "/app/master/operations", tone: "danger" },
-    { key: "security", count: attention?.openSecurityAlerts ?? 0, label: "alerta(s) de seguridad abiertas", href: "/app/master/security", tone: "danger" },
-    { key: "brain", count: attention?.criticalBrainDecisions ?? 0, label: "decisión(es) críticas en Brain", href: "/app/master/brain", tone: "danger" },
-    { key: "days", count: attention?.pendingReviewDays ?? 0, label: "día(s) esperando tu confirmación", href: "/app/master/operations", tone: "warning" },
-    { key: "approvals", count: attention?.pendingApprovals ?? 0, label: "aprobación(es) pendientes", href: "/app/master/approvals", tone: "warning" },
-    { key: "pendingPay", count: totals.pendingPaymentCount, label: `cobro(s) pendientes · ${money(totals.pendingPaymentTotal)}`, href: "/app/master/sales/orders", tone: "warning" },
-    { key: "noPrice", count: attention?.productsMissingPrice ?? 0, label: "producto(s) sin precio de venta", href: "/app/master/catalog-inventory?tab=pricing", tone: "warning" },
-    { key: "dispatch", count: attention?.pendingDispatchTotal ?? 0, label: "despacho(s) pendientes", href: "/app/master/sales/orders", tone: "info" },
+    { key: "stale", count: attention?.staleActiveDays ?? 0, label: ["día anterior sigue abierto", "días anteriores siguen abiertos"], href: "/app/master/operations", tone: "danger" },
+    { key: "security", count: attention?.openSecurityAlerts ?? 0, label: ["alerta de seguridad abierta", "alertas de seguridad abiertas"], href: "/app/master/security", tone: "danger" },
+    { key: "brain", count: attention?.criticalBrainDecisions ?? 0, label: ["decisión crítica en Brain", "decisiones críticas en Brain"], href: "/app/master/brain", tone: "danger" },
+    { key: "days", count: attention?.pendingReviewDays ?? 0, label: ["día espera tu confirmación", "días esperan tu confirmación"], href: "/app/master/operations", tone: "warning" },
+    { key: "approvals", count: attention?.pendingApprovals ?? 0, label: ["aprobación pendiente", "aprobaciones pendientes"], href: "/app/master/approvals", tone: "warning" },
+    { key: "pendingPay", count: totals.pendingPaymentCount, label: [`cobro pendiente · ${money(totals.pendingPaymentTotal)}`, `cobros pendientes · ${money(totals.pendingPaymentTotal)}`], href: "/app/master/sales/orders", tone: "warning" },
+    { key: "noPrice", count: attention?.productsMissingPrice ?? 0, label: ["producto sin precio de venta", "productos sin precio de venta"], href: "/app/master/catalog-inventory?tab=pricing", tone: "warning" },
+    { key: "dispatch", count: attention?.pendingDispatchTotal ?? 0, label: ["despacho pendiente", "despachos pendientes"], href: "/app/master/sales/orders", tone: "info" },
   ];
   const closureRows =
     tab === "pending" ? cashClosures.pending :
@@ -856,7 +861,7 @@ export default function MasterCommandCenterPage() {
       <LogisticsOverviewMaster />
 
       {/* ── Indicador en vivo — compacto, no título (el título vive en el chrome "Centro Master") ── */}
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <span className="relative flex h-[7px] w-[7px] flex-shrink-0">
           <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style={{ background: "var(--color-success-600)" }} />
           <span className="relative inline-flex rounded-full h-[7px] w-[7px]" style={{ background: "var(--color-success-600)" }} />
@@ -870,8 +875,7 @@ export default function MasterCommandCenterPage() {
         <div className="flex-1" />
         <button
           onClick={() => load(true)}
-          className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] hover:bg-[var(--color-surface-alt)] transition-colors"
-          style={{ borderRadius: 6 }}
+          className="flex flex-shrink-0 items-center gap-1.5 rounded-full border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-3.5 py-1.5 text-xs font-semibold text-[var(--color-text)] shadow-[var(--shadow-xs)] transition-colors hover:bg-[var(--color-surface-muted)]"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
           Actualizar
@@ -888,8 +892,8 @@ export default function MasterCommandCenterPage() {
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         <KpiV7
           label="Cobrado hoy"
-          value={money(totals.salesToday)}
-          helper={`${totals.paidSalesCount} cobro(s) de flete`}
+          value={formatMoneyByCurrency(totals.salesTodayByCurrency)}
+          helper={totals.paidSalesCount === 1 ? "1 cobro" : `${totals.paidSalesCount} cobros`}
           tone="ok"
           icon={ShoppingCart}
         />
@@ -1006,7 +1010,8 @@ export default function MasterCommandCenterPage() {
                         <span className="font-medium text-[var(--color-text)]">{u.username}</span>
                       </div>
                     </TD>
-                    <TD className="text-xs text-[var(--color-text-secondary)]">{u.globalRole}</TD>
+                    {/* Quien solo tiene rol de sucursal no trae rol global: celda en blanco. */}
+                    <TD className="text-xs text-[var(--color-text-secondary)]">{u.globalRole || "—"}</TD>
                     <TD className="text-xs font-mono text-[var(--color-text-muted)]">{u.branch ? u.branch.code : "—"}</TD>
                     <TD className="text-xs text-[var(--color-text-muted)]">{u.currentModule ?? "—"}</TD>
                     <TD className="text-center">

@@ -36,8 +36,8 @@ type ActivitySnapshot = {
 
 const statusStyle: Record<ActivityUser["status"], string> = {
   ONLINE: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  IDLE: "bg-amber-50 text-amber-700 border-amber-200",
-  OFFLINE: "bg-slate-100 text-slate-600 border-slate-200",
+  IDLE: "bg-[var(--color-warning-50)] text-[var(--color-warning-700)] border-[var(--color-warning-200)]",
+  OFFLINE: "bg-[var(--color-surface-alt)] text-[var(--color-text-secondary)] border-[var(--color-border)]",
 };
 
 function formatDate(value: string | null) {
@@ -114,7 +114,7 @@ export default function UserActivityPage() {
       )}
 
       {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="rounded-lg border border-[var(--color-danger-200)] bg-[var(--color-danger-50)] px-4 py-3 text-sm text-[var(--color-danger-700)]">
           {error}
         </div>
       )}
@@ -126,7 +126,7 @@ export default function UserActivityPage() {
               <tr>
                 <th className="px-4 py-3">Usuario</th>
                 <th className="px-4 py-3">Estado</th>
-                <th className="px-4 py-3">Ubicacion</th>
+                <th className="px-4 py-3">Ubicación</th>
                 <th className="px-4 py-3">Caja</th>
                 <th className="px-4 py-3">Ultima actividad</th>
               </tr>
@@ -159,7 +159,7 @@ export default function UserActivityPage() {
                           </div>
                         ))}
                         {user.cashAccessWarning && (
-                          <div className="flex items-center gap-1 text-xs text-amber-700">
+                          <div className="flex items-center gap-1 text-xs text-[var(--color-warning-700)]">
                             <AlertTriangle className="h-3.5 w-3.5" /> Rol de caja no activo
                           </div>
                         )}

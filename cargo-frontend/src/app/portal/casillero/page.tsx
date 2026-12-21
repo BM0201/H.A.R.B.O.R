@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronRight, LogOut } from "lucide-react";
+import { Check, ChevronRight, Copy, LogOut, MapPin } from "lucide-react";
 import { portalFetch } from "@/lib/portal/client";
 import { EstadoPaquete } from "@/components/portal/estado-paquete";
 
@@ -64,12 +64,14 @@ export default function CasilleroPage() {
 
   return (
     <div style={{ marginTop: "0.5rem" }}>
-      <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: "1.25rem" }}>
-        <div>
-          <p style={{ fontSize: "0.78rem", color: "var(--color-text-soft, #78716C)", margin: 0 }}>Casillero</p>
-          <h1 style={{ fontSize: "1.2rem", fontWeight: 700, margin: "2px 0 0", fontFamily: "var(--font-mono, monospace)" }}>
-            {view.casillero}
+      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginBottom: "0.35rem" }}>
+        <div style={{ minWidth: 0 }}>
+          <h1 style={{ fontSize: "1.45rem", fontWeight: 600, margin: 0, fontFamily: "var(--font-display), Georgia, serif", letterSpacing: "-0.01em" }}>
+            Hola, {view.name.split(" ")[0]}
           </h1>
+          <p style={{ margin: "4px 0 0", fontSize: "0.9rem", color: "var(--color-text-muted)", lineHeight: 1.45 }}>
+            {resumen(view)}
+          </p>
         </div>
         <button
           onClick={logout}
@@ -77,6 +79,14 @@ export default function CasilleroPage() {
         >
           <LogOut size={14} /> Salir
         </button>
+      </div>
+
+      <div style={{ display: "flex", alignItems: "center", gap: 8, margin: "0.9rem 0 1.5rem" }}>
+        <span style={{ fontSize: "0.78rem", color: "var(--color-text-soft)" }}>Tu casillero</span>
+        <span style={{ fontFamily: "var(--font-mono, monospace)", fontWeight: 600, fontSize: "0.95rem", letterSpacing: "0.03em" }}>
+          {view.casillero}
+        </span>
+        <CopyButton value={view.casillero} label="el número de tu casillero" />
       </div>
 
       {view.shippingAddress && <AddressCard a={view.shippingAddress} />}
@@ -142,9 +152,13 @@ function Group({
           color: "var(--color-text, #1C1917)",
         }}
       >
-        <span style={{ width: 8, height: 8, borderRadius: 2, background: accent }} />
-        <span style={{ fontSize: "0.92rem", fontWeight: 700 }}>{title}</span>
-        <span style={{ fontSize: "0.82rem", color: "var(--color-text-soft, #78716C)" }}>{count}</span>
+        <span style={{ width: 9, height: 9, borderRadius: 999, background: accent, flexShrink: 0 }} />
+        <span style={{ fontSize: "1rem", fontWeight: 600, fontFamily: "var(--font-display), Georgia, serif" }}>{title}</span>
+        <span style={{
+          fontSize: "0.75rem", fontWeight: 600, color: "var(--color-text-muted)",
+          background: "var(--color-surface-alt)", borderRadius: 999, padding: "1px 8px",
+          fontVariantNumeric: "tabular-nums",
+        }}>{count}</span>
         {collapsible && (
           <ChevronRight
             size={16}
@@ -165,11 +179,14 @@ function PkgRow({ p, showAmount }: { p: Card; showAmount?: boolean }) {
         display: "block",
         textDecoration: "none",
         color: "inherit",
-        background: "var(--color-surface, #fff)",
-        border: "1px solid var(--color-border, #E7E5E4)",
-        borderRadius: 12,
-        padding: "0.85rem 0.9rem",
+        background: "var(--color-surface)",
+        border: "1px solid var(--color-border)",
+        borderRadius: 18,
+        padding: "0.95rem 1rem",
+        boxShadow: "var(--shadow-card)",
+        transition: "box-shadow 200ms var(--ease-smooth), transform 140ms var(--ease-smooth)",
       }}
+      className="hm-card-interactive"
     >
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
         <span style={{ fontFamily: "var(--font-mono, monospace)", fontWeight: 700, fontSize: "0.98rem", letterSpacing: "0.03em" }}>
@@ -192,7 +209,12 @@ function PkgRow({ p, showAmount }: { p: Card; showAmount?: boolean }) {
 
 function Empty({ text }: { text: string }) {
   return (
-    <p style={{ fontSize: "0.85rem", color: "var(--color-text-soft, #78716C)", padding: "0.25rem 0.15rem" }}>{text}</p>
+    <p style={{
+      fontSize: "0.85rem", color: "var(--color-text-muted)", margin: 0,
+      padding: "0.9rem 1rem", borderRadius: 16,
+      border: "1px dashed var(--color-border-strong)",
+      background: "color-mix(in srgb, var(--color-surface) 55%, transparent)",
+    }}>{text}</p>
   );
 }
 
@@ -206,17 +228,154 @@ function AddressCard({ a }: { a: NonNullable<CasilleroView["shippingAddress"]> }
     ["País", "Estados Unidos"],
     ...(a.phone ? ([["Teléfono", a.phone]] as [string, string][]) : []),
   ];
+  const [open, setOpen] = useState(false);
   return (
-    <details style={{ marginBottom: "1.25rem", border: "1px solid var(--color-border-strong)", borderRadius: 10, padding: "0.65rem 0.85rem" }}>
-      <summary style={{ cursor: "pointer", fontSize: "0.9rem", fontWeight: 600 }}>Tu dirección para comprar en EE.UU.</summary>
-      <dl style={{ margin: "0.6rem 0 0" }}>
-        {rows.map(([label, value]) => (
-          <div key={label} style={{ padding: "0.4rem 0", borderTop: "1px solid var(--color-border)" }}>
-            <dt style={{ fontSize: "0.72rem", color: "var(--color-text-soft)" }}>{label}</dt>
-            <dd style={{ margin: 0, fontFamily: "var(--font-mono, monospace)", fontSize: "0.88rem", userSelect: "all" }}>{value}</dd>
+    <section
+      style={{
+        marginBottom: "1.5rem", border: "1px solid var(--color-border)", borderRadius: 18,
+        background: "var(--color-surface)", boxShadow: "var(--shadow-card)", overflow: "hidden",
+      }}
+    >
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        style={{
+          display: "flex", alignItems: "center", gap: 10, width: "100%", textAlign: "left",
+          background: "none", border: "none", cursor: "pointer", padding: "0.95rem 1rem",
+          color: "var(--color-text)",
+        }}
+      >
+        <MapPin size={18} style={{ flexShrink: 0, color: "var(--color-brand-600)" }} />
+        <span style={{ minWidth: 0, flex: 1 }}>
+          <span style={{ display: "block", fontSize: "0.95rem", fontWeight: 600, fontFamily: "var(--font-display), Georgia, serif" }}>
+            Tu dirección en Estados Unidos
+          </span>
+          <span style={{ display: "block", fontSize: "0.78rem", color: "var(--color-text-muted)", marginTop: 2 }}>
+            {open ? "Copiá cada línea tal cual en la tienda" : "Tocá para verla y copiarla"}
+          </span>
+        </span>
+        <ChevronRight size={18} style={{ flexShrink: 0, transform: open ? "rotate(90deg)" : "none", transition: "transform .15s", color: "var(--color-text-soft)" }} />
+      </button>
+      {open && (
+        <dl style={{ margin: 0, padding: "0 1rem 0.85rem" }}>
+          <p style={{ margin: "0 0 0.4rem", fontSize: "0.8rem", color: "var(--color-text-muted)", lineHeight: 1.5 }}>
+            El nombre dice si el paquete viene por avión o por barco: usá el que corresponda.
+          </p>
+          {rows.map(([label, value]) => (
+            <CopyRow key={label} label={label} value={value} />
+          ))}
+          <p style={{ margin: "0.9rem 0 0.45rem", fontSize: "0.78rem", color: "var(--color-text-soft)" }}>
+            Copiar la dirección completa:
+          </p>
+          <div style={{ display: "flex", gap: 8 }}>
+            <CopyAll label="Por avión" value={bloque(a, a.recipientAir)} />
+            <CopyAll label="Por barco" value={bloque(a, a.recipientSea)} />
           </div>
-        ))}
-      </dl>
-    </details>
+        </dl>
+      )}
+    </section>
+  );
+}
+
+/** La dirección entera, como se pega en el formulario de la tienda. */
+function bloque(a: NonNullable<CasilleroView["shippingAddress"]>, nombre: string): string {
+  return [nombre, a.line1, `${a.city}, ${a.state} ${a.zip}`, "Estados Unidos", a.phone]
+    .filter(Boolean)
+    .join("\n");
+}
+
+/** Copiar la dirección completa: el botón ancho que la gente busca primero. */
+function CopyAll({ label, value }: { label: string; value: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(value);
+          setCopied(true);
+          setTimeout(() => setCopied(false), 1800);
+        } catch {
+          /* sin permiso de portapapeles: cada línea se puede copiar aparte */
+        }
+      }}
+      style={{
+        flex: 1, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6,
+        border: "1px solid " + (copied ? "var(--color-success-200)" : "var(--color-brand-600)"),
+        borderRadius: 999, padding: "9px 12px", cursor: "pointer",
+        background: copied ? "var(--color-success-50)" : "var(--color-brand-600)",
+        color: copied ? "var(--color-success-700)" : "#FFFDF9",
+        fontSize: "0.8rem", fontWeight: 600,
+        transition: "background 150ms ease, color 150ms ease, border-color 150ms ease",
+      }}
+    >
+      {copied ? <Check size={14} /> : <Copy size={14} />}
+      {copied ? "Copiada" : label}
+    </button>
+  );
+}
+
+/** Lo que el cliente necesita saber de un vistazo, en una frase. */
+function resumen(v: CasilleroView): string {
+  const partes: string[] = [];
+  if (v.ready.length) {
+    partes.push(v.ready.length === 1 ? "1 paquete listo para retirar" : `${v.ready.length} paquetes listos para retirar`);
+  }
+  if (v.inTransit.length) {
+    partes.push(v.inTransit.length === 1 ? "1 en camino" : `${v.inTransit.length} en camino`);
+  }
+  if (!partes.length) return "No tenés paquetes en curso. Cuando llegue uno a Doral, aparece acá.";
+  const frase = partes.join(" y ") + ".";
+  return v.ready.length && v.readyTotal ? `${frase} Total a pagar: ${v.readyTotal}.` : frase;
+}
+
+/** Botón de copiar con acuse visible; sin acuse, el cliente no sabe si copió. */
+function CopyButton({ value, label, compact }: { value: string; label: string; compact?: boolean }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(value);
+          setCopied(true);
+          setTimeout(() => setCopied(false), 1600);
+        } catch {
+          /* sin permiso de portapapeles: el texto se puede seleccionar igual */
+        }
+      }}
+      aria-label={`Copiar ${label}`}
+      title={`Copiar ${label}`}
+      style={{
+        display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 5,
+        border: "1px solid var(--color-border-strong)", borderRadius: 999,
+        background: copied ? "var(--color-success-50)" : "var(--color-surface)",
+        color: copied ? "var(--color-success-700)" : "var(--color-text-muted)",
+        fontSize: "0.72rem", fontWeight: 600, cursor: "pointer",
+        padding: compact ? "8px" : "4px 10px",
+        transition: "background 150ms ease, color 150ms ease",
+      }}
+    >
+      {copied ? <Check size={14} /> : <Copy size={14} />}
+      {compact ? null : copied ? "Copiado" : "Copiar"}
+    </button>
+  );
+}
+
+/** Una línea de la dirección con su botón de copiar y acuse visible. */
+function CopyRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "0.5rem 0", borderTop: "1px solid var(--color-border)" }}>
+      <div style={{ minWidth: 0, flex: 1 }}>
+        <dt style={{ fontSize: "0.72rem", color: "var(--color-text-soft)" }}>{label}</dt>
+        <dd style={{ margin: 0, fontFamily: "var(--font-mono, monospace)", fontSize: "0.88rem", userSelect: "all", overflowWrap: "anywhere" }}>
+          {value}
+        </dd>
+      </div>
+      <span style={{ flexShrink: 0 }}>
+        <CopyButton value={value} label={label} compact />
+      </span>
+    </div>
   );
 }

@@ -67,10 +67,10 @@ type RetentionStatus = {
 };
 
 const SEVERITY_STYLES: Record<AlertSeverity, { badge: string; icon: React.ReactNode }> = {
-  CRITICAL: { badge: "bg-red-100 text-red-700 border border-red-300", icon: <ShieldAlert className="h-3.5 w-3.5" /> },
-  HIGH: { badge: "bg-orange-100 text-orange-700 border border-orange-300", icon: <AlertTriangle className="h-3.5 w-3.5" /> },
-  MEDIUM: { badge: "bg-yellow-100 text-yellow-700 border border-yellow-300", icon: <AlertTriangle className="h-3.5 w-3.5" /> },
-  LOW: { badge: "bg-blue-100 text-blue-700 border border-blue-300", icon: <Eye className="h-3.5 w-3.5" /> },
+  CRITICAL: { badge: "bg-[var(--color-danger-100)] text-[var(--color-danger-700)] border border-[var(--color-danger-300)]", icon: <ShieldAlert className="h-3.5 w-3.5" /> },
+  HIGH: { badge: "bg-[var(--color-warning-100)] text-[var(--color-warning-700)] border border-[var(--color-warning-300)]", icon: <AlertTriangle className="h-3.5 w-3.5" /> },
+  MEDIUM: { badge: "bg-[var(--color-warning-100)] text-[var(--color-warning-700)] border border-[var(--color-warning-300)]", icon: <AlertTriangle className="h-3.5 w-3.5" /> },
+  LOW: { badge: "bg-[var(--color-info-100)] text-[var(--color-info-700)] border border-[var(--color-info-300)]", icon: <Eye className="h-3.5 w-3.5" /> },
 };
 
 function fmt(d: string) {
@@ -170,7 +170,7 @@ export default function SecurityCenterPage() {
     return (
       <div className="flex items-center justify-center h-48 text-[var(--color-text-muted)] text-sm">
         <RefreshCw className="h-4 w-4 animate-spin mr-2" />
-        Cargando Security Center…
+        Cargando Centro de seguridad…
       </div>
     );
   }
@@ -186,7 +186,7 @@ export default function SecurityCenterPage() {
           style={{ background: "linear-gradient(to bottom, #dc2626, #7c3aed)" }}
         />
         <div className="flex-1">
-          <h1 className="text-xl font-bold tracking-tight text-[var(--color-text)]">Security Center</h1>
+          <h1 className="text-xl font-bold tracking-tight text-[var(--color-text)]">Centro de seguridad</h1>
           <p className="text-sm text-[var(--color-text-muted)]">
             Monitoreo de alertas de seguridad, MFA y auditoría
           </p>
@@ -204,8 +204,8 @@ export default function SecurityCenterPage() {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {(["CRITICAL", "HIGH", "MEDIUM", "LOW"] as AlertSeverity[]).map((sev) => (
           <div key={sev} className="erp-card p-4 space-y-1">
-            <p className="text-xs font-medium text-[var(--color-text-muted)] uppercase tracking-wide">{sev}</p>
-            <p className={`text-2xl font-bold ${counts[sev] > 0 ? "text-red-600" : "text-[var(--color-text-soft)]"}`}>
+            <p className="text-xs font-medium text-[var(--color-text-muted)] tracking-[0.01em]">{sev}</p>
+            <p className={`text-2xl font-bold ${counts[sev] > 0 ? "text-[var(--color-danger-600)]" : "text-[var(--color-text-soft)]"}`}>
               {counts[sev]}
             </p>
             <p className="text-xs text-[var(--color-text-muted)]">alerta{counts[sev] !== 1 ? "s" : ""} abiertas</p>
@@ -216,7 +216,7 @@ export default function SecurityCenterPage() {
       {/* Summary strip */}
       <div className="grid grid-cols-2 gap-3">
         <div className="erp-card p-4 flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-red-50 text-red-600">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--color-danger-50)] text-[var(--color-danger-600)]">
             <Lock className="h-5 w-5" />
           </span>
           <div>
@@ -225,7 +225,7 @@ export default function SecurityCenterPage() {
           </div>
         </div>
         <div className="erp-card p-4 flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-orange-50 text-orange-600">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--color-warning-50)] text-[var(--color-warning-600)]">
             <UserX className="h-5 w-5" />
           </span>
           <div>
@@ -238,9 +238,9 @@ export default function SecurityCenterPage() {
       {/* Users missing MFA */}
       {(overview?.usersMissingMfa?.length ?? 0) > 0 && (
         <div className="erp-card overflow-hidden">
-          <div className="flex items-center gap-2 px-4 py-3 border-b border-[var(--color-border)] bg-orange-50">
-            <UserX className="h-4 w-4 text-orange-600" />
-            <h2 className="text-sm font-semibold text-orange-800">Usuarios con rol crítico sin MFA activo</h2>
+          <div className="flex items-center gap-2 px-4 py-3 border-b border-[var(--color-border)] bg-[var(--color-warning-50)]">
+            <UserX className="h-4 w-4 text-[var(--color-warning-600)]" />
+            <h2 className="text-sm font-semibold text-[var(--color-warning-800)]">Usuarios con rol crítico sin MFA activo</h2>
           </div>
           <div className="divide-y divide-[var(--color-border)]">
             {overview!.usersMissingMfa.map((u) => (
@@ -249,7 +249,7 @@ export default function SecurityCenterPage() {
                   <p className="text-sm font-medium text-[var(--color-text)]">{u.fullName}</p>
                   <p className="text-xs text-[var(--color-text-muted)]">@{u.username} · {u.globalRole}</p>
                 </div>
-                <span className="text-xs text-orange-600 font-semibold bg-orange-50 border border-orange-200 rounded px-2 py-0.5">
+                <span className="text-xs text-[var(--color-warning-600)] font-semibold bg-[var(--color-warning-50)] border border-[var(--color-warning-200)] rounded px-2 py-0.5">
                   Sin MFA
                 </span>
               </div>
@@ -266,7 +266,7 @@ export default function SecurityCenterPage() {
         </div>
         {(overview?.recentAlerts?.length ?? 0) === 0 ? (
           <div className="flex flex-col items-center gap-2 py-10 text-[var(--color-text-muted)]">
-            <CheckCircle2 className="h-8 w-8 text-green-400" />
+            <CheckCircle2 className="h-8 w-8 text-[var(--color-success-400)]" />
             <p className="text-sm">Sin alertas abiertas</p>
           </div>
         ) : (
@@ -285,21 +285,21 @@ export default function SecurityCenterPage() {
                   <button
                     disabled={!!updatingId}
                     onClick={() => updateAlert(a.id, "ACKNOWLEDGE")}
-                    className="text-xs px-2 py-1 rounded border border-yellow-300 text-yellow-700 bg-yellow-50 hover:bg-yellow-100 transition-colors disabled:opacity-50"
+                    className="text-xs px-2 py-1 rounded border border-[var(--color-warning-300)] text-[var(--color-warning-700)] bg-[var(--color-warning-50)] hover:bg-[var(--color-warning-100)] transition-colors disabled:opacity-50"
                   >
                     Reconocer
                   </button>
                   <button
                     disabled={!!updatingId}
                     onClick={() => updateAlert(a.id, "RESOLVE")}
-                    className="text-xs px-2 py-1 rounded border border-green-300 text-green-700 bg-green-50 hover:bg-green-100 transition-colors disabled:opacity-50"
+                    className="text-xs px-2 py-1 rounded border border-[var(--color-success-300)] text-[var(--color-success-700)] bg-[var(--color-success-50)] hover:bg-[var(--color-success-100)] transition-colors disabled:opacity-50"
                   >
                     Resolver
                   </button>
                   <button
                     disabled={!!updatingId}
                     onClick={() => updateAlert(a.id, "DISMISS")}
-                    className="text-xs px-2 py-1 rounded border border-gray-300 text-gray-500 bg-gray-50 hover:bg-gray-100 transition-colors disabled:opacity-50"
+                    className="text-xs px-2 py-1 rounded border border-[var(--color-border-strong)] text-[var(--color-text-muted)] bg-[var(--color-surface-muted)] hover:bg-[var(--color-surface-alt)] transition-colors disabled:opacity-50"
                   >
                     Descartar
                   </button>
@@ -355,7 +355,7 @@ export default function SecurityCenterPage() {
               <button
                 onClick={runRetentionNow}
                 disabled={retentionRunning || retention.preview.rules.every((r) => r.matched === 0)}
-                className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700 transition-colors disabled:opacity-50"
+                className="rounded-lg bg-[var(--color-danger-600)] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[var(--color-danger-700)] transition-colors disabled:opacity-50"
               >
                 {retentionRunning ? "Purgando…" : "Ejecutar purga ahora"}
               </button>
@@ -376,7 +376,7 @@ export default function SecurityCenterPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="text-[var(--color-text-muted)] uppercase tracking-wide">
+                  <tr className="text-[var(--color-text-muted)] tracking-[0.01em]">
                     <th className="py-1.5 pr-3">Tabla</th>
                     <th className="py-1.5 pr-3">Qué guarda</th>
                     <th className="py-1.5 text-right">Vencidos (purgables)</th>
@@ -387,7 +387,7 @@ export default function SecurityCenterPage() {
                     <tr key={r.table}>
                       <td className="py-1.5 pr-3 font-mono text-[11px] text-[var(--color-text)]">{r.table}</td>
                       <td className="py-1.5 pr-3 text-[var(--color-text-muted)]">{r.description}</td>
-                      <td className={`py-1.5 text-right font-semibold ${r.matched > 0 ? "text-orange-600" : "text-[var(--color-text-soft)]"}`}>
+                      <td className={`py-1.5 text-right font-semibold ${r.matched > 0 ? "text-[var(--color-warning-600)]" : "text-[var(--color-text-soft)]"}`}>
                         {r.matched}
                       </td>
                     </tr>

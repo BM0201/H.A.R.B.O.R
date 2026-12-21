@@ -69,8 +69,8 @@ const STATUS_HELP: Record<string, string> = {
 };
 
 const URGENCY_BORDER: Record<"hard" | "soft" | "ok", string> = {
-  hard:  "border-[var(--color-danger-300)] bg-[color-mix(in_srgb,var(--color-danger-50)_20%,white)]",
-  soft:  "border-[var(--color-warning-300)] bg-[color-mix(in_srgb,var(--color-warning-50)_20%,white)]",
+  hard:  "border-[var(--color-danger-300)] bg-[color-mix(in_srgb,var(--color-danger-50)_20%,var(--color-surface))]",
+  soft:  "border-[var(--color-warning-300)] bg-[color-mix(in_srgb,var(--color-warning-50)_20%,var(--color-surface))]",
   ok:    "border-[var(--color-border)] bg-[var(--color-surface-muted)]",
 };
 
@@ -160,12 +160,12 @@ export function CashSessionStatusList({ sessions, branchId, dayLifecycle }: Prop
                       { label: "Contado",   value: session.countedCashAmount === null ? "—" : money(session.countedCashAmount) },
                     ].map(({ label, value }) => (
                       <div key={label} className="flex flex-col gap-0.5 px-3 py-2">
-                        <span className="text-[0.625rem] font-bold uppercase tracking-[0.1em] text-[var(--color-text-muted)]">{label}</span>
+                        <span className="text-[0.625rem] font-bold tracking-[0.01em] text-[var(--color-text-muted)]">{label}</span>
                         <span className="text-xs font-semibold text-[var(--color-text-secondary)]">{value}</span>
                       </div>
                     ))}
                     <div className="flex flex-col gap-0.5 px-3 py-2">
-                      <span className="text-[0.625rem] font-bold uppercase tracking-[0.1em] text-[var(--color-text-muted)]">Diferencia</span>
+                      <span className="text-[0.625rem] font-bold tracking-[0.01em] text-[var(--color-text-muted)]">Diferencia</span>
                       <span className={`text-xs ${session.differenceAmount === null ? "text-[var(--color-text-muted)]" : diffColor(diff)}`}>
                         {session.differenceAmount === null ? "—" : money(diff)}
                       </span>
@@ -198,7 +198,7 @@ export function CashSessionStatusList({ sessions, branchId, dayLifecycle }: Prop
 
                   {/* CTA for sessions requiring action */}
                   {session.status === "AUTO_CLOSED_PENDING_REVIEW" && (
-                    <div className="flex flex-col gap-2 border-t border-[var(--color-warning-200)] bg-[color-mix(in_srgb,var(--color-warning-50)_40%,white)] px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex flex-col gap-2 border-t border-[var(--color-warning-200)] bg-[color-mix(in_srgb,var(--color-warning-50)_40%,var(--color-surface))] px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between">
                       <span className="text-xs text-[var(--color-warning-800)] font-medium">Esta caja fue auto-cerrada y requiere revisión manual.</span>
                       {branchId && (
                         <Link
@@ -211,7 +211,7 @@ export function CashSessionStatusList({ sessions, branchId, dayLifecycle }: Prop
                     </div>
                   )}
                   {session.status === "RECONCILING" && (
-                    <div className="flex flex-col gap-2 border-t border-[var(--color-warning-200)] bg-[color-mix(in_srgb,var(--color-warning-50)_40%,white)] px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex flex-col gap-2 border-t border-[var(--color-warning-200)] bg-[color-mix(in_srgb,var(--color-warning-50)_40%,var(--color-surface))] px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between">
                       <span className="text-xs text-[var(--color-warning-800)] font-medium">
                         Cierre a medias: el cajero pidió cerrar y está contando el efectivo, pero falta confirmar el monto final.
                         El cajero debe terminar el conteo; si no, Master puede forzar el cierre desde Operación Global.
@@ -227,7 +227,7 @@ export function CashSessionStatusList({ sessions, branchId, dayLifecycle }: Prop
                     </div>
                   )}
                   {session.status === "OPEN" && notActive && (
-                    <div className="flex flex-col gap-2 border-t border-[var(--color-danger-200)] bg-[color-mix(in_srgb,var(--color-danger-50)_30%,white)] px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex flex-col gap-2 border-t border-[var(--color-danger-200)] bg-[color-mix(in_srgb,var(--color-danger-50)_30%,var(--color-surface))] px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between">
                       <span className="text-xs text-[var(--color-danger-800)] font-medium">Caja activa — el día ya no está en curso, revisar.</span>
                       {branchId && (
                         <Link

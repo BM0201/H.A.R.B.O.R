@@ -30,12 +30,19 @@ const money = (d: Prisma.Decimal | null, c: string | null) =>
   d == null ? null : `${c === "NIO" ? "C$" : "$"}${Number(d).toFixed(2)}`;
 
 const CASILLERO_RE = /^[A-Z]{2,4}-?\d{3,6}$/i;
+const PHONE_RE = /^\+?[\d\s-]+$/;
 
 /** Clasificación PURA de la consulta del mostrador — sin base de datos. */
-export function classifyCounterQuery(q: string): "casillero" | "tracking" | "name" | "too-short" {
+export function classifyCounterQuery(q: string): "casillero" | "tracking" | "phone" | "name" | "too-short" {
   const query = q.trim();
   if (query.length < 2) return "too-short";
   if (CASILLERO_RE.test(query)) return "casillero";
+  // Solo números (con +, espacios o guiones) y largo de teléfono: es un teléfono,
+  // no un tracking. El mostrador busca por el número que el cliente le dicta.
+  if (PHONE_RE.test(query)) {
+    const d = query.replace(/\D+/g, "");
+    if (d.length >= 7 && d.length <= 15) return "phone";
+  }
   if (/\d/.test(query) && query.replace(/\s/g, "").length >= 8) return "tracking";
   return "name";
 }
@@ -71,7 +78,25 @@ export async function counterSearch(q: string): Promise<CounterSearchResult> {
     }
   }
 
-  // 3. Nombre.
+  // 3. ¿Un teléfono? Se guarda con signo y espacios ("+505 8777 0001"), así que
+  //    comparar el texto crudo no encuentra nada: la comparación va sobre los
+  //    dígitos y por el final, que es lo que el cliente dicta.
+  if (classifyCounterQuery(query) === "phone") {
+    const digits = query.replace(/\D+/g, "");
+    const rows = await prisma.$queryRaw<{ id: string; code: string; displayName: string; phone: string | null }[]>`
+      SELECT id, code, "displayName", phone
+        FROM "Customer"
+       WHERE "isActive" = true
+         AND regexp_replace(COALESCE(phone, ''), '[^0-9]', '', 'g') LIKE ${`%${digits}`}
+       ORDER BY "displayName" ASC
+       LIMIT 15`;
+    if (rows.length === 1) return { kind: "casillero", customerId: rows[0].id };
+    if (rows.length > 1) {
+      return { kind: "customers", matches: rows.map((m) => ({ ...m, whatsappUrl: whatsappUrl(m.phone) })) };
+    }
+  }
+
+  // 4. Nombre.
   const tokens = query.toLowerCase().split(/\s+/).filter(Boolean);
   const matches = await prisma.customer.findMany({
     where: {

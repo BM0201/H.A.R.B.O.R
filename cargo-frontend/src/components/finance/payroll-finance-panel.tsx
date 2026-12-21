@@ -588,7 +588,7 @@ export function PayrollFinancePanel() {
           </button>
           <button
             onClick={() => setTab("payroll")}
-            className="flex items-center gap-2 rounded-lg bg-[var(--color-info-600)] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-info-700)]"
+            className="flex items-center gap-2 rounded-lg bg-[var(--color-brand-600)] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-brand-700)]"
           >
             <Calculator className="h-4 w-4" /> Calcular nómina
           </button>
@@ -597,17 +597,16 @@ export function PayrollFinancePanel() {
 
       {/* ── 2 · Banner informativo (descartable) ── */}
       {!bannerDismissed && (
-        <div className="hm-alert hm-alert-info flex items-start gap-2" role="note">
-          <Info className="h-4 w-4 mt-0.5 flex-shrink-0" />
-          <div>
-            El cálculo de planilla, costo patronal y neto a pagar vive aquí (Finanzas). Para editar la
-            ficha del empleado (datos, roles, sucursales) ve a{" "}
+        <p className="flex items-center gap-2 text-xs text-[var(--color-text-muted)]" role="note">
+          <Info className="h-3.5 w-3.5 flex-shrink-0" />
+          <span>
+            Acá se calcula y se paga. Los datos del empleado (puesto, roles, sucursales) se editan en{" "}
             <Link href={"/app/master/users" as Route} className="font-semibold underline">RRHH</Link>.
-          </div>
+          </span>
           <button onClick={dismissBanner} aria-label="Cerrar aviso" className="ml-auto rounded-md p-0.5 opacity-70 transition-opacity hover:opacity-100">
             <X className="h-3.5 w-3.5" />
           </button>
-        </div>
+        </p>
       )}
 
       {/* ── 3 · Hero de costo (reemplaza los KPI tiles) ── */}
@@ -635,7 +634,7 @@ export function PayrollFinancePanel() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-[0.8125rem] font-bold text-[var(--color-text)]">
               Facturas del patrón · {periodLabel}
-              <span className="ml-2 rounded-full border border-[var(--color-warning-100)] bg-[var(--color-warning-50)] px-2 py-0.5 text-[0.5938rem] font-bold uppercase tracking-wide text-[var(--color-warning-700)]">
+              <span className="ml-2 rounded-full border border-[var(--color-warning-100)] bg-[var(--color-warning-50)] px-2 py-0.5 text-[0.5938rem] font-bold tracking-[0.01em] text-[var(--color-warning-700)]">
                 Se pagan aparte · vencen ≈ {patronInvoice.dueLabel}
               </span>
             </h3>
@@ -670,7 +669,7 @@ export function PayrollFinancePanel() {
                   {/* Espejo de la factura del INSS: laboral + patronal = total */}
                   <div className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-alt)] px-3.5 py-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-1.5">
-                      <p className="text-[0.625rem] font-bold uppercase tracking-[0.06em] text-[var(--color-text-muted)]">Factura INSS (Régimen {rates.inssRegime === "IVM_RP" ? "IVM-RP" : "Integral"})</p>
+                      <p className="text-[0.625rem] font-bold tracking-[0.01em] text-[var(--color-text-muted)]">Factura INSS (Régimen {rates.inssRegime === "IVM_RP" ? "IVM-RP" : "Integral"})</p>
                       {paidChip("INSS", patronInvoice.inssTotal)}
                     </div>
                     <div className="mt-1.5 space-y-1 text-[0.8125rem]">
@@ -686,7 +685,7 @@ export function PayrollFinancePanel() {
                   {/* Espejo de la factura del INATEC (aporte 2%) */}
                   <div className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-alt)] px-3.5 py-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-1.5">
-                      <p className="text-[0.625rem] font-bold uppercase tracking-[0.06em] text-[var(--color-text-muted)]">Factura INATEC (aporte 2%)</p>
+                      <p className="text-[0.625rem] font-bold tracking-[0.01em] text-[var(--color-text-muted)]">Factura INATEC (aporte 2%)</p>
                       {paidChip("INATEC", patronInvoice.inatec)}
                     </div>
                     <div className="mt-1.5 space-y-1 text-[0.8125rem]">
@@ -846,36 +845,36 @@ export function PayrollFinancePanel() {
                   <button onClick={() => { setShowForm(false); setEditingId(null); }} className="hm-icon-btn"><X className="h-4 w-4" /></button>
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  <label className="grid gap-1 text-[0.6875rem] font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
+                  <label className="grid gap-1 text-[0.6875rem] font-semibold tracking-[0.01em] text-[var(--color-text-muted)]">
                     Nombre completo *
                     <input value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} className="hm-input rounded-lg text-sm font-normal normal-case" placeholder="Juan Perez" />
                   </label>
-                  <label className="grid gap-1 text-[0.6875rem] font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
+                  <label className="grid gap-1 text-[0.6875rem] font-semibold tracking-[0.01em] text-[var(--color-text-muted)]">
                     Puesto *
                     <select value={form.position} onChange={(e) => setForm({ ...form, position: e.target.value })} className="hm-input rounded-lg text-sm font-normal normal-case">
                       {POSITIONS.map((p) => <option key={p} value={p}>{p}</option>)}
                     </select>
                   </label>
-                  <label className="grid gap-1 text-[0.6875rem] font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
+                  <label className="grid gap-1 text-[0.6875rem] font-semibold tracking-[0.01em] text-[var(--color-text-muted)]">
                     Sucursal *
                     <select value={form.branchId} onChange={(e) => setForm({ ...form, branchId: e.target.value })} className="hm-input rounded-lg text-sm font-normal normal-case">
                       <option value="">Seleccionar...</option>
                       {branches.map((b) => <option key={b.id} value={b.id}>{b.code} — {b.name}</option>)}
                     </select>
                   </label>
-                  <label className="grid gap-1 text-[0.6875rem] font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
+                  <label className="grid gap-1 text-[0.6875rem] font-semibold tracking-[0.01em] text-[var(--color-text-muted)]">
                     Salario mensual (C$) *
                     <input type="number" step="0.01" min="0.01" value={form.monthlySalary} onChange={(e) => setForm({ ...form, monthlySalary: e.target.value })} className="hm-input rounded-lg text-sm font-normal normal-case" placeholder="10000" />
                   </label>
-                  <label className="grid gap-1 text-[0.6875rem] font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
+                  <label className="grid gap-1 text-[0.6875rem] font-semibold tracking-[0.01em] text-[var(--color-text-muted)]">
                     Fecha de inicio *
                     <input type="date" value={form.startDate} onChange={(e) => setForm({ ...form, startDate: e.target.value })} className="hm-input rounded-lg text-sm font-normal normal-case" />
                   </label>
-                  <label className="grid gap-1 text-[0.6875rem] font-semibold uppercase tracking-wide text-[var(--color-text-muted)]" title="El salario con el que está registrado en el INSS puede ser distinto al real. INSS e INATEC se calculan sobre esta base (así cuadran con la factura). Vacío = usar el salario real.">
+                  <label className="grid gap-1 text-[0.6875rem] font-semibold tracking-[0.01em] text-[var(--color-text-muted)]" title="El salario con el que está registrado en el INSS puede ser distinto al real. INSS e INATEC se calculan sobre esta base (así cuadran con la factura). Vacío = usar el salario real.">
                     Salario INSS (cotizable)
                     <input type="number" step="0.01" min="0.01" value={form.inssSalary} onChange={(e) => setForm({ ...form, inssSalary: e.target.value })} className="hm-input rounded-lg text-sm font-normal normal-case" placeholder="Ej: 6519.58 (vacío = salario real)" />
                   </label>
-                  <label className="grid gap-1 text-[0.6875rem] font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
+                  <label className="grid gap-1 text-[0.6875rem] font-semibold tracking-[0.01em] text-[var(--color-text-muted)]">
                     Número de cédula
                     <input value={form.nationalId} maxLength={20} onChange={(e) => setForm({ ...form, nationalId: e.target.value })} className="hm-input rounded-lg text-sm font-normal normal-case" placeholder="Ej: 401-123456-0001A" />
                   </label>
@@ -907,14 +906,21 @@ export function PayrollFinancePanel() {
                 <Loader2 className="mx-auto h-5 w-5 animate-spin text-[var(--color-info-500)]" />
               </div>
             ) : visibleEmployees.length === 0 ? (
+              /* Sin nadie registrado no hay filtro que culpar: "limpiar filtros" no hacía nada. */
               <div className="px-5 py-12 text-center text-sm text-[var(--color-text-soft)]">
-                <h3 className="mb-1 text-[0.9375rem] font-semibold text-[var(--color-text-secondary)]">Sin resultados</h3>
-                <p>Ningún empleado coincide con la búsqueda o el filtro de sucursal.</p>
+                <h3 className="mb-1 text-[0.9375rem] font-semibold text-[var(--color-text-secondary)]">
+                  {employees.length === 0 ? "Todavía no hay empleados" : "Sin resultados"}
+                </h3>
+                <p>
+                  {employees.length === 0
+                    ? "Agregá al primero y vas a verlo acá con su salario, su sucursal y su puesto."
+                    : "Ningún empleado coincide con la búsqueda o el filtro de sucursal."}
+                </p>
                 <button
-                  onClick={clearFilters}
+                  onClick={employees.length === 0 ? openCreateForm : clearFilters}
                   className="mt-4 rounded-lg border-[1.5px] border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 py-2 text-[0.8125rem] font-medium text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface-alt)]"
                 >
-                  Limpiar filtros
+                  {employees.length === 0 ? "Agregar empleado" : "Limpiar filtros"}
                 </button>
               </div>
             ) : (
@@ -961,7 +967,7 @@ export function PayrollFinancePanel() {
                         );
                         groupRows.push(
                           <tr key={`grp-${group.branch.id}`}>
-                            <td colSpan={2} className="!bg-[var(--color-surface-muted)] !py-2 text-[0.6563rem] font-bold uppercase tracking-[0.06em] text-[var(--color-text-muted)]">
+                            <td colSpan={2} className="!bg-[var(--color-surface-muted)] !py-2 text-[0.6563rem] font-bold tracking-[0.01em] text-[var(--color-text-muted)]">
                               <span className="inline-flex items-center gap-2">
                                 <span className="h-2 w-2 rounded-full" style={{ background: `var(--color-${accent}-400)` }} />
                                 {group.branch.code} — {group.branch.name} · {group.items.length}

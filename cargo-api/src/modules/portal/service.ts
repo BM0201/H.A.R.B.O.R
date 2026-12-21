@@ -20,7 +20,7 @@ import {
 } from "@/modules/portal/challenge";
 import { establishPortalSession } from "@/modules/portal/session";
 import { hashPassword, verifyPassword } from "@/modules/auth/password";
-import { afterFailedAttempt, normalizeAccessCode } from "@/contexts/customers";
+import { afterFailedAttempt, normalizeAccessCode, phoneLast4 } from "@/contexts/customers";
 
 const REQUESTS_PER_CASILLERO_PER_HOUR = 5;
 const REQUESTS_PER_IP_PER_HOUR = 15;
@@ -245,6 +245,55 @@ export async function loginWithAccessCode(input: {
       entityId: customer.id,
       metadataJson: { via: "ACCESS_CODE" },
     });
+    return { ok: true, customerCode: customer.code };
+  });
+}
+
+export type CasilleroLoginResult =
+  | { ok: true; customerCode: string }
+  | { ok: false; reason: "BAD_CREDENTIALS" | "LOCKED" };
+
+/**
+ * Entrada al portal: casillero + los últimos 4 dígitos de su teléfono
+ * (decisión del dueño, 2026-12-12). Misma respuesta y latencia exista o no el
+ * casillero; 5 fallos seguidos → 15 min de bloqueo (igual que el código del
+ * admin). Un casillero sin teléfono registrado no entra.
+ */
+export async function loginWithPhoneLast4(input: {
+  casilleroCode: string;
+  code: string;
+  ip: string | null;
+  userAgent?: string;
+}): Promise<CasilleroLoginResult> {
+  return withConstantTime(async (): Promise<CasilleroLoginResult> => {
+    const code = (input.casilleroCode ?? "").trim().toUpperCase();
+    const typed = normalizeAccessCode(input.code);
+    const customer = await prisma.customer.findUnique({
+      where: { code },
+      select: { id: true, code: true, isActive: true, phone: true, portalFailedAttempts: true, portalLockedUntil: true },
+    });
+    const now = new Date();
+
+    const expected = customer ? phoneLast4(customer.phone) : null;
+    if (!customer || !customer.isActive || !expected) return { ok: false, reason: "BAD_CREDENTIALS" };
+    if (customer.portalLockedUntil && customer.portalLockedUntil > now) return { ok: false, reason: "LOCKED" };
+
+    if (typed !== expected) {
+      const next = afterFailedAttempt(customer.portalFailedAttempts, now);
+      await prisma.customer.update({
+        where: { id: customer.id },
+        data: { portalFailedAttempts: next.failedAttempts, portalLockedUntil: next.lockedUntil },
+      });
+      if (next.lockedUntil) {
+        await logAuditEvent({ module: "portal", action: "PORTAL_CODE_LOCKED", entityType: "Customer", entityId: customer.id, metadataJson: { ipHash: ipHash(input.ip), via: "PHONE_LAST4" } });
+        return { ok: false, reason: "LOCKED" };
+      }
+      return { ok: false, reason: "BAD_CREDENTIALS" };
+    }
+
+    await prisma.customer.update({ where: { id: customer.id }, data: { portalFailedAttempts: 0, portalLockedUntil: null } });
+    await establishPortalSession(customer.id, { ip: input.ip ?? undefined, userAgent: input.userAgent });
+    await logAuditEvent({ module: "portal", action: "PORTAL_SESSION_ESTABLISHED", entityType: "Customer", entityId: customer.id, metadataJson: { via: "PHONE_LAST4" } });
     return { ok: true, customerCode: customer.code };
   });
 }

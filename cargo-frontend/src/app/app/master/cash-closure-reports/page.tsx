@@ -101,7 +101,7 @@ function ClosureDetail({ closure }: { closure: ClosureReport }) {
           </div>
           <ClosureTypeBadge type={closure.closureType} />
           {closure.legacy && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold bg-slate-100 text-slate-700">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold bg-[var(--color-surface-alt)] text-[var(--color-text)]">
               Historico legacy
             </span>
           )}
@@ -136,13 +136,13 @@ function ClosureDetail({ closure }: { closure: ClosureReport }) {
         <div className="border-t border-[var(--color-border)] px-4 py-4 space-y-4">
           {/* Payment method breakdown */}
           <div>
-            <h5 className="text-xs font-semibold text-[var(--color-text-muted)] uppercase tracking-wider mb-2">Métodos de Pago</h5>
+            <h5 className="text-xs font-semibold text-[var(--color-text-muted)] tracking-[0.01em] mb-2">Métodos de Pago</h5>
             <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
               {[
                 { label: "Efectivo", value: closure.cashTotal, color: "text-[var(--color-success-700)]" },
                 { label: "Tarjeta", value: closure.cardTotal, color: "text-[var(--color-info-700)]" },
                 { label: "Transferencia", value: closure.transferTotal, color: "text-[var(--color-master-700)]" },
-                { label: "Crédito", value: closure.creditTotal, color: "text-orange-700" },
+                { label: "Crédito", value: closure.creditTotal, color: "text-[var(--color-warning-700)]" },
                 { label: "Mixto", value: closure.mixedTotal, color: "text-[var(--color-text)]" },
               ].map(({ label, value, color }) => (
                 <div key={label} className="bg-[var(--color-surface-alt)] rounded p-2">
@@ -178,7 +178,7 @@ function ClosureDetail({ closure }: { closure: ClosureReport }) {
           {/* Logs */}
           {closure.logs.length > 0 && (
             <div>
-              <h5 className="text-xs font-semibold text-[var(--color-text-muted)] uppercase tracking-wider mb-2">Historial de Eventos</h5>
+              <h5 className="text-xs font-semibold text-[var(--color-text-muted)] tracking-[0.01em] mb-2">Historial de Eventos</h5>
               <div className="space-y-1">
                 {closure.logs.map((log) => (
                   <div key={log.id} className="flex items-center gap-2 text-xs">
@@ -186,7 +186,7 @@ function ClosureDetail({ closure }: { closure: ClosureReport }) {
                     <span className={`font-semibold ${
                       log.action === "AUTO_CLOSE" ? "text-[var(--color-info-700)]" :
                       log.action === "REOPEN" ? "text-[var(--color-warning-700)]" :
-                      log.action === "EMERGENCY_SALE" ? "text-orange-700" :
+                      log.action === "EMERGENCY_SALE" ? "text-[var(--color-warning-700)]" :
                       log.action === "PERMANENT_CLOSE" ? "text-[var(--color-danger-700)]" :
                       "text-[var(--color-text)]"
                     }`}>
@@ -317,28 +317,28 @@ export default function CashClosureReportsPage() {
         <div className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-lg p-4">
           <div className="flex items-center gap-2 text-[var(--color-text-muted)] mb-1">
             <DollarSign className="h-4 w-4" />
-            <span className="text-xs uppercase tracking-wider font-semibold">Ventas Totales</span>
+            <span className="text-xs tracking-[0.01em] font-semibold">Ventas Totales</span>
           </div>
           <p className="text-xl font-bold text-[var(--color-text)]">{money(String(totalSalesSum))}</p>
         </div>
         <div className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-lg p-4">
           <div className="flex items-center gap-2 text-[var(--color-text-muted)] mb-1">
             <ShoppingCart className="h-4 w-4" />
-            <span className="text-xs uppercase tracking-wider font-semibold">Transacciones</span>
+            <span className="text-xs tracking-[0.01em] font-semibold">Transacciones</span>
           </div>
           <p className="text-xl font-bold text-[var(--color-text)]">{totalTransactions}</p>
         </div>
         <div className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-lg p-4">
           <div className="flex items-center gap-2 text-[var(--color-text-muted)] mb-1">
             <Clock className="h-4 w-4" />
-            <span className="text-xs uppercase tracking-wider font-semibold">Cierres</span>
+            <span className="text-xs tracking-[0.01em] font-semibold">Cierres</span>
           </div>
           <p className="text-xl font-bold text-[var(--color-text)]">{total}</p>
         </div>
         <div className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-lg p-4">
-          <div className="flex items-center gap-2 text-amber-500 mb-1">
+          <div className="flex items-center gap-2 text-[var(--color-warning-500)] mb-1">
             <Unlock className="h-4 w-4" />
-            <span className="text-xs uppercase tracking-wider font-semibold">Reaperturas</span>
+            <span className="text-xs tracking-[0.01em] font-semibold">Reaperturas</span>
           </div>
           <p className="text-xl font-bold text-[var(--color-warning-700)]">{reopenAlerts.length}</p>
         </div>

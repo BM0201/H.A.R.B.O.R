@@ -1,6 +1,7 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
+import { formatMoneyByCurrency, type MoneyByCurrency } from "@/lib/money";
 import { Building2, Calendar, Clock, TrendingUp, Wallet, AlertTriangle, CheckCircle2, XCircle, Activity, Truck, Brain } from "lucide-react";
 
 export type OperationalDay = {
@@ -17,6 +18,8 @@ export type OperationalDay = {
   salesTotal: string | number;
   paidOrdersTotal: string | number;
   pendingPaymentTotal: string | number;
+  paidSalesByCurrency?: MoneyByCurrency;
+  pendingPaymentByCurrency?: MoneyByCurrency;
   expectedCashTotal?: string | number | null;
   countedCashTotal?: string | number | null;
   cashDifferenceTotal?: string | number | null;
@@ -101,18 +104,18 @@ type KpiTileProps = {
 
 function KpiTile({ label, value, icon: Icon, tone = "default", subtext }: KpiTileProps) {
   const styles = {
-    ok:      { tile: "hm-kpi-tile border-[var(--color-success-100)] bg-[color-mix(in_srgb,var(--color-success-50)_25%,white)]", bar: "linear-gradient(90deg,var(--color-success-400),var(--color-success-600))", iconBg: "bg-[var(--color-success-50)] border border-[var(--color-success-100)]", iconColor: "text-[var(--color-success-600)]" },
-    alert:   { tile: "hm-kpi-tile border-[var(--color-danger-200)] bg-[color-mix(in_srgb,var(--color-danger-50)_35%,white)]",   bar: "linear-gradient(90deg,var(--color-danger-400),var(--color-danger-600))",  iconBg: "bg-[var(--color-danger-50)] border border-[var(--color-danger-100)]",   iconColor: "text-[var(--color-danger-600)]" },
-    warn:    { tile: "hm-kpi-tile border-[var(--color-warning-200)] bg-[color-mix(in_srgb,var(--color-warning-50)_30%,white)]", bar: "linear-gradient(90deg,var(--color-warning-400),var(--color-warning-600))", iconBg: "bg-[var(--color-warning-50)] border border-[var(--color-warning-100)]", iconColor: "text-[var(--color-warning-700)]" },
+    ok:      { tile: "hm-kpi-tile border-[var(--color-success-100)] bg-[color-mix(in_srgb,var(--color-success-50)_25%,var(--color-surface))]", bar: "linear-gradient(90deg,var(--color-success-400),var(--color-success-600))", iconBg: "bg-[var(--color-success-50)] border border-[var(--color-success-100)]", iconColor: "text-[var(--color-success-600)]" },
+    alert:   { tile: "hm-kpi-tile border-[var(--color-danger-200)] bg-[color-mix(in_srgb,var(--color-danger-50)_35%,var(--color-surface))]",   bar: "linear-gradient(90deg,var(--color-danger-400),var(--color-danger-600))",  iconBg: "bg-[var(--color-danger-50)] border border-[var(--color-danger-100)]",   iconColor: "text-[var(--color-danger-600)]" },
+    warn:    { tile: "hm-kpi-tile border-[var(--color-warning-200)] bg-[color-mix(in_srgb,var(--color-warning-50)_30%,var(--color-surface))]", bar: "linear-gradient(90deg,var(--color-warning-400),var(--color-warning-600))", iconBg: "bg-[var(--color-warning-50)] border border-[var(--color-warning-100)]", iconColor: "text-[var(--color-warning-700)]" },
     default: { tile: "hm-kpi-tile", bar: "linear-gradient(90deg,var(--color-info-400),var(--color-info-600))", iconBg: "bg-[var(--color-surface-alt)] border border-[var(--color-border)]", iconColor: "text-[var(--color-text-muted)]" },
   };
   const s = styles[tone];
   return (
-    <div className={`${s.tile} hm-shine group`}>
+    <div className={`${s.tile} group`}>
       <div className="absolute top-0 left-0 right-0 h-[3px]" style={{ background: s.bar }} />
       <div className="flex items-start justify-between gap-2 mt-0.5">
         <div className="min-w-0 flex-1">
-          <p className="text-[0.65rem] font-bold uppercase tracking-[0.1em] text-[var(--color-text-muted)] mb-1.5">{label}</p>
+          <p className="text-[0.65rem] font-bold tracking-[0.01em] text-[var(--color-text-muted)] mb-1.5">{label}</p>
           <p className="hm-num-lg">{value}</p>
           {subtext && <p className="mt-1 text-[0.625rem] text-[var(--color-text-soft)] truncate">{subtext}</p>}
         </div>
@@ -145,7 +148,7 @@ export function OperationalDaySummary({ day, cashDifferenceTolerance = FALLBACK_
               <Building2 className="text-[var(--color-info-600)]" style={{ width: "1.125rem", height: "1.125rem" }} />
             </div>
             <div className="min-w-0">
-              <p className="text-[0.625rem] font-bold uppercase tracking-[0.1em] text-[var(--color-text-muted)]">Día Operativo 360</p>
+              <p className="text-[0.625rem] font-bold tracking-[0.01em] text-[var(--color-text-muted)]">Día Operativo 360</p>
               <h1 className="text-lg font-extrabold text-[var(--color-text)] leading-tight truncate">
                 {day.branch?.code ?? "SUC"} — {day.branch?.name ?? day.branchId}
               </h1>
@@ -182,14 +185,14 @@ export function OperationalDaySummary({ day, cashDifferenceTolerance = FALLBACK_
       {/* ── KPI groups ── */}
       {/* Finanzas */}
       <div className="space-y-2">
-        <p className="text-[0.625rem] font-bold uppercase tracking-[0.14em] text-[var(--color-text-muted)] flex items-center gap-1.5">
+        <p className="text-[0.625rem] font-bold tracking-[0.01em] text-[var(--color-text-muted)] flex items-center gap-1.5">
           <TrendingUp style={{ width: "0.75rem", height: "0.75rem" }} />
           Finanzas
         </p>
         <div className="hm-kpi-grid">
-          <KpiTile label="Ventas totales"   value={money(day.salesTotal)}          icon={TrendingUp} tone="default" />
-          <KpiTile label="Pagadas"          value={money(day.paidOrdersTotal)}      icon={CheckCircle2} tone="ok" />
-          <KpiTile label="Pendiente pago"   value={money(day.pendingPaymentTotal)}  icon={Activity}
+          <KpiTile label="Ventas totales"   value={formatMoneyByCurrency(day.paidSalesByCurrency)} icon={TrendingUp} tone="default" />
+          <KpiTile label="Pagadas"          value={formatMoneyByCurrency(day.paidSalesByCurrency)} icon={CheckCircle2} tone="ok" />
+          <KpiTile label="Pendiente pago"   value={formatMoneyByCurrency(day.pendingPaymentByCurrency)} icon={Activity}
             tone={Number(day.pendingPaymentTotal) > 0 ? "warn" : "ok"}
             subtext={Number(day.pendingPaymentTotal) > 0 ? "Resolver antes de cerrar" : undefined}
           />
@@ -198,7 +201,7 @@ export function OperationalDaySummary({ day, cashDifferenceTolerance = FALLBACK_
 
       {/* Caja */}
       <div className="space-y-2">
-        <p className="text-[0.625rem] font-bold uppercase tracking-[0.14em] text-[var(--color-text-muted)] flex items-center gap-1.5">
+        <p className="text-[0.625rem] font-bold tracking-[0.01em] text-[var(--color-text-muted)] flex items-center gap-1.5">
           <Wallet style={{ width: "0.75rem", height: "0.75rem" }} />
           Caja
         </p>
@@ -248,7 +251,7 @@ export function OperationalDaySummary({ day, cashDifferenceTolerance = FALLBACK_
 
       {/* Operaciones */}
       <div className="space-y-2">
-        <p className="text-[0.625rem] font-bold uppercase tracking-[0.14em] text-[var(--color-text-muted)] flex items-center gap-1.5">
+        <p className="text-[0.625rem] font-bold tracking-[0.01em] text-[var(--color-text-muted)] flex items-center gap-1.5">
           <Activity style={{ width: "0.75rem", height: "0.75rem" }} />
           Operaciones
         </p>
@@ -273,7 +276,7 @@ export function OperationalDaySummary({ day, cashDifferenceTolerance = FALLBACK_
         if (!hasAny) return null;
         return (
           <div className="space-y-2">
-            <p className="text-[0.625rem] font-bold uppercase tracking-[0.14em] text-[var(--color-text-muted)] flex items-center gap-1.5">
+            <p className="text-[0.625rem] font-bold tracking-[0.01em] text-[var(--color-text-muted)] flex items-center gap-1.5">
               <Wallet style={{ width: "0.75rem", height: "0.75rem" }} />
               Conciliación de caja
               {sourceMode && sourceMode !== "OPERATIONAL_DAY_ID" && (

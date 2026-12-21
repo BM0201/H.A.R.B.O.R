@@ -92,7 +92,7 @@ export function DecisionDetailDrawer({
         <div className="sticky top-0 z-10 border-b border-[var(--color-border)] bg-[var(--color-surface)] px-5 py-4 backdrop-blur supports-[backdrop-filter]:bg-[var(--color-surface)]/95">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
-              <div className="flex flex-wrap gap-2 text-xs font-bold uppercase">
+              <div className="flex flex-wrap gap-2 text-xs font-semibold">
                 <span className={`rounded-full px-2.5 py-1 ${sevClass}`}>{decision.severity}</span>
                 <span className="rounded-full bg-[var(--color-surface-alt)] px-2.5 py-1 text-[var(--color-text-secondary)]">{decision.category}</span>
                 <span className={`rounded-full px-2.5 py-1 ${stsClass}`}>{decision.status}</span>
@@ -194,7 +194,7 @@ export function DecisionDetailDrawer({
           <DecisionEvidence title="Evidencia completa"      value={decision.evidenceJson} />
           <DecisionEvidence title="Evidencia interpretada" value={decision.evidence} />
           <DecisionEvidence title="Fuente de datos"         value={decision.sourceJson} />
-          <DecisionEvidence title="Accion propuesta"        value={decision.proposedActionJson} />
+          <DecisionEvidence title="Acción propuesta"        value={decision.proposedActionJson} />
           <DecisionEvidence title="Resultado de ejecucion"  value={decision.actionResultJson} />
           <DecisionTimeline logs={decision.actionLogs} />
         </div>
@@ -223,7 +223,7 @@ function formatDate(value?: string | null) {
 function InfoTile({ icon: Icon, label, value }: { icon: typeof AlertTriangle; label: string; value: string }) {
   return (
     <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-alt)] p-3">
-      <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase text-[var(--color-text-muted)]">
+      <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--color-text-muted)]">
         <Icon className="h-3.5 w-3.5" />
         {label}
       </div>

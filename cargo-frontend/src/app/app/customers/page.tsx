@@ -149,6 +149,7 @@ function CountCell({
   label: string;
   strong?: boolean;
 }) {
+  if (n === 0) return null;
   return (
     <span className="flex flex-col items-end leading-tight">
       <span
@@ -985,17 +986,22 @@ export default function CustomersPage() {
                             strong
                           />
                         </span>
-                        <span className="col-start-2 row-start-1 flex justify-end sm:col-start-auto sm:row-start-auto">
+                        {/* Ancho fijo: sin teléfono no hay botón, y sin esto las columnas de al lado se corren. */}
+                        <span className="col-start-2 row-start-1 flex justify-end sm:col-start-auto sm:row-start-auto sm:w-9">
                           <WhatsAppButton
                             url={r.whatsappUrl}
                             compact
                             label={`WhatsApp a ${r.displayName}`}
                           />
                         </span>
-                        <span className="col-span-2 row-start-3 text-xs text-[var(--color-text-muted)] sm:hidden">
-                          {r.packages.waiting} en camino · {r.packages.ready}{" "}
-                          listos
-                        </span>
+                        {(r.packages.waiting > 0 || r.packages.ready > 0) && (
+                          <span className="col-span-2 row-start-3 text-xs text-[var(--color-text-muted)] sm:hidden">
+                            {[
+                              r.packages.waiting > 0 && `${r.packages.waiting} en camino`,
+                              r.packages.ready > 0 && `${r.packages.ready} listo${r.packages.ready === 1 ? "" : "s"}`,
+                            ].filter(Boolean).join(" · ")}
+                          </span>
+                        )}
                       </div>
                     </li>
                   );

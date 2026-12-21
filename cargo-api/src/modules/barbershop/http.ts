@@ -6,14 +6,23 @@
 import type { SessionPayload } from "@/types/auth";
 import { prisma } from "@/lib/prisma";
 import { CAPABILITIES } from "@/modules/rbac/policies";
-import { getBranchIdsWithCapability, hasBranchRole, isPrivilegedGlobal } from "@/modules/rbac/guards";
+import { getBranchIdsWithCapability, hasBranchRole, isMaster, isOwner, isSystemAdmin } from "@/modules/rbac/guards";
+
+/**
+ * La barbería es de su sucursal, no del Master: el Master dirige la paquetería
+ * y no entra aquí ni en el menú. Global que sí la ve: dueño y admin del sistema.
+ */
+function seesEveryBarbershop(session: SessionPayload | null): boolean {
+  return isOwner(session) || isSystemAdmin(session);
+}
 
 export async function listBarbershopBranches(session: SessionPayload) {
+  if (isMaster(session)) return [];
   return prisma.branch.findMany({
     where: {
       category: "BARBERSHOP",
       isActive: true,
-      ...(isPrivilegedGlobal(session) ? {} : { id: { in: getBranchIdsWithCapability(session, CAPABILITIES.CUSTOMER_VIEW) } }),
+      ...(seesEveryBarbershop(session) ? {} : { id: { in: getBranchIdsWithCapability(session, CAPABILITIES.CUSTOMER_VIEW) } }),
     },
     select: { id: true, code: true, name: true },
     orderBy: { name: "asc" },
@@ -28,5 +37,6 @@ export async function resolveBarbershopBranch(session: SessionPayload, provided?
 }
 
 export function canManageBarbershop(session: SessionPayload, branchId: string): boolean {
-  return isPrivilegedGlobal(session) || hasBranchRole(session, branchId, ["BRANCH_ADMIN"]);
+  if (isMaster(session)) return false;
+  return seesEveryBarbershop(session) || hasBranchRole(session, branchId, ["BRANCH_ADMIN"]);
 }

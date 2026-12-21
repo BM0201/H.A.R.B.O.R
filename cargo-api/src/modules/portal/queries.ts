@@ -20,6 +20,13 @@ const IN_TRANSIT_STATUSES: PackageStatus[] = [
 ];
 const DONE_STATUSES: PackageStatus[] = ["DELIVERED", "RETURNED", "LOST", "DAMAGED"];
 
+/** Dónde va el paquete: la etapa actual gana aunque ya tenga su registro. */
+export function stageState(i: number, currentIdx: number, reached: boolean): "done" | "current" | "future" {
+  if (i === currentIdx) return "current";
+  if (reached || i < currentIdx) return "done";
+  return "future";
+}
+
 const STAGE_LABEL: Record<string, string> = {
   PRE_ALERTED: "Pre-alertado",
   RECEIVED_ORIGIN: "Recibido en Doral",
@@ -172,7 +179,7 @@ async function findPackageRoute(where: Prisma.PackageWhereInput) {
   const steps = HAPPY_PATH.map((stage, i) => ({
     stage,
     label: STAGE_LABEL[stage],
-    state: reachedAt.has(stage) || i < currentIdx ? "done" : i === currentIdx ? "current" : "future",
+    state: stageState(i, currentIdx, reachedAt.has(stage)),
     at: reachedAt.get(stage)?.toISOString() ?? null,
   }));
   // el estado actual real (por si es una excepción fuera del happy path)

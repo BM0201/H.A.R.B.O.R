@@ -73,7 +73,8 @@ export async function branchLogisticsOverview(branchId: string) {
     prisma.package.count({ where: { currentBranchId: branchId, status: "AVAILABLE" } }),
     prisma.package.count({ where: { currentBranchId: branchId, status: "DELIVERED", deliveredAt: { gte: window.start, lt: window.end } } }),
     prisma.approvalRequest.count({ where: { branchId, status: { in: ["REQUESTED", "UNDER_REVIEW"] } } }),
-    prisma.payment.aggregate({
+    prisma.payment.groupBy({
+      by: ["currencyCode"],
       where: { status: "POSTED", paidAt: { gte: window.start, lt: window.end }, saleOrder: { branchId } },
       _sum: { amount: true },
     }),
@@ -84,6 +85,10 @@ export async function branchLogisticsOverview(branchId: string) {
     availableForPickup: availableHere,
     deliveredToday,
     pendingApprovals,
-    collectedToday: num(paidToday._sum.amount),
+    // El flete se cobra en dólares y la barbería en córdobas: sumarlos daría un número falso.
+    collectedToday: {
+      NIO: num(paidToday.find((p) => p.currencyCode === "NIO")?._sum.amount),
+      USD: num(paidToday.find((p) => p.currencyCode === "USD")?._sum.amount),
+    },
   };
 }

@@ -111,6 +111,16 @@ export function hasBarbershop(branches?: readonly BranchLike[]): boolean {
   return Boolean(branches?.some((b) => b.category === "BARBERSHOP"));
 }
 
+/**
+ * La barbería es de su sucursal, no del Master: dirige la paquetería y no la ve
+ * ni en el menú ni por URL. Dueño y admin del sistema sí.
+ */
+export function canSeeBarbershop(roleCode: string, globalRoles: readonly string[] = [], branches?: readonly BranchLike[]): boolean {
+  if (isMasterRole(roleCode, globalRoles)) return false;
+  if (isOwnerRole(roleCode, globalRoles) || isSystemAdminRole(roleCode, globalRoles)) return true;
+  return hasBarbershop(branches);
+}
+
 /** Usuario de sucursal cuyas sucursales son TODAS barberías: no ve nada de paquetería. */
 export function isBarbershopOnly(roleCode: AppRoleCode, globalRoles: readonly string[], branches?: readonly BranchLike[]): boolean {
   if (isMasterOrAbove(roleCode, globalRoles) || isAccountantRole(roleCode, globalRoles)) return false;

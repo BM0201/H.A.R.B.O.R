@@ -62,7 +62,7 @@ export function RoleSummary({
             href={ctaButton.href as Route}
             className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-white font-semibold text-sm shadow-md hover:shadow-lg transition-all duration-200 hover:-translate-y-0.5"
             style={{
-              background: `linear-gradient(135deg, var(--color-${roleCfg.cssPrefix}-500), var(--color-${roleCfg.cssPrefix}-700))`,
+              background: `var(--color-${roleCfg.cssPrefix}-700)`,
             }}
           >
             {ctaButton.icon}

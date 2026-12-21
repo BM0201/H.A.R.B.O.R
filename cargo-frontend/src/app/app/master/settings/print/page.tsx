@@ -243,8 +243,8 @@ export default function PrintSettingsPage() {
                 ["businessName", "Nombre comercial"],
                 ["businessLegalName", "Razon social"],
                 ["taxId", "RUC / Tax ID"],
-                ["phone", "Telefono"],
-                ["address", "Direccion"],
+                ["phone", "Teléfono"],
+                ["address", "Dirección"],
                 ["logoUrl", "URL del logo"],
               ].map(([key, label]) => (
                 <label key={key} className="text-sm font-medium text-[var(--color-text)]">{label}

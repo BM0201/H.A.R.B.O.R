@@ -81,7 +81,7 @@ export default function SystemAdminDashboard() {
       <div
         className="w-full py-8 px-6"
         style={{
-          background: "linear-gradient(135deg, var(--color-system-admin-500), var(--color-system-admin-700))",
+          background: "var(--color-system-admin-700)",
         }}
       >
         <div className="max-w-7xl mx-auto">
@@ -103,47 +103,47 @@ export default function SystemAdminDashboard() {
           </div>
         ) : stats && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white rounded-xl border border-[var(--color-border)] p-5">
+            <div className="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] p-5">
               <div className="flex items-center gap-3">
                 <div className="p-2 rounded-lg" style={{ background: "var(--color-system-admin-50)" }}>
                   <Building2 className="h-5 w-5" style={{ color: "var(--color-system-admin-600)" }} />
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">Sucursales</p>
-                  <p className="text-2xl font-bold text-gray-900">{stats.branches}</p>
+                  <p className="text-xs font-medium text-[var(--color-text-muted)] tracking-[0.01em]">Sucursales</p>
+                  <p className="text-2xl font-bold text-[var(--color-text)]">{stats.branches}</p>
                 </div>
               </div>
             </div>
-            <div className="bg-white rounded-xl border border-[var(--color-border)] p-5">
+            <div className="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] p-5">
               <div className="flex items-center gap-3">
                 <div className="p-2 rounded-lg" style={{ background: "var(--color-system-admin-50)" }}>
                   <Settings className="h-5 w-5" style={{ color: "var(--color-system-admin-600)" }} />
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">Configs de Rol</p>
-                  <p className="text-2xl font-bold text-gray-900">{stats.roleConfigs}</p>
+                  <p className="text-xs font-medium text-[var(--color-text-muted)] tracking-[0.01em]">Configs de Rol</p>
+                  <p className="text-2xl font-bold text-[var(--color-text)]">{stats.roleConfigs}</p>
                 </div>
               </div>
             </div>
-            <div className="bg-white rounded-xl border border-[var(--color-border)] p-5">
+            <div className="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] p-5">
               <div className="flex items-center gap-3">
                 <div className="p-2 rounded-lg" style={{ background: "var(--color-system-admin-50)" }}>
                   <Activity className="h-5 w-5" style={{ color: "var(--color-system-admin-600)" }} />
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">Estado</p>
-                  <p className="text-sm font-semibold text-green-600">Operativo</p>
+                  <p className="text-xs font-medium text-[var(--color-text-muted)] tracking-[0.01em]">Estado</p>
+                  <p className="text-sm font-semibold text-[var(--color-success-600)]">Operativo</p>
                 </div>
               </div>
             </div>
-            <div className="bg-white rounded-xl border border-[var(--color-border)] p-5">
+            <div className="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] p-5">
               <div className="flex items-center gap-3">
                 <div className="p-2 rounded-lg" style={{ background: "var(--color-system-admin-50)" }}>
                   <Shield className="h-5 w-5" style={{ color: "var(--color-system-admin-600)" }} />
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">Versión</p>
-                  <p className="text-sm font-semibold text-gray-900">v3.0 · FASE 2</p>
+                  <p className="text-xs font-medium text-[var(--color-text-muted)] tracking-[0.01em]">Versión</p>
+                  <p className="text-sm font-semibold text-[var(--color-text)]">v3.0 · FASE 2</p>
                 </div>
               </div>
             </div>
@@ -158,19 +158,19 @@ export default function SystemAdminDashboard() {
               <Link
                 key={card.href}
                 href={card.href as Route}
-                className="group bg-white rounded-xl border border-[var(--color-border)] p-6 hover:shadow-md transition-all"
+                className="group bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] p-6 hover:shadow-md transition-all"
               >
                 <div className="flex items-start gap-4">
                   <div className="p-3 rounded-xl" style={{ background: card.bgColor }}>
                     <Icon className="h-6 w-6" style={{ color: card.color }} />
                   </div>
                   <div className="flex-1">
-                    <h3 className="font-semibold text-gray-900 group-hover:text-[var(--color-system-admin-600)] transition-colors">
+                    <h3 className="font-semibold text-[var(--color-text)] group-hover:text-[var(--color-system-admin-600)] transition-colors">
                       {card.title}
                     </h3>
-                    <p className="text-sm text-gray-500 mt-1">{card.description}</p>
+                    <p className="text-sm text-[var(--color-text-muted)] mt-1">{card.description}</p>
                   </div>
-                  <ChevronRight className="h-5 w-5 text-gray-300 group-hover:text-[var(--color-system-admin-500)] transition-colors mt-1" />
+                  <ChevronRight className="h-5 w-5 text-[var(--color-text-soft)] group-hover:text-[var(--color-system-admin-500)] transition-colors mt-1" />
                 </div>
               </Link>
             );

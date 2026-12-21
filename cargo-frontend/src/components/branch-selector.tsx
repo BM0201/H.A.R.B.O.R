@@ -111,7 +111,7 @@ export function BranchSelector({ branchIds, primaryBranchId }: Props) {
           {/* Overlay para cerrar al hacer clic fuera */}
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
           <div className="absolute right-0 top-full z-50 mt-2 min-w-[220px] overflow-hidden rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] py-1 shadow-xl">
-            <div className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+            <div className="px-3 py-1.5 text-[10px] font-semibold tracking-[0.01em] text-[var(--color-text-muted)]">
               Sucursal activa
             </div>
             {branches.map((branch) => (

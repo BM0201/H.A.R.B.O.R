@@ -336,7 +336,7 @@ function CreateUserModal({
             {tempPassword ? (
               /* Success state - show temp password */
               <>
-                <div className="rounded-lg border border-green-300 bg-green-50 p-3 text-sm text-green-800 flex items-start gap-2">
+                <div className="rounded-lg border border-[var(--color-success-300)] bg-[var(--color-success-50)] p-3 text-sm text-[var(--color-success-800)] flex items-start gap-2">
                   <Check className="h-4 w-4 flex-shrink-0 mt-0.5" />
                   <p><strong>Usuario creado exitosamente.</strong> Copia esta contraseña temporal y compártela con el usuario.</p>
                 </div>
@@ -366,7 +366,7 @@ function CreateUserModal({
                       onClick={() => copyToClipboard(tempPassword)}
                       className={`flex items-center gap-1.5 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200 ${
                         copied
-                          ? "bg-[var(--color-success-50)] text-[var(--color-success-700)] border border-green-300"
+                          ? "bg-[var(--color-success-50)] text-[var(--color-success-700)] border border-[var(--color-success-300)]"
                           : "bg-[var(--color-master-600)] text-white hover:bg-[var(--color-master-700)]"
                       }`}
                     >
@@ -394,7 +394,7 @@ function CreateUserModal({
               <>
               <div className="grid gap-2 sm:grid-cols-2">
               <label className="grid gap-1">
-                <span className="text-[0.6875rem] font-semibold text-[var(--color-text-muted)] uppercase tracking-wide">Usuario *</span>
+                <span className="text-[0.6875rem] font-semibold text-[var(--color-text-muted)] tracking-[0.01em]">Usuario *</span>
                 <input
                   className="hm-input rounded-lg text-sm"
                   placeholder="ej. jperez"
@@ -404,7 +404,7 @@ function CreateUserModal({
                 />
               </label>
               <label className="grid gap-1">
-                <span className="text-[0.6875rem] font-semibold text-[var(--color-text-muted)] uppercase tracking-wide">Nombre completo *</span>
+                <span className="text-[0.6875rem] font-semibold text-[var(--color-text-muted)] tracking-[0.01em]">Nombre completo *</span>
                 <input
                   className="hm-input rounded-lg text-sm"
                   placeholder="Juan Pérez"
@@ -414,7 +414,7 @@ function CreateUserModal({
                 />
               </label>
               <label className="grid gap-1">
-                <span className="text-[0.6875rem] font-semibold text-[var(--color-text-muted)] uppercase tracking-wide">Correo</span>
+                <span className="text-[0.6875rem] font-semibold text-[var(--color-text-muted)] tracking-[0.01em]">Correo</span>
                 <input
                   className="hm-input rounded-lg text-sm"
                   placeholder="opcional"
@@ -424,7 +424,7 @@ function CreateUserModal({
                 />
               </label>
               <label className="grid gap-1">
-                <span className="text-[0.6875rem] font-semibold text-[var(--color-text-muted)] uppercase tracking-wide">Rol global</span>
+                <span className="text-[0.6875rem] font-semibold text-[var(--color-text-muted)] tracking-[0.01em]">Rol global</span>
                 <select
                   className="hm-input rounded-lg text-sm"
                   value={form.globalRole}
@@ -441,7 +441,7 @@ function CreateUserModal({
               <div className="space-y-2">
                 <div className="grid gap-2 sm:grid-cols-2">
                   <label className="grid gap-1">
-                    <span className="text-[0.6875rem] font-semibold text-[var(--color-text-muted)] uppercase tracking-wide">Sucursal inicial *</span>
+                    <span className="text-[0.6875rem] font-semibold text-[var(--color-text-muted)] tracking-[0.01em]">Sucursal inicial *</span>
                     <select
                       className="hm-input rounded-lg text-sm"
                       value={form.branchId}
@@ -457,7 +457,7 @@ function CreateUserModal({
                     </select>
                   </label>
                   <label className="grid gap-1">
-                    <span className="text-[0.6875rem] font-semibold text-[var(--color-text-muted)] uppercase tracking-wide">Tipo de usuario *</span>
+                    <span className="text-[0.6875rem] font-semibold text-[var(--color-text-muted)] tracking-[0.01em]">Tipo de usuario *</span>
                     <select
                       className="hm-input rounded-lg text-sm"
                       value={form.rolePreset}
@@ -610,7 +610,7 @@ function BulkResetResultModal({
             onClick={copyAll}
             className={`flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-200 ${
               copied
-                ? "bg-[var(--color-success-50)] text-[var(--color-success-700)] border border-green-300"
+                ? "bg-[var(--color-success-50)] text-[var(--color-success-700)] border border-[var(--color-success-300)]"
                 : "bg-[var(--color-master-600)] text-white hover:bg-[var(--color-master-700)]"
             }`}
           >
@@ -697,7 +697,7 @@ function ResetPasswordModal({
         <div className="px-6 py-5 space-y-4">
           {tempPassword ? (
             <>
-              <div className="rounded-lg border border-green-300 bg-green-50 p-3 text-sm text-green-800 flex items-start gap-2">
+              <div className="rounded-lg border border-[var(--color-success-300)] bg-[var(--color-success-50)] p-3 text-sm text-[var(--color-success-800)] flex items-start gap-2">
                 <Check className="h-4 w-4 flex-shrink-0 mt-0.5" />
                 <p>Contraseña restablecida. Copia y comparte esta contraseña temporal con el usuario.</p>
               </div>
@@ -727,7 +727,7 @@ function ResetPasswordModal({
                     onClick={() => copyToClipboard(tempPassword)}
                     className={`flex items-center gap-1.5 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200 ${
                       copied
-                        ? "bg-[var(--color-success-50)] text-[var(--color-success-700)] border border-green-300"
+                        ? "bg-[var(--color-success-50)] text-[var(--color-success-700)] border border-[var(--color-success-300)]"
                         : "bg-[var(--color-master-600)] text-white hover:bg-[var(--color-master-700)]"
                     }`}
                     title="Copiar al portapapeles"
@@ -774,7 +774,7 @@ function ResetPasswordModal({
               type="button"
               onClick={() => onConfirm()}
               disabled={loading}
-              className="flex items-center gap-2 rounded-lg bg-[var(--color-warning-600)] px-4 py-2 text-sm font-medium text-white hover:bg-amber-700 transition-colors disabled:opacity-50"
+              className="flex items-center gap-2 rounded-lg bg-[var(--color-warning-600)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--color-warning-700)] transition-colors disabled:opacity-50"
             >
               {loading ? (
                 <><Loader2 className="h-4 w-4 animate-spin" />Reseteando...</>
@@ -1726,11 +1726,11 @@ export function UsersAdmin() {
                 <div className="space-y-2.5">
                   <p className="hm-section-rule">Identidad</p>
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="text-[0.6875rem] font-semibold text-[var(--color-text-muted)] uppercase tracking-wide">Usuario</span>
+                  <span className="text-[0.6875rem] font-semibold text-[var(--color-text-muted)] tracking-[0.01em]">Usuario</span>
                   {editingUsername ? (
                     <div className="flex items-center gap-1 flex-1">
                       <input
-                        className="hm-input h-7 text-sm flex-1 max-w-[160px] rounded-lg"
+                        className="hm-input hm-input-sm h-7 flex-1 max-w-[160px]"
                         value={newUsername}
                         onChange={(e) => setNewUsername(e.target.value.toLowerCase())}
                         placeholder="nuevo usuario..."
@@ -1758,11 +1758,11 @@ export function UsersAdmin() {
                   )}
                 </div>
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="text-[0.6875rem] font-semibold text-[var(--color-text-muted)] uppercase tracking-wide">Nombre</span>
+                  <span className="text-[0.6875rem] font-semibold text-[var(--color-text-muted)] tracking-[0.01em]">Nombre</span>
                   {editingFullName ? (
                     <div className="flex items-center gap-1 flex-1">
                       <input
-                        className="hm-input h-7 text-sm flex-1 max-w-[200px] rounded-lg"
+                        className="hm-input hm-input-sm h-7 flex-1 max-w-[200px]"
                         value={newFullName}
                         onChange={(e) => setNewFullName(e.target.value)}
                         placeholder="nombre completo..."
@@ -1790,11 +1790,11 @@ export function UsersAdmin() {
                   )}
                 </div>
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="text-[0.6875rem] font-semibold text-[var(--color-text-muted)] uppercase tracking-wide">Correo</span>
+                  <span className="text-[0.6875rem] font-semibold text-[var(--color-text-muted)] tracking-[0.01em]">Correo</span>
                   {editingEmail ? (
                     <div className="flex items-center gap-1 flex-1">
                       <input
-                        className="hm-input h-7 text-sm flex-1 max-w-[240px] rounded-lg"
+                        className="hm-input hm-input-sm h-7 flex-1 max-w-[240px]"
                         type="email"
                         value={newEmail}
                         onChange={(e) => setNewEmail(e.target.value.toLowerCase())}
@@ -2006,7 +2006,7 @@ export function UsersAdmin() {
                 <div className="space-y-2.5">
                   <p className="hm-section-rule">Seguridad</p>
                   <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="text-[0.6875rem] font-semibold text-[var(--color-text-muted)] uppercase tracking-wide">Clave</span>
+                    <span className="text-[0.6875rem] font-semibold text-[var(--color-text-muted)] tracking-[0.01em]">Clave</span>
                     {selectedUser.mustChangePassword
                       ? <span className="text-[var(--color-warning-700)]">Pendiente de cambio al próximo login</span>
                       : <span className="text-[var(--color-success-700)]">Configurada por el usuario</span>

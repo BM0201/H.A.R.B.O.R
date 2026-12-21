@@ -38,7 +38,11 @@ export function WhatsAppButton({
       rel="noopener noreferrer"
       aria-label={compact ? label : undefined}
       title={compact ? label : undefined}
-      className={`${base} ${compact ? "h-9 w-9" : "h-9 px-3"} bg-[var(--color-whatsapp-bg)] text-[var(--color-whatsapp-fg)] hover:bg-[var(--color-whatsapp-hover)]`}
+      className={`${base} ${
+        compact
+          ? "h-9 w-9 text-[var(--color-whatsapp-bg)] hover:bg-[var(--color-whatsapp-bg)] hover:text-[var(--color-whatsapp-fg)]"
+          : "h-9 px-3 bg-[var(--color-whatsapp-bg)] text-[var(--color-whatsapp-fg)] hover:bg-[var(--color-whatsapp-hover)]"
+      }`}
       onClick={(e) => e.stopPropagation()}
     >
       <MessageCircle className="h-4 w-4" aria-hidden />

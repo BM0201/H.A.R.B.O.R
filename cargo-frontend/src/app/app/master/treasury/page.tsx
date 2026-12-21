@@ -475,7 +475,7 @@ function PositionTile({ icon: Icon, label, data, rate, amber }: {
   const nio = data.byCurrency.NIO ?? 0;
   return (
     <div className={["rounded-xl border p-3", amber && data.total > 0 ? "border-[var(--color-warning-200)] bg-[var(--color-warning-50)]" : "border-[var(--color-border)] bg-[var(--color-surface-alt)]"].join(" ")}>
-      <div className="flex items-center gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
+      <div className="flex items-center gap-1.5 text-[0.6875rem] font-semibold tracking-[0.01em] text-[var(--color-text-muted)]">
         <Icon className="h-3 w-3" /> {label}
       </div>
       <p className="mt-1 text-xl font-bold tabular-nums text-[var(--color-text)]">{fmt(nio)}</p>
@@ -515,7 +515,7 @@ function TreasuryTotalsBar({ cashPositions, depositSummary }: { cashPositions: C
         <TotalTile label="Total para depositar" value={totals.pendingDeposit} amber={totals.pendingDeposit > 0} />
         <TotalTile label="En tránsito" value={totals.inTransit} amber={totals.inTransit > 0} />
         <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-alt)] p-3">
-          <div className="text-[0.6875rem] font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">Depositado (mes)</div>
+          <div className="text-[0.6875rem] font-semibold tracking-[0.01em] text-[var(--color-text-muted)]">Depositado (mes)</div>
           <p className="mt-1 text-xl font-bold tabular-nums text-[var(--color-text)]">{fmt(depositSummary?.deposited.total ?? 0)}</p>
           {depositSummary && depositSummary.deposited.count > 0 ? (
             <button
@@ -554,7 +554,7 @@ function TreasuryTotalsBar({ cashPositions, depositSummary }: { cashPositions: C
 function TotalTile({ label, value, amber }: { label: string; value: number; amber?: boolean }) {
   return (
     <div className={["rounded-xl border p-3", amber ? "border-[var(--color-warning-200)] bg-[var(--color-warning-50)]" : "border-[var(--color-border)] bg-[var(--color-surface-alt)]"].join(" ")}>
-      <div className="text-[0.6875rem] font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">{label}</div>
+      <div className="text-[0.6875rem] font-semibold tracking-[0.01em] text-[var(--color-text-muted)]">{label}</div>
       <p className="mt-1 text-xl font-bold tabular-nums text-[var(--color-text)]">{fmt(value)}</p>
     </div>
   );

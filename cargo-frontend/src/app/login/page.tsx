@@ -6,19 +6,24 @@ import { useRouter } from "next/navigation";
 import { apiFetch, unwrapApiData, type ApiResponse } from "@/lib/client/api";
 import { resolveRoleHome } from "@/modules/rbac/role-routing";
 import { TurnstileWidget, resetTurnstile } from "@/components/security/turnstile-widget";
+import { portalFetch } from "@/lib/portal/client";
+import { HarborMark } from "@/components/brand/harbor-mark";
+
+/** Forma de un número de casillero (NIC-00012). Lo que no tenga esta forma es un usuario del personal. */
+const CASILLERO_RE = /^[A-Za-z]{2,4}-?\d{3,6}$/;
 
 const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
 /* ── Light palette ──────────────────────────────────────────────────── */
 const C = {
-  base:      "#EBEEF0",
-  surface:   "#E1E6EA",
-  surfaceHi: "#F5F7F8",
-  border:    "#CBD3D9",
-  borderMid: "#AEB8C0",
-  ink:       "#141A1F",
-  ink2:      "#4B5761",
-  ink3:      "#5F6B75",
+  base:      "#F2EEE6",
+  surface:   "#F8F5EE",
+  surfaceHi: "#FFFDF9",
+  border:    "#E6DFD3",
+  borderMid: "#D3C9B9",
+  ink:       "#1E1B16",
+  ink2:      "#3C362D",
+  ink3:      "#6E6757",
   accent:    "#0E7490",
   accentHi:  "#0E8FAD",
   accentLo:  "#155E75",
@@ -30,23 +35,23 @@ const C = {
   brandAccent:      "#B5651D",   brandText:      "#6B3C11",
   catInventario:    "#5C8A6E",   catText:        "#355241",
   roleAdmin:        "#5B4A8A",   roleAdminText:  "#352B52",
-  ink2OnBase:       "#36414A",   ink3OnBase:       "#5F6B75",
-  ink2OnSurface:    "#36414A",   ink3OnSurface:    "#5F6B75",
-  ink2OnSurfaceHi:  "#4B5761",   ink3OnSurfaceHi:  "#5F6B75",
+  ink2OnBase:       "#3C362D",   ink3OnBase:       "#6E6757",
+  ink2OnSurface:    "#3C362D",   ink3OnSurface:    "#6E6757",
+  ink2OnSurfaceHi:  "#3C362D",   ink3OnSurfaceHi:  "#6E6757",
   green:     "#2D7D46",
   danger:    "#B91C1C",   dangerDim: "rgba(185,28,28,0.07)",   dangerLine: "rgba(185,28,28,0.22)",
 } as const;
 
 /* ── Dark palette ───────────────────────────────────────────────────── */
 const CD = {
-  base:      "#12171B",
-  surface:   "#192026",
-  surfaceHi: "#212A31",
-  border:    "#2B353D",
-  borderMid: "#3A4650",
-  ink:       "#EEF2F5",
-  ink2:      "#CBD4DB",
-  ink3:      "#A3AEB8",
+  base:      "#191714",
+  surface:   "#1D1A16",
+  surfaceHi: "#211E1A",
+  border:    "#332E27",
+  borderMid: "#473F35",
+  ink:       "#F6F1E8",
+  ink2:      "#DCD4C7",
+  ink3:      "#ADA396",
   accent:    "#0E7490",
   accentHi:  "#0E8FAD",
   accentLo:  "#155E75",
@@ -58,18 +63,18 @@ const CD = {
   brandAccent:      "#FB923C",   brandText:      "#FB923C",
   catInventario:    "#4ADE80",   catText:        "#4ADE80",
   roleAdmin:        "#A78BFA",   roleAdminText:  "#A78BFA",
-  ink2OnBase:       "#CBD4DB",   ink3OnBase:       "#A3AEB8",
-  ink2OnSurface:    "#CBD4DB",   ink3OnSurface:    "#A3AEB8",
-  ink2OnSurfaceHi:  "#CBD4DB",   ink3OnSurfaceHi:  "#A3AEB8",
+  ink2OnBase:       "#DCD4C7",   ink3OnBase:       "#ADA396",
+  ink2OnSurface:    "#DCD4C7",   ink3OnSurface:    "#ADA396",
+  ink2OnSurfaceHi:  "#DCD4C7",   ink3OnSurfaceHi:  "#ADA396",
   green:     "#34D399",
   danger:    "#F87171",   dangerDim: "rgba(248,113,113,0.10)", dangerLine: "rgba(248,113,113,0.28)",
 } as const;
 
 /* ── Triangle nodes (overlay animation) ──────────────────────────── */
 const NODES = [
-  { cx: 36, cy: 12 },
-  { cx: 66, cy: 64 },
-  { cx:  6, cy: 64 },
+  { cx: 12, cy: 54.5 },
+  { cx: 36, cy: 54.5 },
+  { cx: 60, cy: 54.5 },
 ];
 
 /* ── Last-access formatter ────────────────────────────────────────── */
@@ -108,27 +113,26 @@ export default function LoginPage() {
   /* Style helpers — close over current palette */
   const LABEL_S: CSSProperties = {
     display: "block",
-    fontFamily: "'DM Mono', monospace",
-    fontSize: "11px",
-    fontWeight: 500,
+    fontSize: "12.5px",
+    fontWeight: 600,
     color: p.ink2,
-    letterSpacing: "0.06em",
-    textTransform: "uppercase",
-    marginBottom: "5px",
+    letterSpacing: "0",
+    marginBottom: "7px",
   };
 
   function inputS(hasErr: boolean, extraPad?: string): CSSProperties {
     return {
       width: "100%",
-      background: p.surface,
-      border: `1px solid ${hasErr ? p.accent : p.border}`,
-      borderRadius: "5px",
+      background: p.surfaceHi,
+      border: `1px solid ${hasErr ? p.danger : p.borderMid}`,
+      borderRadius: "12px",
       color: p.ink,
-      fontFamily: "'DM Mono', monospace",
-      fontSize: "14px",
-      padding: extraPad ?? "10px 12px 10px 34px",
+      fontFamily: "var(--font-mono), ui-monospace, monospace",
+      fontSize: "15px",
+      letterSpacing: "0.02em",
+      padding: extraPad ?? "12px 14px 12px 38px",
       outline: "none",
-      boxShadow: hasErr ? `0 0 0 3px ${p.accentDim}` : "none",
+      boxShadow: hasErr ? `0 0 0 3px ${p.dangerDim}` : "none",
       transition: "border-color 150ms ease, box-shadow 150ms ease",
     };
   }
@@ -144,6 +148,16 @@ export default function LoginPage() {
   const [username,   setUsername]   = useState("");
   const [password,   setPassword]   = useState("");
   const [showPwd,    setShowPwd]    = useState(false);
+  // Acceso único en dos pasos: 1) casillero o usuario; 2) los últimos 4 dígitos
+  // del teléfono (cliente) o la contraseña (personal). El paso 2 se muestra
+  // SIEMPRE sin consultar al servidor: no revela qué casilleros o usuarios existen.
+  const [askSecret,  setAskSecret]  = useState(false);
+  const isCasillero = CASILLERO_RE.test(username.trim());
+  // El enlace que BM Cargo le manda al cliente trae su casillero: /login?c=NIC-00012 → directo al código.
+  useEffect(() => {
+    const c = new URLSearchParams(window.location.search).get("c")?.trim() ?? "";
+    if (CASILLERO_RE.test(c)) { setUsername(c.toUpperCase()); setAskSecret(true); }
+  }, []);
   const [mfaCode,    setMfaCode]    = useState("");
   const [pending,    setPending]    = useState("");
   const [fullName,   setFullName]   = useState("");
@@ -273,11 +287,24 @@ export default function LoginPage() {
     e.preventDefault();
     let ok = true;
     if (!username.trim()) { setErrUser(true); ok = false; }
+    if (ok && !askSecret) { setAskSecret(true); setError(null); return; }
     if (!password)        { setErrPass(true); ok = false; }
     if (!ok) return;
 
     setSubmitting(true);
     setError(null);
+
+    // Cliente: casillero + últimos 4 del teléfono → su casillero (sesión propia del portal).
+    if (isCasillero) {
+      const res = await portalFetch("/api/portal/auth/login", {
+        method: "POST",
+        body: JSON.stringify({ casillero: username.trim().toUpperCase(), code: password }),
+      });
+      if (res.ok) { window.location.assign("/portal/casillero"); return; }
+      setError(res.error?.message ?? "No coincide. El código son los últimos 4 dígitos del teléfono que le diste a BM Cargo.");
+      setSubmitting(false);
+      return;
+    }
 
     let dest         = "";
     let playAnim     = false;
@@ -405,11 +432,13 @@ export default function LoginPage() {
 
   /* ── Session spinner ────────────────────────────────────────────── */
   if (checking) {
+    // Tokens, no la paleta en JS: esto se pinta también en el servidor, que no
+    // sabe el tema, y con colores fijos React avisaba de hidratación.
     return (
-      <div style={{ minHeight: "100dvh", background: p.base, display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div style={{ minHeight: "100dvh", background: "var(--color-page-bg)", display: "flex", alignItems: "center", justifyContent: "center" }}>
         <div style={{
           width: "1.25rem", height: "1.25rem", borderRadius: "50%",
-          border: `2px solid ${p.border}`, borderTopColor: p.accent,
+          border: "2px solid var(--color-border)", borderTopColor: p.accent,
           animation: "hmSpin 0.7s linear infinite",
         }} />
         <style>{`@keyframes hmSpin { to { transform: rotate(360deg); } }`}</style>
@@ -427,22 +456,25 @@ export default function LoginPage() {
       style={{
         width: "100%",
         marginTop: "1.25rem",
-        padding: "11px 20px",
-        background: submitting ? p.accentLo : btnHov ? p.accentHi : p.accent,
-        boxShadow: btnHov && !submitting ? "0 2px 10px rgba(14,116,144,0.22)" : "none",
+        padding: "13px 20px",
+        background: submitting ? p.accentLo : btnHov ? p.accentLo : p.accent,
+        boxShadow: btnHov && !submitting
+          ? "0 2px 4px rgba(16,57,74,0.22), 0 14px 26px -12px rgba(16,57,74,0.55)"
+          : "0 1px 2px rgba(16,57,74,0.20), 0 7px 16px -10px rgba(16,57,74,0.45)",
+        transform: btnHov && !submitting ? "translateY(-1px)" : "none",
+        transition: "background 160ms ease, box-shadow 200ms ease, transform 160ms ease",
         color: "#fff",
         fontFamily: "'Inter', system-ui, sans-serif",
-        fontSize: "14px",
+        fontSize: "14.5px",
         fontWeight: 600,
         border: "none",
-        borderRadius: "5px",
+        borderRadius: "14px",
         cursor: submitting ? "not-allowed" : "pointer",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
         gap: "7px",
         opacity: submitting ? 0.75 : 1,
-        transition: "background 120ms ease, box-shadow 120ms ease",
       }}
     >
       {submitting ? (
@@ -470,10 +502,10 @@ export default function LoginPage() {
   const errBox = (msg: string) => (
     <div style={{
       display: "flex", alignItems: "flex-start", gap: "8px",
-      padding: "10px 12px", marginBottom: "1rem",
+      padding: "11px 14px", marginBottom: "1rem",
       background: p.dangerDim,
       border: `1px solid ${p.dangerLine}`,
-      borderRadius: "5px", fontSize: "12px", color: p.danger,
+      borderRadius: "12px", fontSize: "12.5px", lineHeight: 1.45, color: p.danger,
     }}>
       <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5"
         style={{ flexShrink: 0, marginTop: "1px" }} aria-hidden>
@@ -485,17 +517,18 @@ export default function LoginPage() {
   );
 
   /* ── Texture values (dark-adaptive) ─────────────────────────────── */
-  const dotTex = isDark
-    ? "radial-gradient(circle, rgba(168,163,154,0.14) 1px, transparent 1px)"
-    : "radial-gradient(circle, #C3CCD3 1px, transparent 1px)";
-  const dotOp  = isDark ? 1 : 0.5;
-  const gridOp = isDark ? 0.10 : 0.18;
+  // Grano de papel (la misma textura que el resto del sistema) y un resplandor
+  // cálido tras la tarjeta: profundidad por luz, no por retícula.
+  const dotTex = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='0.055'/%3E%3C/svg%3E\")";
+  const dotOp  = isDark ? 0.35 : 0.5;
+  const glow   = isDark
+    ? "radial-gradient(62rem 40rem at 50% 18%, rgba(34,169,198,0.10), transparent 70%)"
+    : "radial-gradient(62rem 40rem at 50% 18%, rgba(255,250,240,0.95), transparent 70%)";
 
   /* ── Render ─────────────────────────────────────────────────────── */
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap');
         @keyframes hmSpin     { to { transform: rotate(360deg); } }
         @keyframes hmPulse    { 0%,100%{opacity:1} 50%{opacity:0.4} }
         @keyframes hmFadeInUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
@@ -504,9 +537,20 @@ export default function LoginPage() {
           #hm-red-dot { transition: none !important; }
           #hm-ov-svg  { transition: none !important; }
         }
+        /* !important: el campo lleva estilos en línea y si no, el foco no se ve. */
+        .hm-lg input:focus {
+          border-color: ${p.accent} !important;
+          box-shadow: 0 0 0 3px ${p.accentDim} !important;
+        }
+        .hm-lg button:focus-visible, .hm-lg a:focus-visible {
+          outline: 2px solid ${p.accent};
+          outline-offset: 2px;
+        }
+        .hm-lg ::selection { background: ${p.accentDim}; color: ${p.ink}; }
+        .hm-lg input { caret-color: ${p.accent}; }
         @media (max-width: 520px) {
           .hm-lg { grid-template-columns: 1fr !important; padding: 1.25rem !important; }
-          .hm-mn { grid-column: 1 !important; grid-row: 1 !important; }
+          .hm-mn { grid-column: 1 !important; }
           .hm-cr { display: none !important; }
         }
       `}</style>
@@ -529,17 +573,12 @@ export default function LoginPage() {
           overflow: "hidden",
         }}
       >
-        {/* Dot texture */}
+        {/* Resplandor cálido tras la tarjeta */}
+        <div aria-hidden style={{ position: "absolute", inset: 0, pointerEvents: "none", background: glow }} />
+        {/* Grano de papel */}
         <div aria-hidden style={{
           position: "absolute", inset: 0, pointerEvents: "none",
-          backgroundImage: dotTex,
-          backgroundSize: "20px 20px", opacity: dotOp,
-        }} />
-        {/* Grid texture */}
-        <div aria-hidden style={{
-          position: "absolute", inset: 0, pointerEvents: "none",
-          backgroundImage: `linear-gradient(${p.border} 1px, transparent 1px), linear-gradient(90deg, ${p.border} 1px, transparent 1px)`,
-          backgroundSize: "80px 80px", opacity: gridOp,
+          backgroundImage: dotTex, opacity: dotOp,
         }} />
 
         {/* ── Main card ─────────────────────────────────────────────── */}
@@ -547,22 +586,16 @@ export default function LoginPage() {
 
           {/* Logo */}
           <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "2rem" }}>
-            <svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden>
-              <line x1="20" y1="7"  x2="7"  y2="30" stroke={p.border} strokeWidth="1.5"/>
-              <line x1="20" y1="7"  x2="33" y2="30" stroke={p.border} strokeWidth="1.5"/>
-              <line x1="7"  y1="30" x2="33" y2="30" stroke={p.border} strokeWidth="1.5"/>
-              <circle cx="20" cy="7"  r="4.5" fill={p.ink}/>
-              <circle cx="7"  cy="30" r="3.5" fill={p.ink3OnBase}/>
-              <circle cx="33" cy="30" r="3.5" fill={p.ink3OnBase}/>
-              <circle cx="20" cy="7"  r="2"   fill={p.accent}/>
-            </svg>
+            <HarborMark size={46} ink={p.ink} wave={p.ink3OnBase} accent={p.accent} />
             <div style={{ display: "flex", flexDirection: "column", gap: "1px", lineHeight: 1 }}>
-              <span style={{ fontFamily: "'DM Mono', monospace", fontWeight: 500, fontSize: "26px", letterSpacing: "0.12em", color: p.ink }}>
+              <span style={{
+                fontFamily: "var(--font-display), Georgia, serif",
+                fontWeight: 600, fontSize: "30px", letterSpacing: "-0.005em", color: p.ink,
+              }}>
                 HARBOR
               </span>
-              <span style={{ fontSize: "10px", color: p.ink3, letterSpacing: "0.04em", lineHeight: 1.4 }}>
-                Courier y carga aérea y marítima<br />
-                Casillero, consolidación y entrega
+              <span style={{ fontSize: "11px", color: p.ink3, lineHeight: 1.5, marginTop: "3px" }}>
+                Courier aéreo y marítimo de BM Cargo
               </span>
             </div>
           </div>
@@ -571,49 +604,40 @@ export default function LoginPage() {
           <div style={{
             background: p.surfaceHi,
             border: `1px solid ${p.border}`,
-            borderRadius: "8px",
+            borderRadius: "22px",
             overflow: "hidden",
             boxShadow: isDark
-              ? "0 1px 3px rgba(0,0,0,0.45), 0 4px 16px rgba(0,0,0,0.30)"
-              : "0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04)",
+              ? "0 2px 6px rgba(0,0,0,0.45), 0 28px 56px -24px rgba(0,0,0,0.80)"
+              : "0 2px 6px -2px rgba(74,58,38,0.08), 0 32px 64px -28px rgba(74,58,38,0.30)",
           }}>
-            {/* Card header */}
-            <div style={{
-              display: "flex", alignItems: "center", justifyContent: "space-between",
-              padding: "10px 16px", background: p.surface, borderBottom: `1px solid ${p.border}`,
-            }}>
-              <div style={{ display: "flex", gap: "5px", alignItems: "center" }}>
-                <div style={{ width: "8px", height: "8px", borderRadius: "50%", background: p.accent }} />
-                <div style={{ width: "8px", height: "8px", borderRadius: "50%", background: p.borderMid }} />
-                <div style={{ width: "8px", height: "8px", borderRadius: "50%", background: p.borderMid }} />
-              </div>
-              <span style={{ fontFamily: "'DM Mono', monospace", fontSize: "11px", color: p.ink3, letterSpacing: "0.06em" }}>
-                ACCESO AL SISTEMA
-              </span>
-              <span style={{
-                fontFamily: "'DM Mono', monospace", fontSize: "10px", color: "#fff",
-                background: p.accent, letterSpacing: "0.08em", padding: "2px 7px", borderRadius: "3px", fontWeight: 500,
-              }}>
-                BETA
-              </span>
-            </div>
-
             {/* Card body */}
             <div style={{ padding: "1.75rem 1.75rem 1.5rem" }}>
 
               {step === "credentials" ? (
                 <>
-                  <h1 style={{ fontSize: "17px", fontWeight: 600, color: p.ink, letterSpacing: "-0.02em", marginBottom: "3px" }}>
-                    Iniciar sesión
+                  <h1 style={{
+                    fontFamily: "var(--font-display), Georgia, serif",
+                    fontSize: "22px", fontWeight: 600, color: p.ink,
+                    letterSpacing: "-0.01em", lineHeight: 1.2,
+                    marginBottom: askSecret ? "4px" : "1.5rem",
+                  }}>
+                    {askSecret && !isCasillero ? "Entrá al sistema" : "Entrá a tu casillero"}
                   </h1>
-                  <p style={{ fontSize: "13px", color: p.ink2, marginBottom: "1.5rem" }}>
-                    Ingresa tus credenciales para continuar.
-                  </p>
+                  {askSecret && (
+                    <p style={{ fontSize: "13px", color: p.ink2, marginBottom: "1.5rem", lineHeight: 1.5 }}>
+                      {isCasillero
+                        ? "Confirmá que sos vos con los últimos 4 dígitos de tu teléfono."
+                        : "Escribí tu contraseña para entrar."}
+                    </p>
+                  )}
 
                   <form onSubmit={handleCredentials} noValidate>
                     {/* Username */}
                     <div style={{ marginBottom: ".875rem" }}>
-                      <label style={LABEL_S}>Usuario</label>
+                      {/* Ya sabemos quién es: al personal no se le llama "casillero". */}
+                      <label htmlFor="login-id" style={LABEL_S}>
+                        {askSecret && !isCasillero ? "Usuario" : "Casillero"}
+                      </label>
                       <div style={{ position: "relative" }}>
                         <svg aria-hidden style={{ position: "absolute", left: "11px", top: "50%", transform: "translateY(-50%)", width: "14px", height: "14px", color: p.ink3, pointerEvents: "none" }} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
                           <circle cx="8" cy="5.5" r="2.5"/>
@@ -622,8 +646,15 @@ export default function LoginPage() {
                         <input
                           type="text"
                           value={username}
-                          onChange={(e) => { setUsername(e.target.value); if (e.target.value.trim()) setErrUser(false); }}
-                          placeholder="tu.usuario"
+                          id="login-id"
+                          onChange={(e) => {
+                            setUsername(e.target.value);
+                            if (e.target.value.trim()) setErrUser(false);
+                            // Cambiar lo escrito vuelve al paso 1 y borra el código/contraseña.
+                            if (askSecret) { setAskSecret(false); setPassword(""); setError(null); }
+                          }}
+                          autoFocus
+                          placeholder="NIC-00001"
                           autoComplete="username"
                           autoCapitalize="none"
                           spellCheck={false}
@@ -631,15 +662,16 @@ export default function LoginPage() {
                         />
                       </div>
                       {errUser && (
-                        <span style={{ display: "block", marginTop: "4px", fontSize: "11px", color: p.accent, fontWeight: 500, fontFamily: "'DM Mono', monospace" }}>
-                          {"// campo requerido"}
+                        <span style={{ display: "block", marginTop: "5px", fontSize: "12px", color: p.danger, fontWeight: 500 }}>
+                          Escribí tu casillero o tu usuario.
                         </span>
                       )}
                     </div>
 
-                    {/* Password */}
+                    {/* Paso 2: código del casillero o contraseña del personal */}
+                    {askSecret && (
                     <div style={{ marginBottom: ".875rem" }}>
-                      <label style={LABEL_S}>Contraseña</label>
+                      <label htmlFor="login-secret" style={LABEL_S}>{isCasillero ? "Últimos 4 de tu teléfono" : "Contraseña"}</label>
                       <div style={{ position: "relative" }}>
                         <svg aria-hidden style={{ position: "absolute", left: "11px", top: "50%", transform: "translateY(-50%)", width: "14px", height: "14px", color: p.ink3, pointerEvents: "none" }} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
                           <rect x="3" y="7.5" width="10" height="7" rx="1.5"/>
@@ -649,8 +681,12 @@ export default function LoginPage() {
                           type={showPwd ? "text" : "password"}
                           value={password}
                           onChange={(e) => { setPassword(e.target.value); if (e.target.value) setErrPass(false); }}
-                          placeholder="••••••••"
-                          autoComplete="current-password"
+                          id="login-secret"
+                          autoFocus
+                          placeholder={isCasillero ? "0000" : "••••••••"}
+                          inputMode={isCasillero ? "numeric" : undefined}
+                          maxLength={isCasillero ? 4 : undefined}
+                          autoComplete={isCasillero ? "one-time-code" : "current-password"}
                           style={inputS(errPass, "10px 38px 10px 34px")}
                         />
                         <button
@@ -676,11 +712,12 @@ export default function LoginPage() {
                         </button>
                       </div>
                       {errPass && (
-                        <span style={{ display: "block", marginTop: "4px", fontSize: "11px", color: p.accent, fontWeight: 500, fontFamily: "'DM Mono', monospace" }}>
-                          {"// campo requerido"}
+                        <span style={{ display: "block", marginTop: "5px", fontSize: "12px", color: p.danger, fontWeight: 500 }}>
+                          {isCasillero ? "Escribí los últimos 4 dígitos de tu teléfono." : "Escribí tu contraseña."}
                         </span>
                       )}
                     </div>
+                    )}
 
                     {requiresChallenge && TURNSTILE_SITE_KEY && (
                       <div style={{ marginBottom: "1rem", display: "flex", justifyContent: "center" }}>
@@ -713,7 +750,7 @@ export default function LoginPage() {
                       Verificación en dos pasos
                     </h2>
                     <p style={{ fontSize: "12px", color: p.ink2, textAlign: "center", maxWidth: "260px", lineHeight: 1.5 }}>
-                      Ingresa el código de 6 dígitos de tu aplicación de autenticación.
+                      Ingresá el código de 6 dígitos de tu aplicación de autenticación.
                     </p>
                   </div>
 
@@ -730,7 +767,7 @@ export default function LoginPage() {
                       required
                       style={{
                         width: "100%", background: p.surface, border: `1px solid ${p.border}`,
-                        borderRadius: "5px", color: p.ink, fontFamily: "'DM Mono', monospace",
+                        borderRadius: "5px", color: p.ink, fontFamily: "var(--font-mono), ui-monospace, monospace",
                         fontSize: "20px", padding: "10px 12px", outline: "none",
                         textAlign: "center", letterSpacing: "0.2em",
                       }}
@@ -759,33 +796,31 @@ export default function LoginPage() {
               )}
             </div>
 
-            {/* Card footer */}
-            <div style={{ padding: "10px 1.75rem", background: p.surface, borderTop: `1px solid ${p.border}` }}>
-              <p style={{ fontSize: "12px", color: p.ink3, lineHeight: 1.5 }}>
-                ¿Primer acceso? Tu administrador te envía la contraseña inicial.
-              </p>
-            </div>
           </div>
+
+          <p style={{ marginTop: "1rem", fontSize: "12.5px", color: p.ink3OnBase, lineHeight: 1.5, textAlign: "center" }}>
+            ¿Todavía no tenés casillero? Escribile a BM Cargo y te lo crean en el momento.
+          </p>
         </main>
 
         {/* ── Corner BL: último acceso ──────────── */}
-        <div className="hm-cr" style={{ position: "fixed", bottom: "1.5rem", left: "1.75rem", zIndex: 1, display: "flex", flexDirection: "column", gap: "4px" }}>
-          <span style={{ fontFamily: "'DM Mono', monospace", fontSize: "10px", color: p.ink3OnBase, letterSpacing: "0.05em", textTransform: "uppercase" }}>
+        <div className="hm-cr" style={{ position: "fixed", bottom: "1.5rem", left: "1.75rem", zIndex: 1, display: lastAcceso === "—" ? "none" : "flex", flexDirection: "column", gap: "4px" }}>
+          <span style={{ fontSize: "11px", color: p.ink3OnBase }}>
             Último acceso
           </span>
-          <span style={{ fontFamily: "'DM Mono', monospace", fontSize: "11px", color: p.ink2OnBase }}>
+          <span style={{ fontSize: "12px", fontWeight: 500, color: p.ink2OnBase }}>
             {lastAcceso}
           </span>
         </div>
 
         {/* ── Corner BR: status pill + copyright ──────────────────── */}
         <div className="hm-cr" style={{ position: "fixed", bottom: "1.5rem", right: "1.75rem", zIndex: 1, display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "4px" }}>
-          <span style={{ display: "inline-flex", alignItems: "center", gap: "5px", fontFamily: "'DM Mono', monospace", fontSize: "10px", color: p.success, letterSpacing: "0.04em" }}>
-            <span style={{ width: "6px", height: "6px", borderRadius: "50%", background: p.success, animation: "hmPulse 2.5s ease-in-out infinite", flexShrink: 0 }} />
-            SISTEMA OPERATIVO
+          <span style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "11px", color: p.successText }}>
+            <span style={{ width: "6px", height: "6px", borderRadius: "50%", background: p.success, flexShrink: 0 }} />
+            Sistema en línea
           </span>
-          <span style={{ fontFamily: "'DM Mono', monospace", fontSize: "11px", color: p.ink2OnBase, marginTop: "4px" }}>
-            © 2026 BM CARGO
+          <span style={{ fontSize: "11px", color: p.ink3OnBase, marginTop: "4px" }}>
+            © 2026 BM Cargo
           </span>
         </div>
       </div>
@@ -816,7 +851,7 @@ export default function LoginPage() {
           backgroundSize: "80px 80px", opacity: isDark ? 0.08 : 0.14,
         }} />
 
-        {/* Triángulo */}
+        {/* La avioneta de la marca; el punto recorre el agua */}
         <svg
           ref={svgRef}
           id="hm-ov-svg"
@@ -827,16 +862,13 @@ export default function LoginPage() {
           aria-hidden
           style={{ marginBottom: "2.5rem" }}
         >
-          <line x1="36" y1="12" x2="66" y2="64" stroke={p.border} strokeWidth="1.5"/>
-          <line x1="66" y1="64" x2="6"  y2="64" stroke={p.border} strokeWidth="1.5"/>
-          <line x1="6"  y1="64" x2="36" y2="12" stroke={p.border} strokeWidth="1.5"/>
-          <circle cx="36" cy="12" r="6" fill={p.ink}/>
-          <circle cx="66" cy="64" r="5" fill={p.ink3OnBase}/>
-          <circle cx="6"  cy="64" r="5" fill={p.ink3OnBase}/>
+          <g transform="translate(0 2) scale(1.8)">
+            <HarborMark size={40} ink={p.ink} wave={p.ink3OnBase} />
+          </g>
           <circle
             ref={dotRef}
             id="hm-red-dot"
-            cx="36" cy="12" r="3"
+            cx="12" cy="54.5" r="3"
             fill={p.accent}
             style={{ transition: "cx 540ms cubic-bezier(0.4,0,0.2,1), cy 540ms cubic-bezier(0.4,0,0.2,1)" }}
           />
@@ -847,11 +879,9 @@ export default function LoginPage() {
           <p
             ref={nomRef}
             style={{
-              fontFamily: "'DM Mono', monospace",
-              fontSize: "11px",
+              fontSize: "11.5px",
               fontWeight: 500,
-              letterSpacing: "0.12em",
-              textTransform: "uppercase",
+              letterSpacing: "0.02em",
               color: p.ink3OnBase,
               marginBottom: "8px",
               opacity: 0,

@@ -229,7 +229,7 @@ export function OperationalDayScanner({
 
       {/* Result summary */}
       {diagnosis && !hasProblems && (
-        <div className="flex items-center gap-2 rounded-lg border border-[var(--color-success-300)] bg-[color-mix(in_srgb,var(--color-success-50)_50%,white)] px-3 py-2.5">
+        <div className="flex items-center gap-2 rounded-lg border border-[var(--color-success-300)] bg-[color-mix(in_srgb,var(--color-success-50)_50%,var(--color-surface))] px-3 py-2.5">
           <ShieldCheck className="text-[var(--color-success-700)]" style={{ width: "1.1rem", height: "1.1rem" }} />
           <div>
             <p className="text-sm font-semibold text-[var(--color-success-800)]">Sin problemas detectados</p>
@@ -255,8 +255,8 @@ export function OperationalDayScanner({
               key={f.key}
               className={`rounded-lg border p-3 ${
                 f.severity === "danger"
-                  ? "border-[var(--color-danger-300)] bg-[color-mix(in_srgb,var(--color-danger-50)_35%,white)]"
-                  : "border-[var(--color-warning-300)] bg-[color-mix(in_srgb,var(--color-warning-50)_35%,white)]"
+                  ? "border-[var(--color-danger-300)] bg-[color-mix(in_srgb,var(--color-danger-50)_35%,var(--color-surface))]"
+                  : "border-[var(--color-warning-300)] bg-[color-mix(in_srgb,var(--color-warning-50)_35%,var(--color-surface))]"
               }`}
             >
               <div className="flex flex-wrap items-center gap-2">
@@ -282,7 +282,7 @@ export function OperationalDayScanner({
       {/* Execution result */}
       {result && step === "done" && (
         <div className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-3 space-y-1 text-xs">
-          <p className="font-semibold uppercase tracking-wide text-[0.6875rem] text-[var(--color-text-muted)]">Resultado</p>
+          <p className="font-semibold tracking-[0.01em] text-[0.6875rem] text-[var(--color-text-muted)]">Resultado</p>
           {result.actionsTaken.length === 0 && result.errors.length === 0 && (
             <p className="text-[var(--color-text-muted)]">No se realizaron cambios.</p>
           )}
@@ -304,7 +304,7 @@ export function OperationalDayScanner({
         <div className="space-y-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-muted)] p-3">
           <div className="flex items-center gap-1.5">
             <Wrench className="text-[var(--color-text-muted)]" style={{ width: "0.8rem", height: "0.8rem" }} />
-            <span className="text-[0.6875rem] font-bold uppercase tracking-wide text-[var(--color-text-muted)]">
+            <span className="text-[0.6875rem] font-bold tracking-[0.01em] text-[var(--color-text-muted)]">
               Forzar y actualizar el cierre
             </span>
           </div>
@@ -326,7 +326,7 @@ export function OperationalDayScanner({
 
           {/* Note */}
           <div className="grid gap-1">
-            <label className="text-[0.6875rem] font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
+            <label className="text-[0.6875rem] font-semibold tracking-[0.01em] text-[var(--color-text-muted)]">
               Nota de justificación (requerida)
             </label>
             <textarea

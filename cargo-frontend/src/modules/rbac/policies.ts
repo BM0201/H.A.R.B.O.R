@@ -145,6 +145,10 @@ export const ROLE_CAPABILITIES: Record<RoleCode, Capability[]> = {
   MASTER: globalExcept(SYSTEM_ADMIN_ONLY),
   BRANCH_ADMIN: [
     CAPABILITIES.CUSTOMER_ACCESS_CODE_MANAGE,
+    // El admin de sucursal abre el casillero y entrega el acceso en un solo acto (y administra su barbería).
+    CAPABILITIES.CUSTOMER_VIEW,
+    CAPABILITIES.CUSTOMER_CREATE,
+    CAPABILITIES.CUSTOMER_EDIT,
     // [V2] Legacy cash capabilities kept in sync with backend policies.ts
     CAPABILITIES.CASH_VIEW,
     CAPABILITIES.CASH_OPEN,

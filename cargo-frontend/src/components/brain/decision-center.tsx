@@ -546,7 +546,7 @@ export function DecisionCenter() {
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full border border-[var(--color-master-200)] bg-[var(--color-master-50)] px-3 py-1 text-xs font-bold uppercase tracking-wide text-[var(--color-master-700)]">
+                <span className="rounded-full border border-[var(--color-master-200)] bg-[var(--color-master-50)] px-3 py-1 text-xs font-bold tracking-[0.01em] text-[var(--color-master-700)]">
                   Master
                 </span>
                 <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${systemState.tone}`}>
@@ -741,7 +741,7 @@ export function DecisionCenter() {
       {/* Quick chips */}
       <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-3 shadow-[var(--shadow-card)]">
         <div className="mb-2 flex items-center justify-between gap-3">
-          <p className="text-xs font-bold uppercase tracking-wide text-[var(--color-text-muted)]">Chips rápidos</p>
+          <p className="text-xs font-bold tracking-[0.01em] text-[var(--color-text-muted)]">Chips rápidos</p>
           <button
             type="button"
             className="text-xs font-bold text-[var(--color-master-700)] hover:text-[var(--color-master-600)]"
@@ -861,7 +861,7 @@ function PriorityItem({ decision, onOpen }: { decision: BrainDecision; onOpen: (
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="flex flex-wrap gap-2 text-[11px] font-bold uppercase">
+          <div className="flex flex-wrap gap-2 text-[11px] font-semibold">
             <span className={`rounded-full px-2 py-1 ${sevCls}`}>{decision.severity}</span>
             <span className="rounded-full bg-[var(--color-surface-alt)] px-2 py-1 text-[var(--color-text-muted)]">{decision.category}</span>
           </div>
@@ -900,7 +900,7 @@ function EmptyPanel({ label }: { label: string }) {
 function SummaryPill({ label, value }: { label: string; value: string | number }) {
   return (
     <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-alt)] p-3">
-      <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">{label}</div>
+      <div className="text-[11px] font-semibold tracking-[0.01em] text-[var(--color-text-muted)]">{label}</div>
       <div className="mt-1 font-extrabold text-[var(--color-text)]">{value}</div>
     </div>
   );

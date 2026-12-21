@@ -110,6 +110,34 @@ export function createPrismaReceivingRepository(): ReceivingRepository {
       });
     },
 
+    async findReceivedByNormalizedTracking(normalized) {
+      const p = await prisma.package.findUnique({
+        where: { originTrackingNumber: normalized },
+        select: {
+          id: true,
+          trackingCode: true,
+          status: true,
+          mode: true,
+          customerId: true,
+          weightOriginLb: true,
+          receivedAt: true,
+          customer: { select: { displayName: true, code: true } },
+        },
+      });
+      if (!p) return null;
+      return {
+        id: p.id,
+        trackingCode: p.trackingCode,
+        status: p.status,
+        mode: p.mode,
+        customerId: p.customerId,
+        customerName: p.customer?.displayName ?? null,
+        customerCode: p.customer?.code ?? null,
+        weightOriginLb: p.weightOriginLb == null ? null : Number(p.weightOriginLb),
+        receivedAt: p.receivedAt?.toISOString() ?? null,
+      };
+    },
+
     async findOpenPreAlertsByNormalizedTracking(normalized) {
       const rows = await prisma.preAlert.findMany({
         where: { originTrackingNumber: normalized, matchedAt: null },

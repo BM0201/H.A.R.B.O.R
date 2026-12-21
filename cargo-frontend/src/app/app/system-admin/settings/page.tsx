@@ -89,7 +89,7 @@ export default function SettingsPage() {
       <div
         className="w-full py-8 px-6"
         style={{
-          background: "linear-gradient(135deg, var(--color-system-admin-500), var(--color-system-admin-700))",
+          background: "var(--color-system-admin-700)",
         }}
       >
         <div className="max-w-7xl mx-auto">
@@ -106,9 +106,9 @@ export default function SettingsPage() {
       <div className="max-w-7xl mx-auto px-6 py-6 space-y-6">
         {/* Notice */}
         {notice && (
-          <div className="rounded-lg bg-blue-50 border border-blue-200 px-4 py-3 text-sm text-blue-800 flex items-center justify-between">
+          <div className="rounded-lg bg-[var(--color-info-50)] border border-[var(--color-info-200)] px-4 py-3 text-sm text-[var(--color-info-800)] flex items-center justify-between">
             <span>{notice}</span>
-            <button onClick={() => setNotice("")} className="text-blue-600 hover:text-blue-800">
+            <button onClick={() => setNotice("")} className="text-[var(--color-info-600)] hover:text-[var(--color-info-800)]">
               <X className="h-4 w-4" />
             </button>
           </div>
@@ -126,10 +126,10 @@ export default function SettingsPage() {
         </div>
 
         {showAdd && (
-          <div className="bg-white rounded-xl border border-[var(--color-border)] p-4">
+          <div className="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] p-4">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Clave</label>
+                <label className="block text-sm font-medium text-[var(--color-text-secondary)] mb-1">Clave</label>
                 <input
                   type="text"
                   value={newKey}
@@ -139,7 +139,7 @@ export default function SettingsPage() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Valor</label>
+                <label className="block text-sm font-medium text-[var(--color-text-secondary)] mb-1">Valor</label>
                 <input
                   type="text"
                   value={newValue}
@@ -159,7 +159,7 @@ export default function SettingsPage() {
                 </button>
                 <button
                   onClick={() => setShowAdd(false)}
-                  className="px-4 py-2 rounded-lg text-sm font-semibold text-gray-600 border border-gray-200 hover:bg-gray-50"
+                  className="px-4 py-2 rounded-lg text-sm font-semibold text-[var(--color-text-secondary)] border border-[var(--color-border)] hover:bg-[var(--color-surface-muted)]"
                 >
                   Cancelar
                 </button>
@@ -172,29 +172,29 @@ export default function SettingsPage() {
         {loading ? (
           <div className="flex items-center justify-center py-16">
             <Loader2 className="h-6 w-6 animate-spin text-[var(--color-system-admin-500)]" />
-            <span className="ml-2 text-sm text-gray-500">Cargando configuraciones...</span>
+            <span className="ml-2 text-sm text-[var(--color-text-muted)]">Cargando configuraciones...</span>
           </div>
         ) : settings.length === 0 ? (
-          <div className="text-center py-16 text-gray-500">
-            <Settings className="h-12 w-12 mx-auto mb-3 text-gray-300" />
+          <div className="text-center py-16 text-[var(--color-text-muted)]">
+            <Settings className="h-12 w-12 mx-auto mb-3 text-[var(--color-text-soft)]" />
             <p className="font-semibold">No hay configuraciones</p>
             <p className="text-sm mt-1">Agrega una usando el botón superior</p>
           </div>
         ) : (
-          <div className="bg-white rounded-xl shadow-sm border border-[var(--color-border)] overflow-hidden">
+          <div className="bg-[var(--color-surface)] rounded-xl shadow-sm border border-[var(--color-border)] overflow-hidden">
             <table className="w-full text-sm">
               <thead>
-                <tr className="bg-gray-50 border-b border-[var(--color-border)]">
-                  <th className="text-left px-4 py-3 font-semibold text-gray-700">Clave</th>
-                  <th className="text-left px-4 py-3 font-semibold text-gray-700">Valor</th>
-                  <th className="text-left px-4 py-3 font-semibold text-gray-700">Última Actualización</th>
-                  <th className="text-right px-4 py-3 font-semibold text-gray-700">Acciones</th>
+                <tr className="bg-[var(--color-surface-muted)] border-b border-[var(--color-border)]">
+                  <th className="text-left px-4 py-3 font-semibold text-[var(--color-text-secondary)]">Clave</th>
+                  <th className="text-left px-4 py-3 font-semibold text-[var(--color-text-secondary)]">Valor</th>
+                  <th className="text-left px-4 py-3 font-semibold text-[var(--color-text-secondary)]">Última Actualización</th>
+                  <th className="text-right px-4 py-3 font-semibold text-[var(--color-text-secondary)]">Acciones</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--color-border)]">
                 {settings.map((s) => (
-                  <tr key={s.id} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-4 py-3 font-mono text-xs font-medium text-gray-900">{s.key}</td>
+                  <tr key={s.id} className="hover:bg-[var(--color-surface-muted)] transition-colors">
+                    <td className="px-4 py-3 font-mono text-xs font-medium text-[var(--color-text)]">{s.key}</td>
                     <td className="px-4 py-3">
                       {editKey === s.key ? (
                         <div className="flex items-center gap-2">
@@ -208,29 +208,29 @@ export default function SettingsPage() {
                           <button
                             onClick={() => handleSave(s.key, editValue)}
                             disabled={busy}
-                            className="p-1 rounded text-green-600 hover:bg-green-50"
+                            className="p-1 rounded text-[var(--color-success-600)] hover:bg-[var(--color-success-50)]"
                           >
                             <Save className="h-4 w-4" />
                           </button>
                           <button
                             onClick={() => setEditKey("")}
-                            className="p-1 rounded text-gray-400 hover:bg-gray-100"
+                            className="p-1 rounded text-[var(--color-text-soft)] hover:bg-[var(--color-surface-alt)]"
                           >
                             <X className="h-4 w-4" />
                           </button>
                         </div>
                       ) : (
-                        <span className="text-gray-700">{s.value}</span>
+                        <span className="text-[var(--color-text-secondary)]">{s.value}</span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-xs text-gray-500">
+                    <td className="px-4 py-3 text-xs text-[var(--color-text-muted)]">
                       {new Date(s.updatedAt).toLocaleString()}
                     </td>
                     <td className="px-4 py-3 text-right">
                       {editKey !== s.key && (
                         <button
                           onClick={() => { setEditKey(s.key); setEditValue(s.value); }}
-                          className="p-1.5 rounded-lg hover:bg-blue-50 text-blue-600"
+                          className="p-1.5 rounded-lg hover:bg-[var(--color-info-50)] text-[var(--color-info-600)]"
                           title="Editar"
                         >
                           <Edit2 className="h-4 w-4" />

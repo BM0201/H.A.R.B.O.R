@@ -731,6 +731,9 @@ model SaleOrder {
   discountTotal     Decimal         @default(0)
   taxTotal          Decimal         @default(0)
   grandTotal        Decimal         @default(0)
+  /// Moneda de los montos de arriba: el flete se cotiza en USD y la barberia en NIO.
+  /// Sin esto los tableros sumaban cordobas con dolares en un solo numero.
+  currencyCode      CurrencyCode    @default(NIO)
   requiresTransport Boolean         @default(false)
   transportAmount   Decimal         @default(0)
   notes             String?

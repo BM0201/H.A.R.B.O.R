@@ -25,6 +25,19 @@ type ScanPreview = {
   recipientName: string;
 };
 
+type Found = {
+  id: string;
+  trackingCode: string;
+  status: string;
+  mode: string;
+  customerId: string | null;
+  customerName: string | null;
+  customerCode: string | null;
+  weightOriginLb: number | null;
+  receivedAt: string | null;
+  next: "weigh" | "assign-owner" | "done";
+};
+
 type ReceiveResult = {
   outcome: "ASSIGNED" | "ORPHAN" | "MODE_REVIEW";
   carrierGuess: string;
@@ -60,6 +73,8 @@ export default function ReceivingPage() {
   const [declaredValue, setDeclaredValue] = useState("");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<ReceiveResult | null>(null);
+  // Segundo momento: el paquete ya se confirmó en Doral y vuelve a escanearse acá.
+  const [found, setFound] = useState<Found | null>(null);
   const barcodeRef = useRef<HTMLInputElement>(null);
 
   const resetForNext = useCallback(() => {
@@ -70,6 +85,7 @@ export default function ReceivingPage() {
     setDims({ l: "", w: "", h: "" });
     setDeclaredValue("");
     setResult(null);
+    setFound(null);
     barcodeRef.current?.focus();
   }, []);
 
@@ -89,6 +105,15 @@ export default function ReceivingPage() {
       const data = unwrapApiData(json) as ScanPreview;
       setPreview(data);
       if (data.suggestedMode) setMode(data.suggestedMode);
+
+      // ¿Ya entró? Entonces esto es el pesaje, no una confirmación nueva.
+      const look = await apiFetch(`/api/receiving/lookup?tracking=${encodeURIComponent(barcode.trim())}`);
+      if (look.ok) {
+        const { found: hit } = unwrapApiData(await look.json()) as { found: Found | null };
+        setFound(hit);
+        if (hit?.next === "done") toast("Ese paquete ya fue pesado.", { icon: "✅" });
+        if (hit?.next === "assign-owner") toast("Ese paquete no tiene dueño: asignalo en la bandeja.", { icon: "📦" });
+      }
     } finally {
       setBusy(false);
     }
@@ -98,18 +123,12 @@ export default function ReceivingPage() {
     async (override = false) => {
       setBusy(true);
       try {
-        const w = weight.trim() ? Number(weight) : null;
         const body = {
           rawBarcode: barcode.trim(),
           labelRecipientRaw: label.trim() || null,
           declaredMode: mode,
           originBranchId: branchId || null,
           declaredValue: declaredValue.trim() ? Number(declaredValue) : null,
-          weightOriginLb: w,
-          lengthIn: dims.l ? Number(dims.l) : null,
-          widthIn: dims.w ? Number(dims.w) : null,
-          heightIn: dims.h ? Number(dims.h) : null,
-          weightSource: "MANUAL" as const,
           overrideModeMismatch: override,
         };
         const res = await apiFetch("/api/receiving/receive", { method: "POST", body: JSON.stringify(body) });
@@ -157,13 +176,42 @@ export default function ReceivingPage() {
         setResult(data);
         if (data.outcome === "ORPHAN") toast("Huérfano — sin pre-alerta. Va a la bandeja.", { icon: "📦" });
         else if (data.outcome === "MODE_REVIEW") toast("Recibido con discrepancia de modalidad — marcado para revisión.", { icon: "⚠️" });
-        else toast.success(`Recibido: ${data.package.trackingCode}`);
+        else toast.success(`Confirmado en Doral: ${data.package.trackingCode}`);
       } finally {
         setBusy(false);
       }
     },
-    [barcode, label, mode, branchId, declaredValue, weight, dims],
+    [barcode, label, mode, branchId, declaredValue],
   );
+
+  const doMeasure = useCallback(async () => {
+    if (!found) return;
+    const w = Number(weight);
+    if (!(w > 0)) return void toast.error("Poné el peso en libras.");
+    setBusy(true);
+    try {
+      const res = await apiFetch(`/api/receiving/packages/${found.id}/measure`, {
+        method: "POST",
+        body: JSON.stringify({
+          weightOriginLb: w,
+          lengthIn: dims.l ? Number(dims.l) : null,
+          widthIn: dims.w ? Number(dims.w) : null,
+          heightIn: dims.h ? Number(dims.h) : null,
+          weightSource: "MANUAL" as const,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        toast.error(json.error?.message ?? "No se pudo pesar");
+        return;
+      }
+      const pkg = unwrapApiData(json) as ReceiveResult["package"];
+      setResult({ outcome: "ASSIGNED", carrierGuess: "", normalizedTracking: "", package: pkg });
+      toast.success(`Pesado y cotizado: ${pkg.trackingCode}`);
+    } finally {
+      setBusy(false);
+    }
+  }, [found, weight, dims]);
 
   if (sessionState.status === "loading") {
     return <div className="p-6 text-sm text-[var(--color-text-muted)]">Cargando…</div>;
@@ -171,26 +219,16 @@ export default function ReceivingPage() {
 
   return (
     <section className="mx-auto max-w-3xl space-y-6 p-1">
-      <header className="flex items-center gap-3">
-        <div className="rounded-lg bg-[var(--color-warehouse-origin-50,#ecfdf5)] p-2">
-          <Package className="h-5 w-5 text-[var(--color-warehouse-origin-600,#059669)]" />
-        </div>
-        <div>
-          <h1 className="text-xl font-bold tracking-tight text-[var(--color-text)]">Recepción en origen</h1>
-          <p className="text-sm text-[var(--color-text-muted)]">
-            Identificación contra pre-alerta, pesaje y cotización — bodega de Doral.
-          </p>
-        </div>
-        <Link
-          href="/app/warehouse/orphans"
-          className="ml-auto text-sm font-medium text-[var(--color-primary-600)] hover:underline"
-        >
-          Bandeja de huérfanos →
+      <div className="flex justify-end">
+        <Link href="/app/warehouse/orphans">
+          <Button variant="secondary" size="sm" icon={<Package className="h-4 w-4" />}>
+            Bandeja de huérfanos
+          </Button>
         </Link>
-      </header>
+      </div>
 
       {result ? (
-        <ResultCard result={result} onNext={resetForNext} />
+        <ResultCard result={result} onNext={resetForNext} pesado={result.normalizedTracking === ""} />
       ) : (
         <>
           {/* 1. Escaneo */}
@@ -199,7 +237,8 @@ export default function ReceivingPage() {
               <label className="flex items-center gap-2 text-sm font-semibold text-[var(--color-text)]">
                 <ScanLine className="h-4 w-4" /> Código de barras del carrier
               </label>
-              <div className="flex gap-2">
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <div className="flex-1">
                 <Input
                   ref={barcodeRef}
                   autoFocus
@@ -209,23 +248,73 @@ export default function ReceivingPage() {
                     if (e.key === "Enter") void doScan();
                   }}
                   placeholder="Escaneá o tecleá el tracking"
-                  className="font-mono"
+                  className="font-mono text-lg h-12"
                   style={{ fontVariantNumeric: "tabular-nums" }}
                 />
-                <Button onClick={() => void doScan()} loading={busy} disabled={barcode.trim().length < 3}>
+                </div>
+                <Button
+                  onClick={() => void doScan()}
+                  loading={busy}
+                  disabled={barcode.trim().length < 3}
+                  className="h-12 w-full sm:w-auto"
+                >
                   Leer
                 </Button>
               </div>
               <Input
                 value={label}
                 onChange={(e) => setLabel(e.target.value)}
-                placeholder="Línea de destinatario de la etiqueta (opcional — solo pre-llena)"
+                placeholder="Nombre que trae la etiqueta"
+                hint="Opcional: solo pre-llena el nombre, no asigna dueño."
               />
             </div>
           </Card>
 
-          {/* 2. Previsualización del match */}
-          {preview && (
+          {/* 2. Ya confirmado en Doral: esto es el segundo momento. */}
+          {found && (
+            <Card>
+              <div className="space-y-2 text-sm">
+                <p className="flex items-center gap-2 font-semibold text-[var(--color-text)]">
+                  <CheckCircle2 className="h-4 w-4 text-[var(--color-success-600)]" />
+                  Ya confirmado en Doral
+                </p>
+                <div className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1.5">
+                  <span className="text-[var(--color-text-muted)]">Paquete</span>
+                  <span className="font-mono">{found.trackingCode}</span>
+                  <span className="text-[var(--color-text-muted)]">Dueño</span>
+                  <span>
+                    {found.customerName
+                      ? `${found.customerName} · ${found.customerCode ?? ""}`
+                      : "sin dueño todavía"}
+                  </span>
+                  {found.receivedAt && (
+                    <>
+                      <span className="text-[var(--color-text-muted)]">Confirmado</span>
+                      <span>{new Date(found.receivedAt).toLocaleDateString("es-NI")}</span>
+                    </>
+                  )}
+                </div>
+                {found.next === "weigh" && (
+                  <p className="text-[var(--color-text-muted)]">Falta pesarlo. Ponelo en la balanza.</p>
+                )}
+                {found.next === "done" && (
+                  <p className="text-[var(--color-text-muted)]">
+                    Ya pesado: {found.weightOriginLb?.toFixed(1)} lb. No hay nada más que hacerle acá.
+                  </p>
+                )}
+                {found.next === "assign-owner" && (
+                  <Link href="/app/warehouse/orphans">
+                    <Button variant="secondary" size="sm" icon={<Package className="h-4 w-4" />}>
+                      Asignarle casillero
+                    </Button>
+                  </Link>
+                )}
+              </div>
+            </Card>
+          )}
+
+          {/* 3. Previsualización del match — sólo si el paquete es nuevo. */}
+          {preview && !found && (
             <Card>
               <div className="space-y-3 text-sm">
                 <div className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1.5">
@@ -259,35 +348,42 @@ export default function ReceivingPage() {
                     </button>
                   ))}
                 </div>
+                <div className="max-w-[12rem]">
+                  <LabeledInput
+                    label="Valor declarado (opcional)"
+                    value={declaredValue}
+                    onChange={setDeclaredValue}
+                    placeholder="USD"
+                  />
+                </div>
+                <Button onClick={() => void doReceive(false)} loading={busy} icon={<ArrowRight className="h-4 w-4" />}>
+                  Confirmar en Doral
+                </Button>
+                <p className="text-xs text-[var(--color-text-soft)]">
+                  Se pesa cuando llegue acá: escaneá el mismo código otra vez y la balanza manda.
+                </p>
               </div>
             </Card>
           )}
 
-          {/* 3. Pesaje + cotización */}
-          {preview && (
+          {/* 4. Pesaje + cotización — el segundo momento, acá en Nicaragua. */}
+          {found?.next === "weigh" && (
             <Card>
               <div className="space-y-3">
                 <label className="flex items-center gap-2 text-sm font-semibold text-[var(--color-text)]">
                   <Scale className="h-4 w-4" /> Pesaje y medición
                 </label>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  <LabeledInput label="Peso (lb)" value={weight} onChange={setWeight} placeholder="0.0" />
+                  <LabeledInput label="Peso (lb)" value={weight} onChange={setWeight} placeholder="0.0" autoFocus />
                   <LabeledInput label="Largo (in)" value={dims.l} onChange={(v) => setDims((d) => ({ ...d, l: v }))} />
                   <LabeledInput label="Ancho (in)" value={dims.w} onChange={(v) => setDims((d) => ({ ...d, w: v }))} />
                   <LabeledInput label="Alto (in)" value={dims.h} onChange={(v) => setDims((d) => ({ ...d, h: v }))} />
                 </div>
-                <LabeledInput
-                  label="Valor declarado (opcional)"
-                  value={declaredValue}
-                  onChange={setDeclaredValue}
-                  placeholder="USD"
-                />
                 <p className="text-xs text-[var(--color-text-soft)]">
-                  Las dimensiones se guardan siempre. El volumétrico no entra en el cobro hasta que el dueño lo
-                  decida (D-1).
+                  Las dimensiones se guardan siempre. El peso volumétrico todavía no se cobra.
                 </p>
-                <Button onClick={() => void doReceive(false)} loading={busy} icon={<ArrowRight className="h-4 w-4" />}>
-                  Recibir paquete
+                <Button onClick={() => void doMeasure()} loading={busy} icon={<Scale className="h-4 w-4" />}>
+                  Pesar y cotizar
                 </Button>
               </div>
             </Card>
@@ -303,11 +399,13 @@ function LabeledInput({
   value,
   onChange,
   placeholder,
+  autoFocus,
 }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
   placeholder?: string;
+  autoFocus?: boolean;
 }) {
   return (
     <label className="block text-xs font-medium text-[var(--color-text-muted)]">
@@ -315,6 +413,7 @@ function LabeledInput({
       <Input
         value={value}
         onChange={(e) => onChange(e.target.value)}
+        autoFocus={autoFocus}
         inputMode="decimal"
         placeholder={placeholder}
         className="mt-1 font-mono"
@@ -324,7 +423,7 @@ function LabeledInput({
   );
 }
 
-function ResultCard({ result, onNext }: { result: ReceiveResult; onNext: () => void }) {
+function ResultCard({ result, onNext, pesado }: { result: ReceiveResult; onNext: () => void; pesado?: boolean }) {
   const p = result.package;
   const isOrphan = result.outcome === "ORPHAN";
   return (
@@ -340,7 +439,13 @@ function ResultCard({ result, onNext }: { result: ReceiveResult; onNext: () => v
             <p className="text-lg font-bold text-[var(--color-text)]">
               {p.trackingCode}
               <span className="ml-2 text-sm font-normal text-[var(--color-text-muted)]">
-                {isOrphan ? "huérfano" : result.outcome === "MODE_REVIEW" ? "recibido · revisar modalidad" : "recibido"}
+                {isOrphan
+                  ? "huérfano"
+                  : result.outcome === "MODE_REVIEW"
+                    ? "recibido · revisar modalidad"
+                    : pesado
+                      ? "pesado y cotizado"
+                      : "confirmado en Doral"}
               </span>
             </p>
             <p className="text-xs text-[var(--color-text-soft)]">

@@ -68,7 +68,7 @@ function PaqueteDetalle() {
         </div>
       </div>
 
-      <h2 style={{ fontSize: "0.82rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--color-text-soft, #78716C)", margin: "0 0 0.9rem" }}>
+      <h2 style={{ fontSize: "0.82rem", fontWeight: 700, letterSpacing: "0.01em", color: "var(--color-text-soft, #78716C)", margin: "0 0 0.9rem" }}>
         Recorrido
       </h2>
       <ol style={{ listStyle: "none", margin: 0, padding: 0 }}>

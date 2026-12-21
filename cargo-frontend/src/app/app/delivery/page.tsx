@@ -33,6 +33,12 @@ type Here = { lat: number; lng: number };
 
 const pt = (p: Here) => `${p.lat},${p.lng}`;
 
+/** Suma del flete de la parada; null si ningún paquete tiene monto. */
+function stopTotal(s: Stop): number | null {
+  const conMonto = s.packages.filter((p) => p.amount != null);
+  return conMonto.length ? conMonto.reduce((a, p) => a + (p.amount ?? 0), 0) : null;
+}
+
 /** Con pin: navegación directa al punto. Sin pin: búsqueda por la dirección escrita. */
 const stopMapUrl = (s: Stop) =>
   s.location
@@ -53,17 +59,23 @@ function fullRouteUrl(stops: Stop[], here: Here | null) {
   );
 }
 
+async function deliverPackage(id: string): Promise<string | null> {
+  const res = await apiFetch(`/api/delivery/${id}/deliver`, { method: "POST", body: "{}" });
+  if (res.ok) return null;
+  const json = await res.json().catch(() => null);
+  return json?.error?.message ?? "No se pudo marcar como entregado";
+}
+
 function PackageLine({ p, onDelivered }: { p: StopPackage; onDelivered: () => void }) {
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const deliver = async () => {
     setBusy(true);
-    const res = await apiFetch(`/api/delivery/${p.id}/deliver`, { method: "POST", body: "{}" });
-    const json = await res.json().catch(() => null);
+    const error = await deliverPackage(p.id);
     setBusy(false);
-    if (!res.ok) {
-      toast.error(json?.error?.message ?? "No se pudo marcar como entregado");
+    if (error) {
+      toast.error(error);
       setConfirming(false);
       return;
     }
@@ -96,6 +108,49 @@ function PackageLine({ p, onDelivered }: { p: StopPackage; onDelivered: () => vo
         </Button>
       )}
     </li>
+  );
+}
+
+/** Toda la parada de una: el cliente recibe sus paquetes juntos. */
+function StopDeliverAll({ stop, onDone }: { stop: Stop; onDone: () => void }) {
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const n = stop.packages.length;
+
+  const deliverAll = async () => {
+    setBusy(true);
+    const errors: string[] = [];
+    for (const p of stop.packages) {
+      const error = await deliverPackage(p.id);
+      if (error) errors.push(`${p.trackingCode}: ${error}`);
+    }
+    setBusy(false);
+    setConfirming(false);
+    if (errors.length) toast.error(errors[0]);
+    else toast.success(`${n} paquetes entregados a ${stop.name.split(" ")[0]}`);
+    onDone();
+  };
+
+  if (confirming) {
+    return (
+      <div className="flex items-center justify-end gap-2">
+        <Button variant="ghost" size="sm" onClick={() => setConfirming(false)} disabled={busy}>
+          No
+        </Button>
+        <Button variant="success" loading={busy} onClick={() => void deliverAll()}>
+          Sí, entregué los {n}
+        </Button>
+      </div>
+    );
+  }
+  return (
+    <Button
+      className="w-full"
+      icon={<PackageCheck className="h-4 w-4" />}
+      onClick={() => setConfirming(true)}
+    >
+      Entregar los {n}
+    </Button>
   );
 }
 
@@ -141,16 +196,27 @@ export default function DeliveryPage() {
   return (
     <section className="mx-auto max-w-2xl space-y-5">
       <header className="flex items-center justify-between gap-3">
-        <div>
+        <div className="min-w-0">
           <p className="text-base font-medium text-[var(--color-text)]">
             {loading && !queue
               ? "Cargando paradas…"
               : `${stops.length} parada${stops.length === 1 ? "" : "s"} · ${pkgCount} paquete${pkgCount === 1 ? "" : "s"} para entregar`}
-            {queue && queue.upcomingCount > 0 && ` · ${queue.upcomingCount} más vienen en camino`}
           </p>
+          {queue && queue.upcomingCount > 0 && (
+            <p className="text-sm text-[var(--color-text-muted)]">
+              {queue.upcomingCount === 1 ? "1 más viene en camino" : `${queue.upcomingCount} más vienen en camino`}
+            </p>
+          )}
         </div>
-        <Button variant="ghost" size="sm" icon={<RefreshCw className="h-4 w-4" />} onClick={load} loading={loading}>
-          Actualizar
+        <Button
+          variant="ghost"
+          size="sm"
+          className="shrink-0"
+          icon={<RefreshCw className="h-4 w-4" />}
+          onClick={load}
+          loading={loading}
+        >
+          <span className="hidden sm:inline">Actualizar</span>
         </Button>
       </header>
 
@@ -249,6 +315,19 @@ export default function DeliveryPage() {
                   <PackageLine key={p.id} p={p} onDelivered={load} />
                 ))}
               </ul>
+
+              {/* El flete de la parada entera: lo que el cliente tiene que pagar por
+                  todo lo que recibe hoy. Si ya pagó en caja, no se le vuelve a cobrar. */}
+              {stopTotal(s) != null && (
+                <p className="flex items-center justify-between border-t border-[var(--color-border)] pt-3 text-sm">
+                  <span className="text-[var(--color-text-muted)]">Flete de esta parada</span>
+                  <span className="text-base font-bold tabular-nums text-[var(--color-text)]">
+                    ${stopTotal(s)!.toFixed(2)}
+                  </span>
+                </p>
+              )}
+
+              {s.packages.length > 1 && <StopDeliverAll stop={s} onDone={load} />}
             </Card>
           </li>
         ))}

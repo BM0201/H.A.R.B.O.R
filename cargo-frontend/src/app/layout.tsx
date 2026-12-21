@@ -1,7 +1,7 @@
 import "./globals.css";
 import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { DM_Mono, Fraunces, Inter } from "next/font/google";
 import { headers } from "next/headers";
 import { ToastContainer } from "@/components/ui/toast";
 
@@ -11,6 +11,23 @@ const inter = Inter({
   variable: "--font-inter",
 });
 
+// Serif humanista para los titulares: le da a HARBOR una voz hecha a mano.
+// Los datos siguen en Inter (cifras tabulares, identificadores sin ambigüedad).
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-display",
+  axes: ["SOFT", "opsz"],
+});
+
+// Monoespaciada solo para lo que se dicta y se teclea: casilleros, trackings, AWB.
+const dmMono = DM_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  display: "swap",
+  variable: "--font-mono",
+});
+
 export const metadata: Metadata = {
   title: "HARBOR",
   description: "Sistema de courier y carga aérea y marítima de BM CARGO — casillero, consolidación, aduana y entrega.",
@@ -18,8 +35,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#EBEEF0" },
-    { media: "(prefers-color-scheme: dark)", color: "#12171B" },
+    { media: "(prefers-color-scheme: light)", color: "#F2EEE6" },
+    { media: "(prefers-color-scheme: dark)", color: "#191714" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -31,7 +48,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const nonce = (await headers()).get("x-nonce") ?? undefined;
 
   return (
-    <html lang="es" className={inter.variable} suppressHydrationWarning>
+    <html lang="es" className={`${inter.variable} ${fraunces.variable} ${dmMono.variable}`} suppressHydrationWarning>
       <body className="min-h-screen" suppressHydrationWarning>
         {/* Runs before first paint to avoid FOUC on theme reload. Prefers the
             per-user key (harbor-theme-<userId>) over the shared global key —

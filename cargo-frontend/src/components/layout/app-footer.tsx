@@ -5,7 +5,7 @@ export function AppFooter() {
         <span className="font-medium tracking-wide">HARBOR &nbsp;·&nbsp; BM Cargo — courier aéreo y marítimo</span>
         <span className="flex items-center gap-2">
           <span className="hm-pulse-dot" />
-          <span className="font-medium">Operacion segura</span>
+          <span className="font-medium">Operación segura</span>
         </span>
       </div>
     </footer>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { HarborMark } from "@/components/brand/harbor-mark";
 
 /* Misma paleta que login/page.tsx, en sus dos variantes — el splash se pinta
    ANTES de que AppLayout resuelva la sesión, así que no puede depender de las
@@ -36,15 +37,15 @@ const SPLASH_VARS = (p: Record<string, string>) =>
     .join(" ");
 
 const NODES = [
-  { cx: 36, cy: 12 },
-  { cx: 66, cy: 64 },
-  { cx:  6, cy: 64 },
+  { cx: 12, cy: 54.5 },
+  { cx: 36, cy: 54.5 },
+  { cx: 60, cy: 54.5 },
 ];
 
 /**
  * Pantalla de carga de HARBOR.
- * Misma estética que la animación de login: fondo grafito, triángulo con punto
- * petróleo recorriendo los vértices, barra de progreso indeterminada.
+ * Misma estética que la animación de login: la avioneta anfibia de la marca
+ * con un punto petróleo recorriendo el agua, y barra de progreso indeterminada.
  * Se usa mientras el AppLayout verifica la sesión y renderiza el shell.
  *
  * La paleta sale de variables CSS por `[data-theme]` (aplicado por el script
@@ -118,7 +119,7 @@ export function HarborSplash() {
         }}
       />
 
-      {/* Triángulo con punto rojo animado */}
+      {/* Avión híbrido con punto rojo animado */}
       <svg
         width="96"
         height="96"
@@ -127,12 +128,9 @@ export function HarborSplash() {
         aria-hidden
         style={{ position: "relative", zIndex: 1 }}
       >
-        <line x1="36" y1="12" x2="66" y2="64" stroke="var(--splash-border)" strokeWidth="1.5" />
-        <line x1="66" y1="64" x2="6"  y2="64" stroke="var(--splash-border)" strokeWidth="1.5" />
-        <line x1="6"  y1="64" x2="36" y2="12" stroke="var(--splash-border)" strokeWidth="1.5" />
-        <circle cx="36" cy="12" r="6" fill="var(--splash-ink)" />
-        <circle cx="66" cy="64" r="5" fill="var(--splash-ink3)" />
-        <circle cx="6"  cy="64" r="5" fill="var(--splash-ink3)" />
+        <g transform="translate(0 2) scale(1.8)">
+          <HarborMark size={40} ink="var(--splash-ink)" wave="var(--splash-ink3)" />
+        </g>
         <circle
           ref={dotRef}
           cx="36"

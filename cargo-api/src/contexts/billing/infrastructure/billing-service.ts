@@ -8,7 +8,7 @@
  *   (`documentMode`, factura manual, orden de entrega). Cambia QUÉ se factura.
  */
 import { randomBytes } from "node:crypto";
-import type { Prisma } from "@prisma/client";
+import type { CurrencyCode, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { logAuditEvent } from "@/modules/audit/service";
 import { appendCargoTimeline } from "@/modules/cargo-timeline/append";
@@ -105,6 +105,8 @@ export async function billFreightForPickup(input: {
         status: "PENDING_PAYMENT",
         subtotal: invoice.grandTotal,
         grandTotal: invoice.grandTotal,
+        // buildFreightInvoice ya rechaza mezclar monedas, asi que esta es la del lote.
+        currencyCode: invoice.currency as CurrencyCode,
         requiresTransport: false,
         saleOccurredAt: new Date(),
         lines: {

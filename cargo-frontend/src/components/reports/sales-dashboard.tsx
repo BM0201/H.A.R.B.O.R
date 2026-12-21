@@ -141,7 +141,7 @@ function KpiCard({
       <div className={`absolute top-0 left-0 right-0 h-[3px] ${color}`} />
       <div className="flex items-start justify-between gap-2 mt-1">
         <div className="min-w-0">
-          <p className="text-[0.65rem] font-bold uppercase tracking-[0.1em] text-[var(--color-text-muted)] mb-1.5">{label}</p>
+          <p className="text-[0.65rem] font-bold tracking-[0.01em] text-[var(--color-text-muted)] mb-1.5">{label}</p>
           <p className="hm-num-lg">{value}</p>
           {sub && <p className="mt-1 text-[0.625rem] text-[var(--color-text-soft)] truncate">{sub}</p>}
         </div>
@@ -395,16 +395,16 @@ export function SalesDashboard({ masterMode = false, defaultBranchId = "", branc
         </div>
         <div className="p-4 flex flex-wrap gap-3 items-end bg-[var(--color-surface-alt)/40]">
           <label className="grid gap-1 min-w-[130px]">
-            <span className="text-[0.6875rem] font-semibold text-[var(--color-text-muted)] uppercase tracking-wide">Desde</span>
+            <span className="text-[0.6875rem] font-semibold text-[var(--color-text-muted)] tracking-[0.01em]">Desde</span>
             <input className="hm-input rounded-lg text-sm" type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
           </label>
           <label className="grid gap-1 min-w-[130px]">
-            <span className="text-[0.6875rem] font-semibold text-[var(--color-text-muted)] uppercase tracking-wide">Hasta</span>
+            <span className="text-[0.6875rem] font-semibold text-[var(--color-text-muted)] tracking-[0.01em]">Hasta</span>
             <input className="hm-input rounded-lg text-sm" type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
           </label>
           {masterMode && (
             <label className="grid gap-1 min-w-[160px]">
-              <span className="text-[0.6875rem] font-semibold text-[var(--color-text-muted)] uppercase tracking-wide">Sucursal</span>
+              <span className="text-[0.6875rem] font-semibold text-[var(--color-text-muted)] tracking-[0.01em]">Sucursal</span>
               <select className="hm-input rounded-lg text-sm" value={branchId} onChange={(e) => setBranchId(e.target.value)}>
                 <option value="">Todas</option>
                 {branches.map((b) => <option key={b.id} value={b.id}>{b.code} — {b.name}</option>)}
@@ -449,7 +449,7 @@ export function SalesDashboard({ masterMode = false, defaultBranchId = "", branc
               value={NIO.format(data.kpis.totalSold)}
               sub={`incluye transporte`}
               icon={TrendingUp}
-              color="bg-gradient-to-r from-[var(--color-success-400)] to-[var(--color-success-600)]"
+              color="bg-[var(--color-success-500)]"
             />
             {/* CAMBIO 3 (prompt-reportes-v2): costo y margen — el dashboard ya
                 decía cuánto se vendió pero no cuánto costó ni cuánto se ganó.
@@ -460,42 +460,42 @@ export function SalesDashboard({ masterMode = false, defaultBranchId = "", branc
               value={NIO.format(data.kpis.totalCost)}
               sub="al costo al momento de la venta"
               icon={Wallet}
-              color="bg-gradient-to-r from-[var(--color-warning-400)] to-[var(--color-warning-600)]"
+              color="bg-[var(--color-warning-500)]"
             />
             <KpiCard
               label="Margen bruto"
               value={`${data.kpis.marginPercent.toFixed(1)}%`}
               sub={`${NIO.format(data.kpis.totalMargin)} de utilidad`}
               icon={PiggyBank}
-              color="bg-gradient-to-r from-[var(--color-success-400)] to-[var(--color-success-600)]"
+              color="bg-[var(--color-success-500)]"
             />
             <KpiCard
               label="Órdenes cobradas"
               value={data.kpis.ordersCount.toLocaleString("es-NI")}
               sub={`en el período`}
               icon={ShoppingCart}
-              color="bg-gradient-to-r from-[var(--color-info-400)] to-[var(--color-info-600)]"
+              color="bg-[var(--color-info-500)]"
             />
             <KpiCard
               label="Unidades vendidas"
               value={Number(data.kpis.unitsSold).toLocaleString("es-NI")}
               sub={`líneas de producto`}
               icon={Package}
-              color="bg-gradient-to-r from-[var(--color-warning-400)] to-[var(--color-warning-600)]"
+              color="bg-[var(--color-warning-500)]"
             />
             <KpiCard
               label="Ticket promedio"
               value={NION.format(data.kpis.avgTicket)}
               sub={`por orden`}
               icon={Calculator}
-              color="bg-gradient-to-r from-[var(--color-master-400)] to-[var(--color-master-600)]"
+              color="bg-[var(--color-master-500)]"
             />
             <KpiCard
               label="Productos distintos"
               value={data.kpis.distinctProducts.toLocaleString("es-NI")}
               sub={`SKUs vendidos`}
               icon={BarChart3}
-              color="bg-gradient-to-r from-[var(--color-branch-admin-400)] to-[var(--color-branch-admin-600)]"
+              color="bg-[var(--color-branch-admin-500)]"
             />
           </div>
 
@@ -504,7 +504,7 @@ export function SalesDashboard({ masterMode = false, defaultBranchId = "", branc
 
             {/* Ventas por día */}
             <div className="hm-module-card p-4">
-              <p className="text-[0.6875rem] font-bold uppercase tracking-wide text-[var(--color-text-muted)] mb-3">
+              <p className="text-[0.6875rem] font-bold tracking-[0.01em] text-[var(--color-text-muted)] mb-3">
                 Ventas por día
               </p>
               {data.byDay.length === 0 ? (
@@ -524,7 +524,7 @@ export function SalesDashboard({ masterMode = false, defaultBranchId = "", branc
 
             {/* Top 10 productos por cantidad */}
             <div className="hm-module-card p-4">
-              <p className="text-[0.6875rem] font-bold uppercase tracking-wide text-[var(--color-text-muted)] mb-3">
+              <p className="text-[0.6875rem] font-bold tracking-[0.01em] text-[var(--color-text-muted)] mb-3">
                 Top 10 productos — por cantidad
               </p>
               {topQtyChart.length === 0 ? (
@@ -544,7 +544,7 @@ export function SalesDashboard({ masterMode = false, defaultBranchId = "", branc
 
             {/* Top 10 productos por monto */}
             <div className="hm-module-card p-4">
-              <p className="text-[0.6875rem] font-bold uppercase tracking-wide text-[var(--color-text-muted)] mb-3">
+              <p className="text-[0.6875rem] font-bold tracking-[0.01em] text-[var(--color-text-muted)] mb-3">
                 Top 10 productos — por monto
               </p>
               {topAmtChart.length === 0 ? (
@@ -566,7 +566,7 @@ export function SalesDashboard({ masterMode = false, defaultBranchId = "", branc
             <div className="grid gap-4">
               {/* Por sucursal */}
               <div className="hm-module-card p-4">
-                <p className="text-[0.6875rem] font-bold uppercase tracking-wide text-[var(--color-text-muted)] mb-2">
+                <p className="text-[0.6875rem] font-bold tracking-[0.01em] text-[var(--color-text-muted)] mb-2">
                   Distribución por sucursal
                 </p>
                 {data.byBranch.length === 0 ? (
@@ -588,7 +588,7 @@ export function SalesDashboard({ masterMode = false, defaultBranchId = "", branc
 
               {/* Por categoría */}
               <div className="hm-module-card p-4">
-                <p className="text-[0.6875rem] font-bold uppercase tracking-wide text-[var(--color-text-muted)] mb-2">
+                <p className="text-[0.6875rem] font-bold tracking-[0.01em] text-[var(--color-text-muted)] mb-2">
                   Distribución por categoría
                 </p>
                 {data.byCategory.length === 0 ? (

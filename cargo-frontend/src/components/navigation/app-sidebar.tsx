@@ -5,8 +5,9 @@ import Link from "next/link";
 import type { Route } from "next";
 import { usePathname } from "next/navigation";
 import { canInAnyAssignedBranch, canInBranch, CAPABILITIES, type Capability } from "@/modules/rbac/policies";
-import { isMasterRole, isMasterOrAbove, isOwnerRole, isSystemAdminRole, isAccountantRole, resolveRoleHome, hasBarbershop, isBarbershopOnly, BARBERSHOP_HOME } from "@/modules/rbac/role-routing";
+import { isMasterRole, isMasterOrAbove, isOwnerRole, isSystemAdminRole, isAccountantRole, resolveRoleHome, canSeeBarbershop, isBarbershopOnly, BARBERSHOP_HOME } from "@/modules/rbac/role-routing";
 import { getRoleColor } from "@/lib/role-colors";
+import { HarborMark } from "@/components/brand/harbor-mark";
 import { getEffectiveCapabilitySet, hasEffectiveCapability } from "@/lib/navigation/visible-modules";
 import type { SessionPayload } from "@/types/auth";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
@@ -66,7 +67,7 @@ type LogisticsRoute = { href: Route; label: string; icon: LucideIcon; capability
 // menú hasta que existan: un ítem vacío confunde más de lo que orienta.
 const LOGISTICS_ROUTES: readonly LogisticsRoute[] = [
   { href: "/app/customers", label: "Casilleros", icon: Users, capability: CAPABILITIES.CUSTOMER_VIEW },
-  { href: "/app/warehouse/receiving", label: "Recibir en Doral", icon: Package, capability: CAPABILITIES.PACKAGE_RECEIVE },
+  { href: "/app/warehouse/receiving", label: "Recepción", icon: Package, capability: CAPABILITIES.PACKAGE_RECEIVE },
   { href: "/app/warehouse/orphans", label: "Paquetes sin dueño", icon: PackageSearch, capability: CAPABILITIES.PACKAGE_RECEIVE },
   { href: "/app/branch/dispatch", label: "Mostrador", icon: PackageCheck, capability: CAPABILITIES.DELIVERY_HANDOVER },
   { href: "/app/delivery", label: "Reparto a domicilio", icon: Truck, capability: CAPABILITIES.DELIVERY_LASTMILE },
@@ -188,8 +189,12 @@ function buildNavSections(
     return hasEffectiveCapability(session, item.capabilities);
   };
   const hasAny = (...capabilities: string[]) => !hasEffectiveSnapshot || capabilities.some((capability) => effectiveCapabilities.has(capability));
+  // La barbería viaja en el nav canónico (dueño y admin del sistema sí la ven),
+  // pero no es del Master: se cae aquí para quien no deba verla.
+  const barbershopVisible = canSeeBarbershop(roleCode as string, globalRoles as unknown as string[], session.branches);
   const visibleSections = (sections: NavSection[]) =>
     sections
+      .filter((entry) => entry.title !== "BARBERÍA" || barbershopVisible)
       .map((entry) => ({ ...entry, items: entry.items.filter(canSee) }))
       .filter((entry) => entry.items.length > 0);
 
@@ -234,7 +239,7 @@ function buildNavSections(
   }
 
   if (hasAny(CAPABILITIES.OPERATIONS_VIEW) && canInAnyAssignedBranch(session, CAPABILITIES.OPERATIONS_VIEW)) {
-    operationItems.push({ href: "/app/branch/operations", label: "Operacion de hoy", icon: ClipboardList });
+    operationItems.push({ href: "/app/branch/operations", label: "Operación de hoy", icon: ClipboardList });
   }
   if (hasAny(CAPABILITIES.CASH_VIEW, CAPABILITIES.CASH_SESSION_MANAGE) && canInAnyAssignedBranch(session, CAPABILITIES.CASH_VIEW)) {
     operationItems.push({ href: "/app/branch/cash", label: "Caja", icon: Wallet });
@@ -261,7 +266,7 @@ function buildNavSections(
   // Sucursal de otra categoría: una barbería no ve paquetería, ve su agenda.
   const barbershopOnly = isBarbershopOnly(roleCode as string, globalRoles as unknown as string[], session.branches);
   if (logisticsItems.length && !barbershopOnly) sections.push({ title: "PAQUETERÍA", items: logisticsItems });
-  if (hasBarbershop(session.branches)) sections.push({ title: "BARBERÍA", items: [BARBERSHOP_ITEM] });
+  if (barbershopVisible) sections.push({ title: "BARBERÍA", items: [BARBERSHOP_ITEM] });
   if (operationItems.length) sections.push({ title: "OPERACION", items: operationItems });
   if (governanceItems.length) sections.push({ title: "CONTROL", items: governanceItems });
 
@@ -455,18 +460,17 @@ export function AppSidebar({
           </button>
         ) : (
           <>
-            {/* Brand mark (ancla + wordmark) → navigates home */}
+            {/* Marca (avión sobre olas + wordmark) → lleva al inicio */}
             <Link href={(isMaster ? "/app/master" : homeHref) as Route} onClick={handleNavigation} className="flex items-center gap-2.5 min-w-0">
               <div
                 key={brandAnimKey}
-                className="brand-mark flex items-center justify-center w-8 h-8 rounded-lg flex-shrink-0"
-                style={{ background: "var(--color-brand-500)" }}
+                className="brand-mark flex flex-shrink-0 items-center justify-center"
               >
-                <Anchor className="h-4 w-4 text-white" />
+                <HarborMark size={30} ink="var(--color-sidebar-text-active)" wave="var(--color-brand-400)" accent="var(--color-brand-400)" />
               </div>
               <span
-                className="sidebar-label text-[0.875rem] font-semibold tracking-tight truncate"
-                style={{ color: "var(--color-sidebar-text-active)" }}
+                className="sidebar-label text-[0.9375rem] font-semibold tracking-[0.02em] truncate"
+                style={{ color: "var(--color-sidebar-text-active)", fontFamily: "var(--font-display)" }}
               >
                 HARBOR
               </span>
@@ -530,7 +534,7 @@ export function AppSidebar({
                         background: active ? "var(--color-sidebar-active)" : "transparent",
                         color: active ? "var(--color-sidebar-text-active)" : "var(--color-sidebar-text)",
                       }}
-                      title={isCollapsed ? (pendingBadge > 0 ? `${item.label} (${pendingBadge} día(s) esperando cierre)` : item.label) : undefined}
+                      title={isCollapsed ? (pendingBadge > 0 ? `${item.label} (${pendingBadge === 1 ? "1 día" : `${pendingBadge} días`} esperando cierre)` : item.label) : undefined}
                     >
                       <span className="relative flex-shrink-0">
                         <Icon

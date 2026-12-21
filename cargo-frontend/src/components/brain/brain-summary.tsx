@@ -26,7 +26,7 @@ export function BrainSummary({ kpis }: { kpis: BrainKpis }) {
       <div className="grid gap-3 sm:grid-cols-[1fr_200px]">
         {/* Hero */}
         <div className="flex flex-col justify-between rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-card)]">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+          <p className="text-[11px] font-semibold tracking-[0.01em] text-[var(--color-text-muted)]">
             Valor en juego
           </p>
           <div className="mt-3 font-mono text-3xl font-extrabold tracking-tight text-[var(--color-text)]">
@@ -48,7 +48,7 @@ export function BrainSummary({ kpis }: { kpis: BrainKpis }) {
 
       {/* Right: operational summary */}
       <div className="flex flex-col justify-center gap-2.5 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-4 shadow-[var(--shadow-card)]">
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">Operativo</p>
+        <p className="text-[11px] font-semibold tracking-[0.01em] text-[var(--color-text-muted)]">Operativo</p>
         {allClear ? (
           <div className="flex items-start gap-2">
             <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-[var(--color-success-600)]" />

@@ -402,8 +402,8 @@ export function OperationalDayPanel({ branchId, masterMode = false }: { branchId
 
           {/* Actividad que entró DESPUÉS de que el día dejó de estar en curso */}
           {(report.lateActivity?.count ?? 0) > 0 && (
-            <div className="mx-4 mt-3 rounded-lg border border-[var(--color-warning-200)] bg-[color-mix(in_srgb,var(--color-warning-50)_30%,white)] p-3">
-              <div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-[var(--color-warning-800)]">
+            <div className="mx-4 mt-3 rounded-lg border border-[var(--color-warning-200)] bg-[color-mix(in_srgb,var(--color-warning-50)_30%,var(--color-surface))] p-3">
+              <div className="mb-2 flex items-center gap-2 text-xs font-bold tracking-[0.01em] text-[var(--color-warning-800)]">
                 <AlertTriangle style={{ width: "0.875rem", height: "0.875rem" }} />
                 Entró después (fuera del snapshot)
               </div>
@@ -427,7 +427,7 @@ export function OperationalDayPanel({ branchId, masterMode = false }: { branchId
           {/* Aviso de datos legacy sin operationalDayId (pendientes de backfill) */}
           {((report.legacyFallback?.ordersWithoutOperationalDay ?? 0) > 0 ||
             (report.legacyFallback?.paymentsWithoutOperationalDay ?? 0) > 0) && (
-            <div className="mx-4 mt-3 flex items-start gap-2 rounded-lg border border-[var(--color-warning-200)] bg-[color-mix(in_srgb,var(--color-warning-50)_30%,white)] px-3 py-2">
+            <div className="mx-4 mt-3 flex items-start gap-2 rounded-lg border border-[var(--color-warning-200)] bg-[color-mix(in_srgb,var(--color-warning-50)_30%,var(--color-surface))] px-3 py-2">
               <Info className="mt-0.5 flex-shrink-0 text-[var(--color-warning-700)]" style={{ width: "0.875rem", height: "0.875rem" }} />
               <p className="text-xs text-[var(--color-warning-800)]">
                 Hay {report.legacyFallback?.ordersWithoutOperationalDay ?? 0} órdenes y {report.legacyFallback?.paymentsWithoutOperationalDay ?? 0} pagos
@@ -466,7 +466,7 @@ export function OperationalDayPanel({ branchId, masterMode = false }: { branchId
             {/* Orders status breakdown */}
             {report.orders.length > 0 && (
               <div className="mt-4 overflow-x-auto">
-                <h3 className="mb-2 text-xs font-bold uppercase tracking-[0.1em] text-[var(--color-text-muted)]">Órdenes del día</h3>
+                <h3 className="mb-2 text-xs font-bold tracking-[0.01em] text-[var(--color-text-muted)]">Órdenes del día</h3>
                 <table className="hm-table w-full text-left">
                   <thead>
                     <tr>

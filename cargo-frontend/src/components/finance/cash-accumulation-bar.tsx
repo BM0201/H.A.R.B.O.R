@@ -156,7 +156,7 @@ function PolicyBar({ position }: { position: CashPosition }) {
         </p>
       )}
       {position.policy!.maxDaysHolding > 0 && (
-        <p className="mt-1 text-[0.6875rem] text-[var(--color-text-soft)]">Máximo {position.policy!.maxDaysHolding} día(s) hábiles reteniendo.</p>
+        <p className="mt-1 text-[0.6875rem] text-[var(--color-text-soft)]">Máximo {position.policy!.maxDaysHolding} {position.policy!.maxDaysHolding === 1 ? "día hábil" : "días hábiles"} reteniendo.</p>
       )}
     </div>
   );

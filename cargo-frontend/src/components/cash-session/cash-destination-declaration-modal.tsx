@@ -211,7 +211,8 @@ export function CashDestinationDeclarationModal({
           <span>{missing > 0 ? `Falta C$ ${missing.toFixed(2)}` : missing < 0 ? `Sobra C$ ${Math.abs(missing).toFixed(2)}` : "Exacto"}</span>
         </div>
 
-        <Button variant="success" className="w-full" onClick={() => void submit()} disabled={!canConfirm} loading={saving} icon={<Check className="h-4 w-4" />}>
+        {/* El verde ya lo usa la barra de arriba para decir si cuadra; la acción va en el color de la casa. */}
+        <Button className="w-full" onClick={() => void submit()} disabled={!canConfirm} loading={saving} icon={<Check className="h-4 w-4" />}>
           Confirmar destino
         </Button>
       </div>
